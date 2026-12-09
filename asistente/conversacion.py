@@ -37,6 +37,7 @@ NODOS_DEL_MODELO = {"ventas", "postventa"}
 class Sesion:
     id: str
     cliente_id: int
+    usuario: str
     nombre: str
     hilo: str
     primer_turno: bool = True
@@ -60,6 +61,7 @@ class Sesiones:
         sesion = Sesion(
             id=secrets.token_urlsafe(24),
             cliente_id=fila[0],
+            usuario=usuario.strip().lower(),
             nombre=fila[1],
             hilo=f"chat-{secrets.token_hex(8)}",
         )

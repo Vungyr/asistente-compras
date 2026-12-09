@@ -3,146 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Buscador del catálogo de Casa Corriente: muestra lo que ve el asistente, con condiciones, posiciones y puntajes.">
 <title>Buscador de Casa Corriente</title>
-<style>
-  :root { color-scheme: dark light; font-family: system-ui, sans-serif; line-height: 1.45; }
-  body { max-width: 72rem; margin: 2rem auto; padding: 0 1rem; }
-  form { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .75rem; }
-  label { display: grid; gap: .25rem; font-size: .9rem; }
-  input, select, button { font: inherit; padding: .4rem .5rem; }
-  .ancho { grid-column: 1 / -1; }
-  table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .9rem; }
-  th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); vertical-align: top; }
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .nota { opacity: .75; font-size: .9rem; }
-  pre { white-space: pre-wrap; margin: 0; font: inherit; }
-</style>
+<link rel="preload" href="/estaticos/fuentes/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estaticos/app.css">
 </head>
 <body>
-<h1>Buscador</h1>
-<p class="nota">Muestra lo que ve el asistente: las condiciones aplicadas, la posición de cada resultado en cada lista y el puntaje combinado.</p>
-
-<h2>Productos</h2>
-<form id="productos">
-  <label class="ancho">Qué busca el cliente <input name="texto" placeholder="por ejemplo, heladera silenciosa"></label>
-  <label>Categoría <input name="categoria" placeholder="heladeras, tele, split"></label>
-  <label>Marca <input name="marca"></label>
-  <label>Precio máximo <input name="precio_max" type="number" min="0"></label>
-  <label>Ancho máximo (cm) <input name="ancho_max" type="number" min="0" step="any"></label>
-  <label>Capacidad mínima <input name="capacidad_min" type="number" min="0" step="any"></label>
-  <label>Pulgadas mínimas <input name="pulgadas_min" type="number" min="0" step="any"></label>
-  <label>Características <input name="etiquetas" placeholder="no_frost, inverter"></label>
-  <label>Listas
-    <select name="configuracion">
-      <option value="hibrida">Híbrida</option>
-      <option value="solo_texto">Solo texto</option>
-      <option value="solo_vectores">Solo vectores</option>
-    </select>
-  </label>
-  <button type="submit">Buscar productos</button>
-</form>
-<div id="resultado-productos"></div>
-
-<h2>Fichas y políticas</h2>
-<form id="documentos">
-  <label class="ancho">Pregunta <input name="texto" required placeholder="por ejemplo, ¿la cesta va al lavavajillas?"></label>
-  <label>SKU del producto <input name="sku" placeholder="CC-COC-018"></label>
-  <label>Ámbito
-    <select name="politicas"><option value="false">Todo</option><option value="true">Solo políticas</option></select>
-  </label>
-  <label>Listas
-    <select name="configuracion">
-      <option value="hibrida_con_reordenador">Híbrida con reordenador</option>
-      <option value="hibrida">Híbrida</option>
-      <option value="solo_texto">Solo texto</option>
-      <option value="solo_vectores">Solo vectores</option>
-    </select>
-  </label>
-  <button type="submit">Buscar en documentos</button>
-</form>
-<div id="resultado-documentos"></div>
-
-<script>
-const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
-
-function parametros(form) {
-  const p = new URLSearchParams();
-  for (const [k, v] of new FormData(form)) {
-    if (!v) continue;
-    if (k === "etiquetas") v.split(",").map(e => e.trim()).filter(Boolean).forEach(e => p.append(k, e));
-    else p.append(k, v);
-  }
-  return p;
-}
-
-function celda(texto, clase) {
-  const td = document.createElement("td");
-  td.textContent = texto;
-  if (clase) td.className = clase;
-  return td;
-}
-
-function tabla(encabezados, filas) {
-  const t = document.createElement("table");
-  const head = t.createTHead().insertRow();
-  encabezados.forEach(e => { const th = document.createElement("th"); th.textContent = e; head.append(th); });
-  const body = t.createTBody();
-  filas.forEach(f => { const tr = body.insertRow(); f.forEach(c => tr.append(c)); });
-  return t;
-}
-
-function posiciones(p) {
-  return Object.entries(p).map(([lista, pos]) => `${lista} ${pos}`).join(", ") || "sin posición";
-}
-
-async function pedir(url, destino) {
-  destino.replaceChildren();
-  const r = await fetch(url);
-  const datos = await r.json();
-  if (!r.ok) { destino.append(Object.assign(document.createElement("p"), { textContent: datos.detail })); return null; }
-  return datos;
-}
-
-document.getElementById("productos").addEventListener("submit", async e => {
-  e.preventDefault();
-  const destino = document.getElementById("resultado-productos");
-  const d = await pedir("/api/productos?" + parametros(e.target), destino);
-  if (!d) return;
-  const resumen = document.createElement("p");
-  resumen.className = "nota";
-  resumen.textContent = `${d.productos.length} resultados en ${d.milisegundos} ms. Condiciones: ${d.condiciones_aplicadas.join("; ") || "ninguna"}.`;
-  destino.append(resumen);
-  if (d.productos.length) {
-    destino.append(tabla(["SKU", "Producto", "Precio", "Stock", "Posiciones", "Puntaje"],
-      d.productos.map(p => [celda(p.sku), celda(p.nombre), celda(pesos.format(p.precio), "num"),
-        celda(p.stock, "num"), celda(posiciones(p.posiciones)), celda(p.puntaje, "num")])));
-  }
-  if (d.diagnostico.length) {
-    destino.append(tabla(["Si se quita", "Resultados", "Más cercano", "Qué no cumple"],
-      d.diagnostico.map(x => [celda(x.condicion), celda(x.resultados_sin_ella, "num"),
-        celda(x.mas_cercano ? `${x.mas_cercano.nombre} (${pesos.format(x.mas_cercano.precio)})` : "ninguno"),
-        celda(x.incumplimientos.join("; "))])));
-  }
-});
-
-document.getElementById("documentos").addEventListener("submit", async e => {
-  e.preventDefault();
-  const destino = document.getElementById("resultado-documentos");
-  const d = await pedir("/api/documentos?" + parametros(e.target), destino);
-  if (!d) return;
-  const resumen = document.createElement("p");
-  resumen.className = "nota";
-  resumen.textContent = `${d.fragmentos.length} fragmentos en ${d.milisegundos} ms, de los que ${d.milisegundos_reordenador} ms son del reordenador (${d.reordenador || "ninguno"}).`;
-  destino.append(resumen);
-  destino.append(tabla(["Documento", "Sección", "Posiciones", "Puntaje", "Reordenador", "Texto"],
-    d.fragmentos.map(f => {
-      const texto = document.createElement("td");
-      texto.append(Object.assign(document.createElement("pre"), { textContent: f.texto }));
-      return [celda(f.documento), celda(f.seccion), celda(posiciones(f.posiciones)), celda(f.puntaje, "num"),
-        celda(f.puntaje_reordenador === null ? "" : f.puntaje_reordenador.toFixed(3), "num"), texto];
-    })));
-});
-</script>
+<header class="barra">
+  <div class="container barra__fila">
+    <a class="marca" href="/" aria-label="Casa Corriente, inicio">Casa Corriente</a>
+    <nav aria-label="Pantallas">
+      <ul class="pestanas">
+        <li><a href="/">Asistente</a></li>
+        <li><a href="/buscar" aria-current="page">Buscador</a></li>
+        <li><a href="/operador">Operador</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="container pantalla">
+  <div class="pantalla__cabeza">
+    <h1>Buscador del catálogo</h1>
+    <nav class="vistas" aria-label="Qué buscar">
+      <a href="/buscar?vista=productos" id="vista-productos">Productos</a>
+      <a href="/buscar?vista=documentos" id="vista-documentos">Fichas y políticas</a>
+    </nav>
+  </div>
+  <p class="nota">Lo mismo que ve el asistente: las condiciones que se aplican, la posición de cada resultado en cada lista y el puntaje. Funciona sin credencial del modelo.</p>
+  <div class="buscador">
+    <form class="filtros" id="form-productos" aria-label="Buscar productos">
+      <label class="campo"><span>Qué busca el cliente</span><input class="entrada" name="texto" placeholder="heladera silenciosa" autocomplete="off"></label>
+      <label class="campo"><span>Categoría</span><input class="entrada" name="categoria" placeholder="heladeras, tele, split" autocomplete="off"></label>
+      <label class="campo"><span>Marca</span><input class="entrada" name="marca" autocomplete="off"></label>
+      <label class="campo"><span>Precio máximo en pesos</span><input class="entrada" name="precio_max" type="number" min="0" inputmode="numeric"></label>
+      <label class="campo"><span>Ancho máximo en cm</span><input class="entrada" name="ancho_max" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="campo"><span>Capacidad mínima</span><input class="entrada" name="capacidad_min" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="campo"><span>Pulgadas mínimas</span><input class="entrada" name="pulgadas_min" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label class="campo"><span>Características, separadas por coma</span><input class="entrada" name="etiquetas" placeholder="no_frost, inverter" autocomplete="off"></label>
+      <label class="campo"><span>Listas</span>
+        <select class="entrada" name="configuracion">
+          <option value="hibrida">Híbrida</option>
+          <option value="solo_texto">Solo texto</option>
+          <option value="solo_vectores">Solo vectores</option>
+          <option value="hibrida_con_reordenador">Híbrida con reordenador</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Buscar productos</button>
+    </form>
+    <form class="filtros" id="form-documentos" aria-label="Buscar en fichas y políticas" novalidate hidden>
+      <label class="campo"><span>Pregunta</span><input class="entrada" name="texto" required placeholder="¿La cesta va al lavavajillas?" autocomplete="off" aria-describedby="ayuda-pregunta"></label>
+      <p class="ayuda" id="ayuda-pregunta"></p>
+      <label class="campo"><span>SKU del producto</span><input class="entrada" name="sku" placeholder="CC-COC-002" autocomplete="off"></label>
+      <label class="campo"><span>Ámbito</span>
+        <select class="entrada" name="politicas"><option value="false">Fichas y políticas</option><option value="true">Solo políticas</option></select>
+      </label>
+      <label class="campo"><span>Listas</span>
+        <select class="entrada" name="configuracion">
+          <option value="hibrida_con_reordenador">Híbrida con reordenador</option>
+          <option value="hibrida">Híbrida</option>
+          <option value="solo_texto">Solo texto</option>
+          <option value="solo_vectores">Solo vectores</option>
+        </select>
+      </label>
+      <button class="btn" type="submit">Buscar en documentos</button>
+    </form>
+    <section class="resultados" id="resultados" aria-live="polite" aria-label="Resultados"></section>
+  </div>
+</main>
+<script type="module" src="/estaticos/buscar.js"></script>
 </body>
 </html>

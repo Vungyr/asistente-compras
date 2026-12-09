@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from datetime import date
+from importlib import resources
 from typing import Any, Literal
 
 from fastapi import APIRouter, Cookie, HTTPException, Request, Response
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from asistente.conversacion import Chat, Sesion, Sesiones
@@ -20,6 +21,39 @@ from tienda.devoluciones import SolicitudInvalida
 rutas = APIRouter()
 COOKIE = "sesion"
 MAXIMO_DE_CARACTERES = 2000
+
+# Qué conviene probar con cada cliente de prueba (los diálogos de la spec).
+CLIENTES_DE_PRUEBA: dict[str, dict[str, Any]] = {
+    "tomas": {
+        "descripcion": "Sin compras. Busca una heladera para un hueco de 70 cm.",
+        "sugerencias": [
+            "Busco una heladera no frost que entre en 70 cm de ancho, hasta 1,2 palos",
+            "¿Cuánto tarda el envío y desde qué monto es gratis?",
+        ],
+    },
+    "sofia": {
+        "descripcion": "Compró una freidora de aire y pregunta por su ficha.",
+        "sugerencias": [
+            "¿La cesta de la freidora que compré se puede lavar en el lavavajillas?",
+            "¿Qué garantía tienen los productos?",
+        ],
+    },
+    "lucia": {
+        "descripcion": "Recibió una cafetera hace 5 días y la quiere devolver.",
+        "sugerencias": [
+            "Quiero devolver la cafetera",
+            "¿Qué me sirve para la notebook que compré?",
+        ],
+    },
+    "martin": {
+        "descripcion": "Tiene un pedido en camino y un lavarropas de hace casi 4 meses.",
+        "sugerencias": ["¿Dónde está mi último pedido?", "Quiero devolver el lavarropas"],
+    },
+}
+
+
+def _pagina(nombre: str) -> str:
+    return resources.files("asistente").joinpath(f"paginas/{nombre}").read_text("utf-8")
 
 
 class Credenciales(BaseModel):
@@ -57,6 +91,44 @@ def _hoy(request: Request) -> date:
     return _recursos(request).hoy or date.today()
 
 
+@rutas.get("/", response_class=HTMLResponse)
+def pagina_de_la_consola() -> str:
+    return _pagina("consola.html")
+
+
+@rutas.get("/operador", response_class=HTMLResponse)
+def pagina_del_operador() -> str:
+    return _pagina("operador.html")
+
+
+@rutas.get("/clientes-de-prueba")
+def clientes_de_prueba(request: Request) -> list[dict]:
+    """Clientes de la demostración, con qué conviene probar con cada uno."""
+    with _recursos(request).pool.connection() as con:
+        filas = con.execute("SELECT usuario, nombre FROM clientes ORDER BY id").fetchall()
+    orden = list(CLIENTES_DE_PRUEBA)
+    clientes = [
+        {"usuario": usuario, "nombre": nombre, **CLIENTES_DE_PRUEBA.get(usuario, {})}
+        for usuario, nombre in filas
+    ]
+    return sorted(
+        clientes, key=lambda c: orden.index(c["usuario"]) if c["usuario"] in orden else 99
+    )
+
+
+def _datos_de_sesion(sesion: Sesion, request: Request) -> dict:
+    return {
+        "usuario": sesion.usuario,
+        "nombre": sesion.nombre,
+        "chat_habilitado": request.app.state.chat is not None,
+    }
+
+
+@rutas.get("/sesion")
+def sesion_actual(request: Request, sesion: str | None = Cookie(None)) -> dict:
+    return _datos_de_sesion(_sesion(request, sesion), request)
+
+
 @rutas.post("/sesion")
 def iniciar_sesion(credenciales: Credenciales, request: Request, response: Response) -> dict:
     """Inicia la sesión de un cliente de prueba. La identidad queda en la cookie."""
@@ -66,7 +138,7 @@ def iniciar_sesion(credenciales: Credenciales, request: Request, response: Respo
     if sesion is None:
         raise HTTPException(401, "Usuario o clave incorrectos.")
     response.set_cookie(COOKIE, sesion.id, httponly=True, samesite="strict")
-    return {"nombre": sesion.nombre, "chat_habilitado": request.app.state.chat is not None}
+    return _datos_de_sesion(sesion, request)
 
 
 @rutas.delete("/sesion", status_code=204)

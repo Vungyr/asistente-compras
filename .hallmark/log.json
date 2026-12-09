@@ -1,0 +1,24 @@
+[
+ {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "kiln",
+  "axes": "dark/grotesk-sans/cool",
+  "nav": "top bar",
+  "footer": "none",
+  "hero": "none",
+  "imagery": "none",
+  "photos": [],
+  "entry": "console",
+  "sections": [
+   "console",
+   "search",
+   "operator"
+  ],
+  "signature": "step log with time split",
+  "waived": [],
+  "prompt": "consola de asistente de compras, Wada 151",
+  "date": "2026-12-09",
+  "mode": "build"
+ }
+]

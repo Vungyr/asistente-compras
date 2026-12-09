@@ -68,3 +68,6 @@ coverage.xml
 # Modelos descargados y resultados intermedios de evaluaciones
 modelos/
 evals/resultados/*.json
+
+# Capturas del barrido de Hallmark
+.hallmark/shots/

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from importlib import resources
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.postgres import PostgresSaver
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
@@ -71,6 +73,8 @@ def crear_app(
 
     app.include_router(rutas_busqueda)
     app.include_router(rutas_chat)
+    estaticos = resources.files("asistente").joinpath("estaticos")
+    app.mount("/estaticos", StaticFiles(directory=str(estaticos)), name="estaticos")
     return app
 
 

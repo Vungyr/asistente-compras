@@ -172,3 +172,26 @@ def test_la_espera_de_aprobacion_sobrevive_a_un_reinicio(modelo: ModeloGuionado)
         respuesta = otro.post(ruta, json={"decision": "rechazada", "motivo": "Tiene golpes"})
         assert respuesta.status_code == 200
         assert respuesta.json()["aviso"].endswith("Motivo: Tiene golpes")
+
+
+def test_paginas_y_archivos_estaticos(cliente: TestClient) -> None:
+    for ruta, titulo in (
+        ("/", "Asistente de Casa Corriente"),
+        ("/buscar", "Buscador de Casa Corriente"),
+        ("/operador", "Panel del operador de Casa Corriente"),
+    ):
+        respuesta = cliente.get(ruta)
+        assert respuesta.status_code == 200 and f"<title>{titulo}</title>" in respuesta.text
+    for archivo in ("app.css", "tokens.css", "consola.js", "fuentes/Geist-Regular.woff2"):
+        assert cliente.get(f"/estaticos/{archivo}").status_code == 200
+
+
+def test_clientes_de_prueba_y_sesion_actual(cliente: TestClient) -> None:
+    clientes = cliente.get("/clientes-de-prueba").json()
+    assert [c["usuario"] for c in clientes] == ["tomas", "sofia", "lucia", "martin"]
+    assert all(c["descripcion"] and c["sugerencias"] for c in clientes)
+    assert cliente.get("/sesion").status_code == 401
+    entrar(cliente, "lucia")
+    assert cliente.get("/sesion").json() == {
+        "usuario": "lucia", "nombre": "Lucía", "chat_habilitado": True,
+    }  # fmt: skip

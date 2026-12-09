@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Panel del operador de Casa Corriente: solicitudes de devolución pendientes y resueltas.">
+<title>Panel del operador de Casa Corriente</title>
+<link rel="preload" href="/estaticos/fuentes/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estaticos/app.css">
+</head>
+<body>
+<header class="barra">
+  <div class="container barra__fila">
+    <a class="marca" href="/" aria-label="Casa Corriente, inicio">Casa Corriente</a>
+    <nav aria-label="Pantallas">
+      <ul class="pestanas">
+        <li><a href="/">Asistente</a></li>
+        <li><a href="/buscar">Buscador</a></li>
+        <li><a href="/operador" aria-current="page">Operador</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="container pantalla">
+  <div class="pantalla__cabeza">
+    <h1>Solicitudes de devolución</h1>
+    <button class="btn btn--quieto" type="button" id="actualizar">Actualizar</button>
+  </div>
+  <p class="nota">Los días, el plazo y el monto los calcula el sistema. La lista se actualiza sola cada 10 segundos. En esta demostración el panel no tiene usuario propio.</p>
+  <section id="solicitudes" aria-live="polite" aria-label="Solicitudes"></section>
+</main>
+<script type="module" src="/estaticos/operador.js"></script>
+</body>
+</html>

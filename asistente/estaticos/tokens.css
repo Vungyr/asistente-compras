@@ -1,0 +1,46 @@
+/* Tokens de la interfaz. Tema Kiln de Hallmark (superficies, radios, escala y movimiento)
+   con los colores de la combinación 151 de Sanzo Wada. Los hex de Wada no se alteran; los
+   neutros se derivan del azul de la paleta. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("/estaticos/fuentes/Geist-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url("/estaticos/fuentes/Geist-Medium.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 40px; --gap-columns: 24px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Wada 151 */
+  --wada-sulpher-yellow: #f5ecc2;
+  --wada-yellow-orange: #f99d1b;
+  --wada-vandar-poel-blue: #064f6e;
+
+  /* Neutros derivados del azul de Wada 151 (tono 234) */
+  --color-paper: oklch(15% 0.018 234);
+  --color-paper-2: oklch(19% 0.024 234);
+  --color-paper-3: oklch(23.5% 0.03 234);
+  --color-ink: var(--wada-sulpher-yellow);
+  --color-ink-2: oklch(86% 0.035 95);
+  --color-muted: oklch(72% 0.03 95);
+  --color-rule: oklch(94% 0.055 97 / 0.12);
+  --color-seal: var(--wada-vandar-poel-blue);
+  --color-accent: var(--wada-yellow-orange);
+  --color-accent-ink: oklch(17% 0.02 234);
+  --color-focus: var(--wada-yellow-orange);
+  --color-error: oklch(72% 0.15 27);
+  --color-success: oklch(80% 0.13 150);
+
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Menlo, monospace;
+
+  --radius-card: 20px; --radius-well: 14px; --radius-pill: 999px; --rule-hair: 1px;
+  --tracking-display: -0.02em; --display-weight: 500;
+  --control: 40px;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --gap-columns: 16px; } }
