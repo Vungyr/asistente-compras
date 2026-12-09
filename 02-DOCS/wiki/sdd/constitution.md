@@ -5,13 +5,12 @@ description: Principios no negociables que respeta cada fase de rsc-sdd.
 tags: [sdd, constitution]
 timestamp: 2026-12-09T18:45:00Z
 topic: sdd
-status: draft
-version: draft
+version: v1.0.0
 ---
 
 # asistente-compras — Constitución
 
-> Versión: borrador · Pendiente de ratificación por el responsable
+> Versión: v1.0.0 · Ratificada: 2026-12-09 · Última enmienda: 2026-12-09
 > Principios que respeta cada fase de rsc-sdd. El detalle técnico está en el plan
 > `02-DOCS/wiki/sdd/plans/busqueda-compra-y-devolucion.md`; este archivo fija la regla y enlaza el detalle.
 
@@ -119,3 +118,4 @@ Un cambio se publica solo si se cumple todo lo siguiente:
 |------|---------|--------|-----|
 | 2026-12-09 | draft | Borrador generado por `rsc onboard`. | El flujo SDD necesita una constitución. |
 | 2026-12-09 | draft | Borrador completo con 29 principios, a partir de la constitución del agente de atención al cliente y de la spec y el plan aprobados. | Fase `constitution`. |
+| 2026-12-09 | v1.0.0 | Constitución ratificada por el responsable del proyecto (respuesta: "avanza"). | Inicio del proyecto. |
