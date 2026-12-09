@@ -207,3 +207,19 @@ def avisos_sin_leer(con: psycopg.Connection, cliente_id: int) -> list[tuple[int,
             (cliente_id,),
         ).fetchall()
     return sorted((id_, texto) for id_, texto in filas)
+
+
+def solicitudes_del_cliente(con: psycopg.Connection, cliente_id: int) -> list[str]:
+    """Una línea por solicitud del cliente, para que el asistente sepa en qué estado están."""
+    filas = con.execute(
+        "SELECT pe.numero, p.nombre, s.estado, s.motivo_rechazo "
+        "FROM solicitudes_devolucion s JOIN items_pedido i ON i.id = s.item_pedido_id "
+        "JOIN pedidos pe ON pe.id = i.pedido_id JOIN productos p ON p.id = i.producto_id "
+        "WHERE s.cliente_id = %s ORDER BY s.creada_en, s.id",
+        (cliente_id,),
+    ).fetchall()
+    lineas = []
+    for numero, producto, estado, motivo in filas:
+        linea = f"{producto}, pedido {numero}: {estado}"
+        lineas.append(f"{linea} (motivo: {motivo})" if motivo else linea)
+    return lineas

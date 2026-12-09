@@ -89,6 +89,34 @@ def agregar(con: psycopg.Connection, cliente_id: int, sku: str, cantidad: int = 
     return Agregado(ResultadoDeAgregar.AGREGADO, sku, actual + cantidad, stock)
 
 
+def cambiar_cantidad(con: psycopg.Connection, cliente_id: int, sku: str, cantidad: int) -> Agregado:
+    """Deja una cantidad exacta de un producto que ya está en el carrito, sin superar el stock."""
+    if cantidad < 1:
+        raise ValueError("La cantidad tiene que ser al menos 1; para sacarlo, usar quitar")
+    with con.transaction():
+        fila = con.execute(
+            "SELECT p.id, p.stock, c.cantidad FROM productos p "
+            "LEFT JOIN carritos c ON c.producto_id = p.id AND c.cliente_id = %s "
+            "WHERE p.sku = %s FOR UPDATE OF p",
+            (cliente_id, sku),
+        ).fetchone()
+        if fila is None or fila[2] is None:
+            return Agregado(ResultadoDeAgregar.NO_EXISTE, sku, 0, 0 if fila is None else fila[1])
+        producto_id, stock, actual = fila
+        if cantidad > stock:
+            resultado = (
+                ResultadoDeAgregar.SIN_STOCK
+                if stock == 0
+                else (ResultadoDeAgregar.STOCK_INSUFICIENTE)
+            )
+            return Agregado(resultado, sku, actual, stock)
+        con.execute(
+            "UPDATE carritos SET cantidad = %s WHERE cliente_id = %s AND producto_id = %s",
+            (cantidad, cliente_id, producto_id),
+        )
+    return Agregado(ResultadoDeAgregar.AGREGADO, sku, cantidad, stock)
+
+
 def quitar(con: psycopg.Connection, cliente_id: int, sku: str) -> bool:
     """Quita el producto del carrito. Devuelve si estaba."""
     with con.transaction():

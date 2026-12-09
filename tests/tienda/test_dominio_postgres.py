@@ -82,6 +82,20 @@ def test_producto_inexistente_y_cantidad_invalida(con: psycopg.Connection) -> No
         carrito.agregar(con, tomas, "CC-COC-007", 0)
 
 
+def test_cambiar_cantidad_respeta_el_stock(con: psycopg.Connection) -> None:  # (12)
+    tomas = cliente(con, "tomas")
+    assert carrito.cambiar_cantidad(con, tomas, "CC-ACC-003", 1).resultado is (
+        ResultadoDeAgregar.NO_EXISTE
+    )
+    carrito.agregar(con, tomas, "CC-ACC-003")
+    assert carrito.cambiar_cantidad(con, tomas, "CC-ACC-003", 2).cantidad_en_carrito == 2
+    excedido = carrito.cambiar_cantidad(con, tomas, "CC-ACC-003", 5)
+    assert excedido.resultado is ResultadoDeAgregar.STOCK_INSUFICIENTE
+    assert carrito.ver(con, tomas).lineas[0].cantidad == 2
+    with pytest.raises(ValueError):
+        carrito.cambiar_cantidad(con, tomas, "CC-ACC-003", 0)
+
+
 def test_quitar(con: psycopg.Connection) -> None:
     tomas = cliente(con, "tomas")
     carrito.agregar(con, tomas, "CC-COC-007")
@@ -208,6 +222,19 @@ def test_rechazar_exige_motivo_y_lo_informa(con: psycopg.Connection) -> None:  #
     pedido = pedidos.pedido_del_cliente(con, lucia, "P-10388")
     assert pedido is not None and pedido.estado == "entregado"
     assert pedido.items[0].devolucion == "rechazada"
+
+
+def test_resumen_de_solicitudes_del_cliente(con: psycopg.Connection) -> None:
+    lucia = cliente(con, "lucia")
+    assert devoluciones.solicitudes_del_cliente(con, lucia) == []
+    solicitud = devoluciones.crear_solicitud(con, lucia, "P-10388", "CC-CAF-003", HOY)
+    [linea] = devoluciones.solicitudes_del_cliente(con, lucia)
+    assert linea.endswith("pedido P-10388: pendiente")
+    devoluciones.resolver(con, solicitud.id, aprobar=False, motivo="Tiene golpes")
+    assert devoluciones.solicitudes_del_cliente(con, lucia)[0].endswith(
+        "rechazada (motivo: Tiene golpes)"
+    )
+    assert devoluciones.solicitudes_del_cliente(con, cliente(con, "tomas")) == []
 
 
 def test_una_solicitud_resuelta_no_se_vuelve_a_resolver(con: psycopg.Connection) -> None:
