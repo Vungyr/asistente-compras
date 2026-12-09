@@ -4,7 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from evals.conjuntos import cumple, leer_consultas, leer_pedidos, relevantes, sin_tildes
+from evals.conjuntos import (
+    RUTA_VALIDACION,
+    cumple,
+    leer_consultas,
+    leer_pedidos,
+    relevantes,
+    sin_tildes,
+)
 from generacion.catalogo import leer_catalogo
 
 PRODUCTOS = leer_catalogo()
@@ -79,3 +86,16 @@ def test_filtro_desconocido_falla() -> None:
 def test_preguntas_de_ficha_tienen_respuesta_en_la_ficha(consulta: dict) -> None:
     texto = Path(f"datos/fichas/{consulta['producto']}.md").read_text(encoding="utf-8")
     assert sin_tildes(consulta["contiene"]) in sin_tildes(texto)
+
+
+VALIDACION = leer_consultas(RUTA_VALIDACION)
+
+
+def test_validacion_tiene_ids_propios_y_respuestas_en_el_catalogo() -> None:
+    assert len(VALIDACION) == 15
+    assert not {c["id"] for c in VALIDACION} & {c["id"] for c in CONSULTAS}
+    assert not {c["texto"] for c in VALIDACION} & {c["texto"] for c in CONSULTAS}
+    for consulta in VALIDACION:
+        assert consulta["tipo"] == "descriptiva"
+        encontrados = relevantes(consulta, PRODUCTOS)
+        assert encontrados and encontrados <= SKUS, consulta["id"]

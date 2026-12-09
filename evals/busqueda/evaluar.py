@@ -42,7 +42,13 @@ from busqueda.buscador import (
 )
 from busqueda.embeddings import ModeloDeEmbeddings, Reordenador
 from busqueda.filtros import ProductoFueraDeCondicion, crear_filtros
-from evals.conjuntos import leer_consultas, relevantes, sin_tildes
+from evals.conjuntos import (
+    RUTA_CONSULTAS,
+    RUTA_VALIDACION,
+    leer_consultas,
+    relevantes,
+    sin_tildes,
+)
 from generacion.catalogo import Producto, leer_catalogo
 
 RUTA_RESULTADOS = Path("evals/busqueda/resultados")
@@ -254,6 +260,7 @@ def correr(
     modelo: ModeloDeEmbeddings | None,
     reordenador: Reordenador | None,
     configuraciones: Sequence[Configuracion] = CONFIGURACIONES,
+    consultas: Sequence[dict[str, Any]] | None = None,
 ) -> list[ResultadoDeConsulta]:
     """Sin modelo de embeddings solo tiene sentido la búsqueda por texto y trigramas."""
     if modelo is None:
@@ -261,7 +268,7 @@ def correr(
     preparar_datos(con, modelo, date.today())
     productos = leer_catalogo()
     marcas = sorted({p.marca for p in productos})
-    consultas = leer_consultas()
+    consultas = leer_consultas() if consultas is None else consultas
     return [
         evaluar_consulta(con, c, config, modelo, reordenador, productos, marcas)
         for config in configuraciones
@@ -288,6 +295,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluación 7.1 de la búsqueda")
     parser.add_argument("--embeddings", required=True, choices=[*EMBEDDINGS, "ninguno"])
     parser.add_argument("--reordenador", choices=list(REORDENADORES))
+    parser.add_argument(
+        "--conjunto", choices=["consultas", "validacion"], default="consultas",
+        help="validacion: las 15 consultas descriptivas reservadas para medir el resultado final",
+    )  # fmt: skip
+    parser.add_argument("--etiqueta", default="", help="Sufijo del nombre del informe")
     args = parser.parse_args()
 
     from busqueda.modelos_locales import EmbeddingsLocales, ReordenadorLocal
@@ -295,9 +307,14 @@ def main() -> None:
     modelo = None if args.embeddings == "ninguno" else EmbeddingsLocales(args.embeddings)
     reordenador = ReordenadorLocal(args.reordenador) if args.reordenador else None
     nombre = args.embeddings + (f"+{args.reordenador}" if args.reordenador else "")
+    if args.conjunto == "validacion":
+        nombre += "-validacion"
+    if args.etiqueta:
+        nombre += f"-{args.etiqueta}"
+    consultas = leer_consultas(RUTA_VALIDACION if args.conjunto == "validacion" else RUTA_CONSULTAS)
 
     with _conexion_de_evaluacion() as con:
-        resultados = correr(con, modelo, reordenador)
+        resultados = correr(con, modelo, reordenador, consultas=consultas)
     RUTA_RESULTADOS.mkdir(parents=True, exist_ok=True)
     texto = informe(resultados, args.embeddings, args.reordenador)
     (RUTA_RESULTADOS / f"{nombre}.md").write_text(texto, encoding="utf-8")

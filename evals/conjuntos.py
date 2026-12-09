@@ -16,6 +16,7 @@ from generacion.catalogo import Producto
 
 RUTA_CONSULTAS = Path("evals/busqueda/consultas.yaml")
 RUTA_PEDIDOS = Path("evals/interpretacion/pedidos.yaml")
+RUTA_VALIDACION = Path("evals/busqueda/validacion.yaml")
 
 
 def sin_tildes(texto: str) -> str:
@@ -62,6 +63,9 @@ def cumple(producto: Producto, filtros: dict[str, Any]) -> bool:
                 return False
         elif clave == "etiquetas":
             if not set(valor) <= set(producto.etiquetas):
+                return False
+        elif clave == "etiquetas_ausentes":
+            if set(valor) & set(producto.etiquetas):
                 return False
         elif clave == "texto_nombre":
             if sin_tildes(valor) not in sin_tildes(producto.nombre):

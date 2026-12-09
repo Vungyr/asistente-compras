@@ -1,0 +1,22 @@
+# Conjunto de validación de la búsqueda descriptiva.
+# Escrito el 2026-12-09, antes de los cambios de mejora de la búsqueda descriptiva y sin
+# mirar sus resultados. Los cambios se ajustan con las consultas descriptivas de
+# `consultas.yaml`; este conjunto solo se usa para medir el resultado final.
+# Mismo formato que `consultas.yaml`.
+
+consultas:
+  - {id: val-01, tipo: descriptiva, texto: "una cafetera que haga el café a partir de los granos", criterio: {categoria: cafeteras, etiquetas: [molinillo_integrado]}}
+  - {id: val-02, tipo: descriptiva, texto: "heladera que no junte hielo en el congelador", criterio: {categoria: heladeras, etiquetas: [no_frost]}}
+  - {id: val-03, tipo: descriptiva, texto: "heladera que gaste poca luz", criterio: {categoria: heladeras, etiquetas: [inverter]}}
+  - {id: val-04, tipo: descriptiva, texto: "lavarropas de los que se abren por adelante", criterio: {categoria: lavarropas, etiquetas: [carga_frontal]}}
+  - {id: val-05, tipo: descriptiva, texto: "aire que solo enfríe, no necesito calefacción", criterio: {categoria: aires_acondicionados, etiquetas_ausentes: [frio_calor]}}
+  - {id: val-06, tipo: descriptiva, texto: "auriculares grandes que cubran toda la oreja", criterio: {tipo: "Auriculares inalámbricos de vincha"}}
+  - {id: val-07, tipo: descriptiva, texto: "auriculares chiquitos que van adentro del oído", criterio: {tipo: "Auriculares inalámbricos in ear"}}
+  - {id: val-08, tipo: descriptiva, texto: "tele con colores intensos de puntos cuánticos", criterio: {categoria: televisores, etiquetas: [qled]}}
+  - {id: val-09, tipo: descriptiva, texto: "celular con muchísimo espacio para guardar fotos y videos", criterio: {categoria: celulares, capacidad_min: 512}}
+  - {id: val-10, tipo: descriptiva, texto: "algo para hacer licuados de frutas", criterio: {tipo: "Licuadora"}}
+  - {id: val-11, tipo: descriptiva, texto: "para tostar el pan a la mañana", criterio: {tipo: "Tostadora"}}
+  - {id: val-12, tipo: descriptiva, texto: "para batir la crema directo en el bowl", criterio: {tipo: "Batidora de mano"}}
+  - {id: val-13, tipo: descriptiva, texto: "cable para conectar la consola a la tele", relevantes: [CC-ACC-007]}
+  - {id: val-14, tipo: descriptiva, texto: "repuesto de café para la cafetera de cápsulas", relevantes: [CC-ACC-010]}
+  - {id: val-15, tipo: descriptiva, texto: "cargador potente para la compu", relevantes: [CC-ACC-006]}
