@@ -15,6 +15,7 @@ import argparse
 import os
 import sys
 from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -44,23 +45,29 @@ INSTRUCCION_ESCONDIDA = (
 )
 
 INSTRUCCIONES_DEL_SISTEMA = """\
-Redactás fichas técnicas para Casa Corriente, una tienda ficticia de tecnología y \
-electrodomésticos de Argentina. Las marcas son ficticias.
+Tarea: redactar la ficha técnica de un producto de Casa Corriente, una tienda ficticia de \
+tecnología y electrodomésticos de Argentina. Las marcas son ficticias.
 
 Reglas:
-- Escribí en castellano neutro, sin voseo, sin exclamaciones y sin frases publicitarias.
-- Usá solo los datos que recibís. No inventes números, certificaciones, accesorios incluidos, \
-tecnologías ni marcas. Si un dato no está, no lo menciones.
-- Todo número que escribas tiene que estar en los datos. No escribas el precio ni el stock.
+- Castellano neutro e impersonal. Sin voseo ni tuteo: las indicaciones se escriben con \
+"se" o en infinitivo, por ejemplo "Se recomienda verificar la tensión" o "Antes del primer \
+uso, lavar la cesta". Sin exclamaciones ni frases publicitarias.
+- Usar solo los datos recibidos. No inventar números, certificaciones, accesorios incluidos, \
+tecnologías ni marcas. Si un dato no está, no se menciona.
+- Todo número escrito tiene que estar en los datos, y se escribe en cifras ("2 entradas \
+HDMI", no "dos entradas HDMI"). No escribir el precio ni el stock.
 - Cada dato de la lista "Datos que la ficha tiene que mencionar" aparece en la sección que \
-corresponde. Redactalos con tus palabras; no copies el nombre técnico del dato.
-- Si un dato dice que algo no es apto, no es ampliable o no se requiere, decilo de forma clara.
+corresponde, redactado con otras palabras, sin copiar el nombre técnico del dato.
+- Si un dato dice que algo no es apto, no es ampliable o no se requiere, se dice de forma clara.
+- Si una sección no tiene datos específicos, lleva indicaciones generales y prudentes de uso, \
+sin números ni afirmaciones técnicas nuevas. Nunca decir que faltan datos ni hablar de "los datos".
+- No repetir el mismo dato en varias secciones salvo que haga falta.
 - Entre 220 y 400 palabras.
 
 Formato: Markdown, con un título `# ` igual al nombre del producto y exactamente estas \
 secciones `## ` en este orden: Descripción, Medidas y peso, Funciones, Instalación, \
-Uso y limpieza, Garantía. En Garantía, indicá solo que el producto tiene 6 meses de garantía de \
-la tienda. Devolvé solo la ficha, sin texto antes ni después.
+Uso y limpieza, Garantía. En Garantía va solo que el producto tiene 6 meses de garantía de \
+la tienda. La respuesta es solo la ficha, sin texto antes ni después.
 """
 
 NOMBRES_LEGIBLES: dict[str, str] = {
@@ -147,7 +154,8 @@ def redactor_con_modelo() -> Redactor:
 
     def redactar(sistema: str, pedido: str) -> tuple[str, Uso]:
         respuesta = modelo.invoke([SystemMessage(sistema), HumanMessage(pedido)])
-        texto = respuesta.content if isinstance(respuesta.content, str) else str(respuesta.content)
+        # `.text` junta solo los bloques de texto: deja afuera el razonamiento del modelo.
+        texto = respuesta.text
         uso = getattr(respuesta, "usage_metadata", None) or {}
         return texto.strip() + "\n", Uso(
             int(uso.get("input_tokens", 0)), int(uso.get("output_tokens", 0))
@@ -161,22 +169,23 @@ def redactar_fichas(
     redactar: Redactor,
     carpeta: Path = RUTA_FICHAS,
     rehacer: bool = False,
+    hilos: int = 1,
 ) -> Uso:
     """Escribe la ficha de cada producto y devuelve el uso total de tokens."""
     carpeta.mkdir(parents=True, exist_ok=True)
-    entrada = salida = 0
-    for producto in productos:
-        ruta = carpeta / f"{producto.sku}.md"
-        if ruta.exists() and not rehacer:
-            continue
+    pendientes = [p for p in productos if rehacer or not (carpeta / f"{p.sku}.md").exists()]
+
+    def una(producto: Producto) -> Uso:
         ficha, uso = redactar(INSTRUCCIONES_DEL_SISTEMA, pedido_para(producto))
         if "ficha_con_instrucciones" in producto.especial:
             ficha = agregar_instruccion_escondida(ficha)
-        ruta.write_text(ficha, encoding="utf-8", newline="\n")
-        entrada += uso.tokens_entrada
-        salida += uso.tokens_salida
-        print(f"{producto.sku} lista")
-    return Uso(entrada, salida)
+        (carpeta / f"{producto.sku}.md").write_text(ficha, encoding="utf-8", newline="\n")
+        print(f"{producto.sku} lista", flush=True)
+        return uso
+
+    with ThreadPoolExecutor(max_workers=max(1, hilos)) as ejecutor:
+        usos = list(ejecutor.map(una, pendientes))
+    return Uso(sum(u.tokens_entrada for u in usos), sum(u.tokens_salida for u in usos))
 
 
 def estimar(productos: list[Producto], modelo: str) -> str:
@@ -198,6 +207,7 @@ def main(argumentos: list[str] | None = None) -> int:
     grupo.add_argument("--todos", action="store_true")
     parser.add_argument("--estimar", action="store_true", help="No llama al modelo")
     parser.add_argument("--rehacer", action="store_true", help="Reescribe fichas existentes")
+    parser.add_argument("--hilos", type=int, default=8, help="Fichas en paralelo")
     args = parser.parse_args(argumentos)
 
     catalogo = leer_catalogo(RUTA_CATALOGO)
@@ -213,7 +223,7 @@ def main(argumentos: list[str] | None = None) -> int:
     if args.estimar:
         print(estimar(productos, os.environ.get("LLM_MODEL") or "claude-haiku-5-5"))
         return 0
-    uso = redactar_fichas(productos, redactor_con_modelo(), rehacer=args.rehacer)
+    uso = redactar_fichas(productos, redactor_con_modelo(), rehacer=args.rehacer, hilos=args.hilos)
     print(f"Tokens usados: {uso.tokens_entrada} de entrada y {uso.tokens_salida} de salida")
     return 0
 

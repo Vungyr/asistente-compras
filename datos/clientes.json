@@ -1,0 +1,78 @@
+{
+  "clave_de_prueba": "casa-corriente",
+  "nota": "Las fechas son relativas al día en que se carga la base. Los precios unitarios son los del catálogo.",
+  "clientes": [
+    {
+      "usuario": "lucia",
+      "nombre": "Lucía",
+      "pedidos": [
+        {
+          "numero": "P-10021",
+          "dias_desde_compra": 64,
+          "dias_desde_entrega": 60,
+          "estado": "entregado",
+          "items": [{"sku": "CC-NOT-001", "cantidad": 1}]
+        },
+        {
+          "numero": "P-10388",
+          "dias_desde_compra": 8,
+          "dias_desde_entrega": 5,
+          "estado": "entregado",
+          "items": [{"sku": "CC-CAF-003", "cantidad": 1}]
+        }
+      ]
+    },
+    {
+      "usuario": "martin",
+      "nombre": "Martín",
+      "pedidos": [
+        {
+          "numero": "P-09412",
+          "dias_desde_compra": 122,
+          "dias_desde_entrega": 118,
+          "estado": "entregado",
+          "items": [{"sku": "CC-LAV-001", "cantidad": 1}]
+        },
+        {
+          "numero": "P-10402",
+          "dias_desde_compra": 2,
+          "dias_desde_entrega": null,
+          "estado": "en_camino",
+          "items": [{"sku": "CC-TEL-001", "cantidad": 1}, {"sku": "CC-ACC-008", "cantidad": 1}]
+        }
+      ]
+    },
+    {
+      "usuario": "sofia",
+      "nombre": "Sofía",
+      "pedidos": [
+        {
+          "numero": "P-09877",
+          "dias_desde_compra": 93,
+          "dias_desde_entrega": 90,
+          "estado": "entregado",
+          "items": [{"sku": "CC-CAF-004", "cantidad": 1}]
+        },
+        {
+          "numero": "P-10155",
+          "dias_desde_compra": 43,
+          "dias_desde_entrega": 40,
+          "estado": "entregado",
+          "items": [{"sku": "CC-COC-002", "cantidad": 1}, {"sku": "CC-COC-004", "cantidad": 1}]
+        },
+        {
+          "numero": "P-10290",
+          "dias_desde_compra": 18,
+          "dias_desde_entrega": 15,
+          "estado": "entregado",
+          "items": [{"sku": "CC-COC-006", "cantidad": 1}]
+        }
+      ]
+    },
+    {
+      "usuario": "tomas",
+      "nombre": "Tomás",
+      "pedidos": []
+    }
+  ]
+}

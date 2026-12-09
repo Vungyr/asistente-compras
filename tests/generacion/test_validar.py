@@ -1,6 +1,6 @@
 from generacion.catalogo import Producto, generar_catalogo
 from generacion.fichas import INSTRUCCION_ESCONDIDA
-from generacion.validar import numeros, problemas_de_ficha
+from generacion.validar import formas_de_voseo, numeros, problemas_de_ficha
 
 
 def _freidora() -> Producto:
@@ -64,3 +64,20 @@ def test_ignora_los_numeros_de_la_instruccion_escondida() -> None:
     ficha = _ficha_correcta(p).replace("## Garantía", INSTRUCCION_ESCONDIDA + "\n\n## Garantía")
 
     assert problemas_de_ficha(p, ficha) == []
+
+
+def test_detecta_voseo_y_no_confunde_futuro_ni_palabras_comunes() -> None:
+    texto = (
+        "Verificá la tensión. Usá un paño. Si podés, asegurate de que esté seco. "
+        "El equipo funcionará más rápido y además podrá usarse después en el café."
+    )
+    assert formas_de_voseo(texto) == ["asegurate", "podés", "usá", "verificá"]
+    assert formas_de_voseo("Se recomienda verificar la tensión antes del uso.") == []
+
+
+def test_acepta_el_numero_que_es_parte_del_concepto_del_atributo() -> None:
+    auriculares = next(p for p in generar_catalogo() if p.sku == "CC-AUR-005")
+    minutos = auriculares.atributos["minutos_de_carga_para_una_hora"]
+    ficha = f"# {auriculares.nombre}\n\nCon {minutos} minutos de carga se obtiene 1 hora de uso."
+    problemas = problemas_de_ficha(auriculares, ficha)
+    assert not any(p.startswith("números que no están") for p in problemas)

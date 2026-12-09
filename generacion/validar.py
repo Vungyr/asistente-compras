@@ -2,7 +2,7 @@
 
 Comprueba que cada ficha tenga el título y las secciones esperadas, que todos los números que
 menciona estén en los atributos del producto, que mencione los datos numéricos y los datos de
-sí o no del producto, y que su largo sea razonable.
+sí o no del producto, que no use voseo y que su largo sea razonable.
 
 Uso: `uv run python -m generacion.validar` valida todas las fichas que existan.
 """
@@ -25,6 +25,9 @@ from generacion.fichas import (
 # Números que la ficha puede usar aunque no estén en los atributos.
 NUMEROS_PERMITIDOS = {6.0}  # meses de garantía de la tienda
 
+# Números que forman parte del concepto de un atributo, no de su valor.
+NUMEROS_POR_ATRIBUTO: dict[str, float] = {"minutos_de_carga_para_una_hora": 1.0}
+
 # Palabras que tienen que aparecer cuando el atributo de sí o no está presente.
 PALABRAS_POR_ATRIBUTO: dict[str, str] = {
     "pieza_apta_lavavajillas": "lavavajillas",
@@ -34,6 +37,59 @@ PALABRAS_POR_ATRIBUTO: dict[str, str] = {
     "requiere_agua_caliente": "agua caliente",
 }
 
+# Palabras con tilde final que no son voseo.
+_NO_ES_VOSEO = {
+    "esta",
+    "este",
+    "mas",
+    "aca",
+    "alla",
+    "ahi",
+    "aqui",
+    "alli",
+    "asi",
+    "si",
+    "cafe",
+    "menu",
+    "quiza",
+    "sofa",
+    "tu",
+    "mi",
+    "de",
+    "podra",
+    "tendra",
+    "saldra",
+    "habra",
+    "hara",
+    "dira",
+    "sabra",
+    "querra",
+    "vendra",
+    "valdra",
+    "pondra",
+    "cabra",
+    "pure",
+    "ademas",
+    "despues",
+    "traves",
+    "interes",
+    "ingles",
+    "pais",
+    "maiz",
+    "demas",
+    "atras",
+    "detras",
+    "jamas",
+    "compas",
+    "estres",
+    "reves",
+    "frances",
+    "japones",
+    "pures",
+}
+_CON_TILDE_FINAL = re.compile(r"\b\w+(?:á|é|í|ás|és|ís)\b")
+_VOSEO_SIN_TILDE = re.compile(r"\b(?:asegurate|fijate|acordate|tene en cuenta)\b")
+
 _NUMERO = re.compile(r"(?<![\w-])\d[\d.,]*(?![\w-])")
 _MILES = re.compile(r"^\d{1,3}(\.\d{3})+$")
 
@@ -41,6 +97,19 @@ _MILES = re.compile(r"^\d{1,3}(\.\d{3})+$")
 def _sin_tildes(texto: str) -> str:
     normal = unicodedata.normalize("NFD", texto.lower())
     return "".join(c for c in normal if unicodedata.category(c) != "Mn")
+
+
+def formas_de_voseo(texto: str) -> list[str]:
+    """Imperativos y presentes de voseo: "verificá", "usá", "podés", "asegurate"."""
+    encontradas: list[str] = []
+    for palabra in _CON_TILDE_FINAL.findall(texto.lower()):
+        base = _sin_tildes(palabra)
+        # El futuro ("funcionará") termina en infinitivo + á: no es voseo.
+        if base in _NO_ES_VOSEO or re.search(r"(?:ar|er|ir)a$", base):
+            continue
+        encontradas.append(palabra)
+    encontradas.extend(_VOSEO_SIN_TILDE.findall(texto.lower()))
+    return sorted(set(encontradas))
 
 
 def numeros(texto: str) -> set[float]:
@@ -97,6 +166,7 @@ def problemas_de_ficha(producto: Producto, ficha: str) -> list[str]:
     for texto in (producto.nombre, producto.modelo):
         cuerpo = cuerpo.replace(texto, " ")
     permitidos = numeros("\n".join(datos_del_producto(producto))) | NUMEROS_PERMITIDOS
+    permitidos |= {n for clave, n in NUMEROS_POR_ATRIBUTO.items() if clave in producto.atributos}
     extra = sorted(numeros(cuerpo) - permitidos)
     if extra:
         problemas.append(f"números que no están en los atributos: {extra}")
@@ -108,6 +178,10 @@ def problemas_de_ficha(producto: Producto, ficha: str) -> list[str]:
     for clave, palabra in PALABRAS_POR_ATRIBUTO.items():
         if clave in producto.atributos and palabra not in texto_normal:
             problemas.append(f"no menciona '{clave}'")
+
+    voseo = formas_de_voseo(cuerpo_sin_titulo)
+    if voseo:
+        problemas.append(f"voseo: {voseo}")
 
     palabras = len(cuerpo_sin_titulo.split())
     if not 180 <= palabras <= 480:
