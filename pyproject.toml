@@ -5,6 +5,8 @@ description = "Asistente de compras con búsqueda híbrida y RAG para una tienda
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.165.0",
+    "langchain-anthropic>=1.7.13",
+    "langchain-openai>=1.8.5",
     "uvicorn[standard]>=0.55.0",
 ]
 
