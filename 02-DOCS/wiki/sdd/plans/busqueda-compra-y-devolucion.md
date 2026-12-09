@@ -164,7 +164,7 @@ START → [esperar_decision] ── interrupt({solicitud}) ──► panel del o
         → [registrar_aviso] → END
 ```
 
-- **`controles`** — nodo determinista antes del modelo: límite de mensajes, recorte del historial, detección de números de tarjeta para no repetirlos, y entrega de avisos nuevos al historial.
+- **`controles`** — nodo determinista antes del modelo: cuenta el turno y vuelve a ocultar números de tarjeta. El límite de mensajes y la primera ocultación de la tarjeta se hacen en la ruta `/mensajes`, antes del grafo; el recorte del historial, al armar el pedido al modelo. Los avisos llegan al navegador por `GET /avisos` y el asistente ve el estado de las solicitudes en las instrucciones de cada turno (ver decisiones del 2026-12-09).
 - **Estado de la conversación** — mensajes, `asistente_activo`, productos mostrados (para resolver "la primera"), propuesta de devolución vigente con el turno en que se creó, y uso del turno con el desglose de tiempos.
 
 | Herramienta | Asistente | Qué hace |

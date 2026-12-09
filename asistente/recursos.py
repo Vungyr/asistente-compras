@@ -27,6 +27,8 @@ class Recursos:
     embeddings: ModeloDeEmbeddings | None
     reordenador: Reordenador | None
     marcas: list[str]
+    conninfo: str = ""
+    hoy: date | None = None  # fija la fecha en pruebas; None es la fecha del día
 
 
 def modelos_desde_entorno(
@@ -56,7 +58,7 @@ def abrir_recursos(
         preparar_datos(con, embeddings, hoy or date.today())
         marcas = [fila[0] for fila in con.execute("SELECT DISTINCT marca FROM productos")]
     pool.open(wait=True)
-    return Recursos(pool, embeddings, reordenador, sorted(marcas))
+    return Recursos(pool, embeddings, reordenador, sorted(marcas), conninfo, hoy)
 
 
 def recursos_desde_entorno() -> Recursos:

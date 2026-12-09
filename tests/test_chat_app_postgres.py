@@ -1,0 +1,175 @@
+"""Rutas del chat, el carrito, los avisos y el panel del operador, con el guardado en Postgres."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from asistente.app import crear_app
+from asistente.modelo import ModeloDelChat
+from asistente.recursos import abrir_recursos
+from tests.apoyo import EmbeddingsDePrueba, conexion_de_prueba, conninfo_de_prueba
+from tests.modelo_simulado import ModeloGuionado, llamar, responder, ultimo_json
+
+pytestmark = pytest.mark.postgres
+
+HOY = date(2026, 12, 9)
+
+
+def _app(modelo: ModeloGuionado | None) -> TestClient:
+    for _ in conexion_de_prueba():
+        pass
+    app = crear_app(
+        lambda: abrir_recursos(conninfo_de_prueba(), EmbeddingsDePrueba(), None, HOY),
+        lambda: None if modelo is None else ModeloDelChat(modelo, "claude-haiku-5-5", True),
+    )
+    return TestClient(app)
+
+
+@pytest.fixture
+def modelo() -> ModeloGuionado:
+    return ModeloGuionado()
+
+
+@pytest.fixture
+def cliente(modelo: ModeloGuionado) -> Iterator[TestClient]:
+    with _app(modelo) as cliente:
+        yield cliente
+
+
+def entrar(cliente: TestClient, usuario: str) -> None:
+    respuesta = cliente.post("/sesion", json={"usuario": usuario, "clave": "casa-corriente"})
+    assert respuesta.status_code == 200 and respuesta.json()["chat_habilitado"]
+
+
+def eventos(respuesta_sse: str) -> list[tuple[str, dict]]:
+    lista = []
+    for bloque in respuesta_sse.strip().split("\n\n"):
+        nombre, datos = bloque.split("\n", 1)
+        lista.append((nombre.removeprefix("event: "), json.loads(datos.removeprefix("data: "))))
+    return lista
+
+
+def test_sesion_y_rutas_que_la_piden(cliente: TestClient) -> None:
+    assert cliente.post("/mensajes", json={"texto": "hola"}).status_code == 401
+    assert cliente.get("/carrito").status_code == 401
+    malo = cliente.post("/sesion", json={"usuario": "tomas", "clave": "otra"})
+    assert malo.status_code == 401
+    entrar(cliente, "tomas")
+    assert cliente.get("/carrito").json() == {"lineas": [], "total": "$ 0", "avisos": []}
+    assert cliente.delete("/sesion").status_code == 204
+    assert cliente.get("/carrito").status_code == 401
+
+
+def test_mensaje_con_respuesta_por_partes(cliente: TestClient, modelo: ModeloGuionado) -> None:
+    # (42)
+    entrar(cliente, "tomas")
+    modelo.guion.extend(
+        [llamar("agregar_al_carrito", sku="CC-ACC-003", cantidad=2), responder("Agregué dos.")]
+    )
+    respuesta = cliente.post("/mensajes", json={"texto": "agregá dos cables"})
+    assert respuesta.headers["content-type"].startswith("text/event-stream")
+    lista = eventos(respuesta.text)
+    assert [n for n, _ in lista if n == "texto"] == ["texto", "texto"]
+    assert lista[-1] == ("fin", {})
+    [carrito] = [d for n, d in lista if n == "carrito"]
+    assert carrito == cliente.get("/carrito").json()  # (3) el panel muestra el mismo total
+    assert carrito["lineas"][0]["cantidad"] == 2
+
+
+def test_limite_de_mensajes(cliente: TestClient, modelo: ModeloGuionado) -> None:  # (28)
+    entrar(cliente, "tomas")
+    cliente.app.state.chat.limite.por_minuto = 1  # type: ignore[attr-defined]
+    modelo.guion.append(responder("Hola."))
+    assert cliente.post("/mensajes", json={"texto": "hola"}).status_code == 200
+    respuesta = cliente.post("/mensajes", json={"texto": "hola otra vez"})
+    assert respuesta.status_code == 429
+    assert "límite" in respuesta.json()["detail"]
+    assert len(modelo.vistos) == 1
+
+
+def test_sin_credencial_el_chat_queda_deshabilitado_y_el_buscador_no() -> None:
+    with _app(None) as cliente:
+        respuesta = cliente.post("/sesion", json={"usuario": "tomas", "clave": "casa-corriente"})
+        assert respuesta.json()["chat_habilitado"] is False
+        deshabilitado = cliente.post("/mensajes", json={"texto": "hola"})
+        assert deshabilitado.status_code == 503 and ".env" in deshabilitado.json()["detail"]
+        assert cliente.get("/api/productos", params={"categoria": "heladeras"}).status_code == 200
+
+
+def test_panel_del_operador_y_aviso_en_el_chat(cliente: TestClient, modelo: ModeloGuionado) -> None:
+    # (17, 18, 19, 36, 37)
+    entrar(cliente, "lucia")
+    modelo.guion.extend(
+        [
+            llamar("pasar_a_postventa", motivo="devolución"),
+            llamar("proponer_devolucion", numero_pedido="P-10388", sku="CC-CAF-003"),
+            responder("¿Confirmás?"),
+        ]
+    )
+    cliente.post("/mensajes", json={"texto": "Quiero devolver la cafetera."})
+    modelo.guion.extend(
+        [
+            lambda m: llamar(
+                "confirmar_devolucion",
+                propuesta_id=ultimo_json(m, "proponer_devolucion")["propuesta_id"],
+            ),
+            responder("Quedó pendiente."),
+        ]
+    )
+    cliente.post("/mensajes", json={"texto": "Sí."})
+    [solicitud] = cliente.get("/operador/solicitudes").json()
+    assert (solicitud["estado"], solicitud["monto"], solicitud["dias_desde_entrega"]) == (
+        "pendiente", 154999, 5,
+    )  # fmt: skip
+    assert solicitud["dentro_del_plazo"] and solicitud["estado_pedido"] == "entregado"
+    assert cliente.get("/avisos").json() == []
+
+    ruta = f"/operador/solicitudes/{solicitud['id']}"
+    assert cliente.post(ruta, json={"decision": "rechazada"}).status_code == 422
+    assert cliente.post(ruta, json={"decision": "rechazada", "motivo": " "}).status_code == 422
+    assert cliente.get("/operador/solicitudes").json()[0]["estado"] == "pendiente"
+
+    aprobada = cliente.post(ruta, json={"decision": "aprobada"})
+    assert aprobada.status_code == 200
+    [aviso] = cliente.get("/avisos").json()
+    assert aviso["texto"] == aprobada.json()["aviso"]
+    assert cliente.get("/avisos").json() == []
+    assert cliente.post(ruta, json={"decision": "aprobada"}).status_code == 409
+    assert (
+        cliente.post("/operador/solicitudes/999", json={"decision": "aprobada"}).status_code == 404
+    )
+
+
+def test_la_espera_de_aprobacion_sobrevive_a_un_reinicio(modelo: ModeloGuionado) -> None:
+    with _app(modelo) as cliente:
+        entrar(cliente, "lucia")
+        modelo.guion.extend(
+            [
+                llamar("pasar_a_postventa", motivo="devolución"),
+                llamar("proponer_devolucion", numero_pedido="P-10388", sku="CC-CAF-003"),
+                responder("¿Confirmás?"),
+                lambda m: llamar(
+                    "confirmar_devolucion",
+                    propuesta_id=ultimo_json(m, "proponer_devolucion")["propuesta_id"],
+                ),
+                responder("Quedó pendiente."),
+            ]
+        )
+        cliente.post("/mensajes", json={"texto": "Quiero devolver la cafetera."})
+        cliente.post("/mensajes", json={"texto": "Sí."})
+        [solicitud] = cliente.get("/operador/solicitudes").json()
+    # Otra aplicación sobre la misma base, sin borrarla: el hilo sigue esperando.
+    app = crear_app(
+        lambda: abrir_recursos(conninfo_de_prueba(), EmbeddingsDePrueba(), None, HOY),
+        lambda: None,
+    )
+    with TestClient(app) as otro:
+        ruta = f"/operador/solicitudes/{solicitud['id']}"
+        respuesta = otro.post(ruta, json={"decision": "rechazada", "motivo": "Tiene golpes"})
+        assert respuesta.status_code == 200
+        assert respuesta.json()["aviso"].endswith("Motivo: Tiene golpes")
