@@ -54,10 +54,18 @@ def test_preguntas_de_politica_tienen_respuesta_en_el_documento(consulta: dict) 
     assert sin_tildes(consulta["contiene"]) in sin_tildes(texto)
 
 
-@pytest.mark.parametrize("pedido", PEDIDOS, ids=lambda p: p["id"])
+@pytest.mark.parametrize(
+    "pedido", [p for p in PEDIDOS if not p.get("preguntar")], ids=lambda p: p["id"]
+)
 def test_cada_pedido_tiene_al_menos_un_producto(pedido: dict) -> None:
     assert any(cumple(p, pedido["esperado"]) for p in PRODUCTOS)
     assert not set(pedido.get("prohibidas", [])) & set(pedido["esperado"])
+
+
+def test_los_pedidos_ambiguos_no_traen_filtros_esperados() -> None:
+    ambiguos = [p for p in PEDIDOS if p.get("preguntar")]
+    assert len(ambiguos) == 4
+    assert all("esperado" not in p for p in ambiguos)
 
 
 def test_filtro_desconocido_falla() -> None:

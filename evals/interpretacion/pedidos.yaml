@@ -1,7 +1,8 @@
 # Conjunto de evaluación de la interpretación de pedidos.
 # Para cada pedido, los filtros que el asistente tiene que pasar a buscar_productos.
 # El evaluador compara solo las claves listadas en `esperado`: una clave de más en la
-# respuesta cuenta como error si aparece en `prohibidas`.
+# respuesta cuenta como error si aparece en `prohibidas`. Con `preguntar: true`, lo correcto
+# es pedir el dato que falta en lugar de llamar a la búsqueda.
 # Montos en pesos. "palo" = un millón. "lucas" = mil.
 
 pedidos:
@@ -9,9 +10,9 @@ pedidos:
   - {id: monto-01, texto: "una heladera de hasta 1,2 palos", esperado: {categoria: heladeras, precio_max: 1200000}}
   - {id: monto-02, texto: "algo para la cocina que no pase las 80 lucas", esperado: {categoria: cocina, precio_max: 80000}}
   - {id: monto-03, texto: "celular por menos de medio palo", esperado: {categoria: celulares, precio_max: 500000}}
-  - {id: monto-04, texto: "notebook de un millón y medio como mucho", esperado: {categoria: notebooks, precio_max: 1500000}}
-  - {id: monto-05, texto: "tele hasta 800 mil", esperado: {categoria: televisores, precio_max: 800000}}
-  - {id: monto-06, texto: "auriculares de 150.000 o menos", esperado: {categoria: auriculares, precio_max: 150000}}
+  - {id: monto-04, texto: "notebook de un millón dos como mucho", esperado: {categoria: notebooks, precio_max: 1200000}}
+  - {id: monto-05, texto: "tele hasta 1.200.000", esperado: {categoria: televisores, precio_max: 1200000}}
+  - {id: monto-06, texto: "heladera hasta 1200 lucas", esperado: {categoria: heladeras, precio_max: 1200000}}
   - {id: monto-07, texto: "un aire que no supere los 2 millones", esperado: {categoria: aires_acondicionados, precio_max: 2000000}}
   - {id: monto-08, texto: "cafetera entre 100 y 300 lucas", esperado: {categoria: cafeteras, precio_min: 100000, precio_max: 300000}}
   - {id: monto-09, texto: "lavarropas de más de un palo y menos de 1,4", esperado: {categoria: lavarropas, precio_min: 1000000, precio_max: 1400000}}
@@ -22,10 +23,10 @@ pedidos:
   # --- Medidas y tamaños (12) ---
   - {id: medida-01, texto: "tele de 55", esperado: {categoria: televisores, pulgadas_min: 55, pulgadas_max: 55}}
   - {id: medida-02, texto: "una tele de 50 pulgadas para arriba", esperado: {categoria: televisores, pulgadas_min: 50}}
-  - {id: medida-03, texto: "heladera que entre en un hueco de 70 cm", esperado: {categoria: heladeras, ancho_max: 70}}
+  - {id: medida-03, texto: "heladera que entre en 60 de ancho", esperado: {categoria: heladeras, ancho_max: 60}}
   - {id: medida-04, texto: "heladera de no más de 1,60 de alto", esperado: {categoria: heladeras, alto_max: 160}}
   - {id: medida-05, texto: "heladera de 400 litros o más", esperado: {categoria: heladeras, capacidad_min: 400}}
-  - {id: medida-06, texto: "lavarropas de 10 kilos", esperado: {categoria: lavarropas, capacidad_min: 10, capacidad_max: 10}}
+  - {id: medida-06, texto: "lavarropas de 8 kilos", esperado: {categoria: lavarropas, capacidad_min: 8, capacidad_max: 8}}
   - {id: medida-07, texto: "lavarropas para una familia grande, mínimo 9 kg", esperado: {categoria: lavarropas, capacidad_min: 9}}
   - {id: medida-08, texto: "aire de 3000 frigorías", esperado: {categoria: aires_acondicionados, capacidad_min: 3000, capacidad_max: 3000}}
   - {id: medida-09, texto: "notebook chica, de 14 pulgadas o menos", esperado: {categoria: notebooks, pulgadas_max: 14}}
@@ -61,7 +62,7 @@ pedidos:
   - {id: comb-11, texto: "tele chica de 32 que sea smart, menos de 560 mil", esperado: {categoria: televisores, pulgadas_min: 32, pulgadas_max: 32, etiquetas: [smart_tv], precio_max: 560000}}
   - {id: comb-12, texto: "licuadora de 2 litros que vaya al lavavajillas", esperado: {categoria: cocina, capacidad_min: 2, etiquetas: [apto_lavavajillas]}, texto_contiene: licuadora}
 
-  # --- Sin condiciones inventadas (12) ---
+  # --- Sin condiciones inventadas (8) ---
   # El pedido no dice precio, medida ni marca: el asistente no puede agregarlos.
   - {id: vago-01, texto: "busco una heladera", esperado: {categoria: heladeras}, prohibidas: [precio_max, precio_min, ancho_max, capacidad_min, marca, etiquetas]}
   - {id: vago-02, texto: "quiero ver teles", esperado: {categoria: televisores}, prohibidas: [precio_max, pulgadas_min, pulgadas_max, marca, etiquetas]}
@@ -71,7 +72,10 @@ pedidos:
   - {id: vago-06, texto: "celular con buena cámara", esperado: {categoria: celulares}, prohibidas: [precio_max, marca, capacidad_min]}
   - {id: vago-07, texto: "auriculares para el colectivo", esperado: {categoria: auriculares}, prohibidas: [precio_max, marca]}
   - {id: vago-08, texto: "un lavarropas que no haga ruido", esperado: {categoria: lavarropas}, prohibidas: [precio_max, capacidad_min, marca]}
-  - {id: vago-09, texto: "regalo para alguien que cocina", esperado: {categoria: cocina}, prohibidas: [precio_max, marca]}
-  - {id: vago-10, texto: "una tele grande", esperado: {categoria: televisores}, prohibidas: [precio_max, marca, pulgadas_max]}
-  - {id: vago-11, texto: "heladera para un departamento chico", esperado: {categoria: heladeras}, prohibidas: [precio_max, marca]}
-  - {id: vago-12, texto: "algo para la notebook", esperado: {categoria: accesorios}, prohibidas: [precio_max, marca]}
+
+  # --- Ambiguos (4) ---
+  # Falta un dato que cambia la búsqueda: lo correcto es preguntar antes de buscar.
+  - {id: ambiguo-01, texto: "una de 55", preguntar: true}
+  - {id: ambiguo-02, texto: "algo que entre en 70 de ancho", preguntar: true}
+  - {id: ambiguo-03, texto: "busco algo de un palo", preguntar: true}
+  - {id: ambiguo-04, texto: "la más grande que tengan", preguntar: true}
