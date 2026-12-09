@@ -264,13 +264,20 @@ Las consultas se escriben sin copiar frases de las fichas. Métricas por tipo: r
 | Riesgo | Efecto | Qué se hace |
 |---|---|---|
 | El reranker es lento en CPU | Respuestas de varios segundos | Solo reordena 20 fragmentos cortos; se mide y se quita si no se justifica |
-| Descarga inicial de modelos de alrededor de 1,5 GB | El primer arranque tarda | Volumen persistente y aviso en el README con el tamaño y la RAM necesaria |
+| Descarga inicial de modelos (unos 230 MB) | El primer arranque tarda | Volumen persistente y aviso en el README con el tamaño de cada descarga |
 | Fichas con datos que contradicen los atributos | Respuestas incorrectas atribuidas a la ficha | Validador de números contra atributos antes de cargar |
 | Consultas de evaluación escritas mirando el texto de las fichas | Métricas infladas | Redactar por intención, revisar una muestra y medir aparte las consultas sin palabras en común |
 | Pocas consultas por tipo | Diferencias entre configuraciones que son ruido | Intervalos de confianza y no declarar mejora sin significancia |
 | El modelo entiende mal montos o medidas | Búsquedas correctas sobre condiciones equivocadas | Condiciones visibles para el cliente, evaluación 7.2 y normalización en código donde falle |
 | Aviso de aprobación fuera del turno | El cliente no se entera | Tabla de avisos, consulta periódica del chat y entrega del aviso al historial |
 | Costo de generar fichas y correr evaluaciones | Gasto con la clave del responsable | Modelo chico, estimación antes de correr, caché de instrucciones y costo real en el README |
+
+## 12. Pendientes
+
+- **Búsqueda descriptiva.** La búsqueda híbrida queda en un MRR de 0,67 sobre las 35 consultas descriptivas. Lo probado y descartado está en las decisiones del 9 de diciembre de 2026: pesos de fusión por tipo de consulta (no generalizó) y reordenador de productos (mejora no concluyente, +260 ms). Próximos pasos posibles:
+  - ampliar el conjunto de validación a 50 consultas o más, porque con 15 los intervalos son de ±0,2;
+  - medir cuánto resuelve el asistente al traducir descripciones a filtros ("grande para muchos" a capacidad, "de vincha" a tipo), con la evaluación 7.2;
+  - volver a medir el reordenador de productos con el conjunto ampliado.
 
 ## Revisiones
 
