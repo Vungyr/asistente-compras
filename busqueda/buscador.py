@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -31,6 +31,7 @@ from busqueda.filtros import (
     incumplimientos,
     verificar,
 )
+from busqueda.indexado import texto_del_producto
 from busqueda.texto import clave_tipeo, sin_tildes
 
 # Las búsquedas por vectores son exactas: se filtra primero y se ordena por distancia después.
@@ -45,19 +46,30 @@ UMBRAL_TRIGRAMAS = 0.35
 _COLUMNAS = sql.SQL(
     "p.id, p.sku, p.nombre, p.marca, p.modelo, p.categoria, p.tipo, p.precio, p.stock, "
     "p.ancho_cm, p.alto_cm, p.profundidad_cm, p.capacidad, p.unidad_capacidad, p.pulgadas, "
-    "p.potencia_w, p.etiquetas, p.compatible_con, p.atributos"
+    "p.potencia_w, p.etiquetas, p.compatible_con, p.atributos, p.caracteristicas, p.descripcion"
 )
 
 
 @dataclass(frozen=True)
 class Configuracion:
-    """Qué listas se usan. La evaluación compara configuraciones."""
+    """Qué listas se usan y cómo se combinan. La evaluación compara configuraciones.
+
+    En las consultas descriptivas (frases sin códigos de modelo) las listas de texto y de
+    trigramas pesan `peso_texto_descriptivo` en la fusión y la de vectores pesa 1: una frase
+    larga coincide por palabras con muchos productos que no sirven ("para que la notebook no
+    se caliente" trae fundas para notebook). En las consultas con códigos o de una o dos
+    palabras, todas las listas pesan lo mismo.
+    """
 
     nombre: str = "hibrida_con_reordenador"
     texto: bool = True
     vectores: bool = True
     trigramas: bool = True
     reordenar: bool = True
+    # Queda en 1 (todas las listas pesan igual). Con 0,25 mejoraban las consultas de
+    # `consultas.yaml`, pero empeoraban las de validación: el ajuste no generalizaba.
+    # Ver 02-DOCS/wiki/sdd/decisions.md.
+    peso_texto_descriptivo: float = 1.0
 
 
 SOLO_TEXTO = Configuracion("solo_texto", vectores=False, reordenar=False)
@@ -72,6 +84,7 @@ class ProductoEncontrado:
     datos: dict[str, Any]
     puntaje: float
     posiciones: dict[str, int]  # lista -> posición (1 es la primera)
+    puntaje_reordenador: float | None = None
 
     @property
     def sku(self) -> str:
@@ -93,7 +106,8 @@ class ResultadoDeProductos:
     productos: list[ProductoEncontrado]
     condiciones_aplicadas: list[str]
     diagnostico: list[Diagnostico] = field(default_factory=list)
-    milisegundos: float = 0.0
+    milisegundos: float = 0.0  # total, incluido el reordenamiento
+    milisegundos_reordenador: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -144,13 +158,35 @@ def _modelos_exactos(con: psycopg.Connection, texto: str, where: sql.Composed | 
     )
 
 
-def fusionar(listas: Mapping[str, Sequence[int]], k: int = K_RRF) -> list[tuple[int, float]]:
-    """Reciprocal Rank Fusion: suma de 1 / (k + posición) en cada lista."""
+def fusionar(
+    listas: Mapping[str, Sequence[int]],
+    k: int = K_RRF,
+    pesos: Mapping[str, float] | None = None,
+) -> list[tuple[int, float]]:
+    """Reciprocal Rank Fusion: suma de peso / (k + posición) en cada lista (peso 1 si falta)."""
     puntajes: dict[int, float] = {}
-    for ids in listas.values():
+    for nombre, ids in listas.items():
+        peso = 1.0 if pesos is None else pesos.get(nombre, 1.0)
         for posicion, id_ in enumerate(ids, start=1):
-            puntajes[id_] = puntajes.get(id_, 0.0) + 1.0 / (k + posicion)
+            puntajes[id_] = puntajes.get(id_, 0.0) + peso / (k + posicion)
     return sorted(puntajes.items(), key=lambda par: (-par[1], par[0]))
+
+
+_CODIGO = re.compile(r"(?=\w*\d)(?=\w*[^\W\d])\w{3,}")
+
+
+def es_descriptiva(texto: str) -> bool:
+    """Frase de tres palabras o más sin códigos de modelo ("heladera con freezer abajo")."""
+    palabras = clave_tipeo(texto).split()
+    return len(palabras) >= 3 and not any(_CODIGO.fullmatch(p) for p in palabras)
+
+
+def pesos_de_fusion(texto: str, config: Configuracion) -> dict[str, float]:
+    """Pesos de la fusión; solo cambian cuando hay vectores y la consulta es descriptiva."""
+    if not config.vectores or not es_descriptiva(texto):
+        return {}
+    peso = config.peso_texto_descriptivo
+    return {"texto": peso, "trigramas": peso, "vectores": 1.0}
 
 
 def _ids(con: psycopg.Connection, consulta: sql.Composed, parametros: Sequence[Any]) -> list[int]:
@@ -224,7 +260,11 @@ def _a_python(fila: dict[str, Any]) -> dict[str, Any]:
     return {k: (float(v) if hasattr(v, "is_finite") else v) for k, v in fila.items()}
 
 
-def _ordenar(filas: list[dict[str, Any]], listas: dict[str, list[int]]) -> list[ProductoEncontrado]:
+def _ordenar(
+    filas: list[dict[str, Any]],
+    listas: dict[str, list[int]],
+    pesos: Mapping[str, float] | None = None,
+) -> list[ProductoEncontrado]:
     """Modelo exacto, luego lo que aparece en alguna lista por RRF, luego el resto por precio."""
     por_id = {fila["id"]: fila for fila in filas}
     posiciones = {
@@ -235,7 +275,7 @@ def _ordenar(filas: list[dict[str, Any]], listas: dict[str, list[int]]) -> list[
     ordenados = sorted(
         (
             ProductoEncontrado(por_id[id_], puntaje, posiciones[id_])
-            for id_, puntaje in fusionar(listas)
+            for id_, puntaje in fusionar(listas, pesos=pesos)
             if id_ in por_id
         ),
         key=lambda p: p.datos["id"] not in exactos,  # el modelo exacto va primero
@@ -284,6 +324,37 @@ def _diagnosticar(con: psycopg.Connection, filtros: Filtros) -> list[Diagnostico
     )
 
 
+CANDIDATOS_A_REORDENAR = 20
+
+
+def _reordenar_productos(
+    texto: str, productos: list[ProductoEncontrado], reordenador: Reordenador
+) -> list[ProductoEncontrado]:
+    """Reordena los primeros candidatos que salieron de las listas.
+
+    El modelo exacto queda primero y los productos que solo entraron por los filtros
+    quedan al final, como estaban.
+    """
+    exactos = [p for p in productos if "modelo" in p.posiciones]
+    listados = [p for p in productos if p.posiciones and "modelo" not in p.posiciones]
+    resto = [p for p in productos if not p.posiciones]
+    candidatos, sobrantes = listados[:CANDIDATOS_A_REORDENAR], listados[CANDIDATOS_A_REORDENAR:]
+    puntajes = reordenador.puntuar(
+        texto,
+        [
+            texto_del_producto(
+                p.datos["nombre"], p.datos["caracteristicas"], p.datos["descripcion"]
+            )
+            for p in candidatos
+        ],
+    )
+    reordenados = [
+        replace(p, puntaje_reordenador=puntaje)
+        for p, puntaje in sorted(zip(candidatos, puntajes, strict=True), key=lambda par: -par[1])
+    ]
+    return [*exactos, *reordenados, *sobrantes, *resto]
+
+
 def buscar_productos(
     con: psycopg.Connection,
     texto: str,
@@ -291,11 +362,19 @@ def buscar_productos(
     modelo: ModeloDeEmbeddings | None,
     config: Configuracion = HIBRIDA,
     limite: int = 10,
+    reordenador: Reordenador | None = None,
 ) -> ResultadoDeProductos:
+    """Busca productos. El reordenador se usa solo en consultas descriptivas."""
     inicio = time.perf_counter()
     filas = _filas(con, filtros)
     listas = _listas_de_productos(con, texto, filtros, modelo, config)
-    productos = _ordenar(filas, listas)[:limite]
+    ordenados = _ordenar(filas, listas, pesos_de_fusion(texto, config))
+    reordenamiento = 0.0
+    if config.reordenar and reordenador is not None and es_descriptiva(texto) and listas:
+        inicio_reordenador = time.perf_counter()
+        ordenados = _reordenar_productos(texto, ordenados, reordenador)
+        reordenamiento = (time.perf_counter() - inicio_reordenador) * 1000
+    productos = ordenados[:limite]
     verificar([p.datos for p in productos], filtros)
     diagnostico = _diagnosticar(con, filtros) if not filas and filtros.activos() else []
     return ResultadoDeProductos(
@@ -303,6 +382,7 @@ def buscar_productos(
         condiciones_aplicadas=filtros.describir(),
         diagnostico=diagnostico,
         milisegundos=(time.perf_counter() - inicio) * 1000,
+        milisegundos_reordenador=reordenamiento,
     )
 
 
@@ -350,7 +430,7 @@ def consultar_documentos(
             ).format(where),
             [*parametros, vector, LARGO_DE_LISTA],
         )
-    fusionados = fusionar(listas)[:candidatos]
+    fusionados = fusionar(listas, pesos=pesos_de_fusion(texto, config))[:candidatos]
     ids = [id_ for id_, _ in fusionados]
     with con.cursor(row_factory=dict_row) as cur:
         cur.execute(

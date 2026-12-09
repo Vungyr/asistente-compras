@@ -23,7 +23,7 @@ import random
 import statistics
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -123,7 +123,9 @@ def evaluar_consulta(
 
     filtros = crear_filtros(consulta.get("filtros") or {}, marcas)
     try:
-        resultado_p = buscar_productos(con, consulta["texto"], filtros, modelo, config, limite=10)
+        resultado_p = buscar_productos(
+            con, consulta["texto"], filtros, modelo, config, limite=10, reordenador=reordenador
+        )
     except ProductoFueraDeCondicion:
         return ResultadoDeConsulta(consulta["id"], tipo, config.nombre, 0.0, 0.0, 0.0, 1, 0.0, [])
     devueltos = [p.sku for p in resultado_p.productos]
@@ -300,6 +302,10 @@ def main() -> None:
         help="validacion: las 15 consultas descriptivas reservadas para medir el resultado final",
     )  # fmt: skip
     parser.add_argument("--etiqueta", default="", help="Sufijo del nombre del informe")
+    parser.add_argument(
+        "--peso-texto", type=float, default=None,
+        help="Peso de texto y trigramas en las consultas descriptivas (por defecto, el del código)",
+    )  # fmt: skip
     args = parser.parse_args()
 
     from busqueda.modelos_locales import EmbeddingsLocales, ReordenadorLocal
@@ -313,8 +319,14 @@ def main() -> None:
         nombre += f"-{args.etiqueta}"
     consultas = leer_consultas(RUTA_VALIDACION if args.conjunto == "validacion" else RUTA_CONSULTAS)
 
+    configuraciones = list(CONFIGURACIONES)
+    if args.peso_texto is not None:
+        configuraciones = [
+            replace(c, peso_texto_descriptivo=args.peso_texto) for c in CONFIGURACIONES
+        ]
+
     with _conexion_de_evaluacion() as con:
-        resultados = correr(con, modelo, reordenador, consultas=consultas)
+        resultados = correr(con, modelo, reordenador, configuraciones, consultas=consultas)
     RUTA_RESULTADOS.mkdir(parents=True, exist_ok=True)
     texto = informe(resultados, args.embeddings, args.reordenador)
     (RUTA_RESULTADOS / f"{nombre}.md").write_text(texto, encoding="utf-8")

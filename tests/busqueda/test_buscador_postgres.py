@@ -117,3 +117,36 @@ def test_la_busqueda_por_vectores_acotada_no_pierde_resultados(base: psycopg.Con
         limite=50, candidatos=50,
     )  # fmt: skip
     assert len(resultado.fragmentos) == total[0]
+
+
+def test_el_reordenador_de_productos_solo_actua_en_consultas_descriptivas(
+    base: psycopg.Connection,
+) -> None:
+    from busqueda.buscador import HIBRIDA_CON_REORDENADOR
+
+    descriptiva = "auriculares que aíslen el ruido del colectivo"
+    sin = buscar_productos(base, descriptiva, Filtros(), MODELO, HIBRIDA, limite=5)
+    con = buscar_productos(
+        base, descriptiva, Filtros(), MODELO, HIBRIDA_CON_REORDENADOR, limite=5,
+        reordenador=ReordenadorAlReves(),
+    )  # fmt: skip
+    assert con.productos[0].puntaje_reordenador is not None
+    assert [p.sku for p in con.productos] != [p.sku for p in sin.productos]
+
+    codigo = buscar_productos(
+        base, "Corvex CX-TV556X", Filtros(), MODELO, HIBRIDA_CON_REORDENADOR,
+        reordenador=ReordenadorAlReves(),
+    )  # fmt: skip
+    assert codigo.productos[0].sku == "CC-TEL-007"
+    assert all(p.puntaje_reordenador is None for p in codigo.productos)
+    assert codigo.milisegundos_reordenador == 0.0
+
+
+def test_el_modelo_exacto_sigue_primero_aunque_se_reordene(base: psycopg.Connection) -> None:
+    from busqueda.buscador import HIBRIDA_CON_REORDENADOR
+
+    resultado = buscar_productos(
+        base, "quiero la tele corvex CX-TV556X para el living", Filtros(), MODELO,
+        HIBRIDA_CON_REORDENADOR, reordenador=ReordenadorAlReves(),
+    )  # fmt: skip
+    assert resultado.productos[0].sku == "CC-TEL-007"
