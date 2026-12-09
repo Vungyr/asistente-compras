@@ -9,9 +9,9 @@ Recall@k se calcula sobre min(relevantes, k): una consulta con 12 productos rele
 tiene recall@5 = 1 si los cinco primeros son relevantes.
 
 Uso:
-    uv run python -m evals.busqueda.evaluar --embeddings multilingual-e5-base \\
-        --reordenador bge-reranker-v2-m3
-    uv run python -m evals.busqueda.evaluar --deterministas   # sin descargar modelos
+    uv run python -m evals.busqueda.evaluar --embeddings multilingual-e5-small \\
+        --reordenador mmarco-mminilm
+    uv run python -m evals.busqueda.evaluar --embeddings ninguno   # sin descargar modelos
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from busqueda.buscador import (
     buscar_productos,
     consultar_documentos,
 )
-from busqueda.embeddings import EmbeddingsDeterministas, ModeloDeEmbeddings, Reordenador
+from busqueda.embeddings import ModeloDeEmbeddings, Reordenador
 from busqueda.filtros import ProductoFueraDeCondicion, crear_filtros
 from evals.conjuntos import leer_consultas, relevantes, sin_tildes
 from generacion.catalogo import Producto, leer_catalogo
@@ -251,10 +251,13 @@ def informe(
 
 def correr(
     con: psycopg.Connection,
-    modelo: ModeloDeEmbeddings,
+    modelo: ModeloDeEmbeddings | None,
     reordenador: Reordenador | None,
     configuraciones: Sequence[Configuracion] = CONFIGURACIONES,
 ) -> list[ResultadoDeConsulta]:
+    """Sin modelo de embeddings solo tiene sentido la búsqueda por texto y trigramas."""
+    if modelo is None:
+        configuraciones = [c for c in configuraciones if not c.vectores]
     preparar_datos(con, modelo, date.today())
     productos = leer_catalogo()
     marcas = sorted({p.marca for p in productos})
@@ -280,32 +283,25 @@ def _conexion_de_evaluacion() -> psycopg.Connection:
 
 
 def main() -> None:
+    from busqueda.modelos_locales import EMBEDDINGS, REORDENADORES
+
     parser = argparse.ArgumentParser(description="Evaluación 7.1 de la búsqueda")
-    grupo = parser.add_mutually_exclusive_group(required=True)
-    grupo.add_argument("--embeddings", help="Clave de busqueda.modelos_locales.EMBEDDINGS")
-    grupo.add_argument("--deterministas", action="store_true", help="Sin descargar modelos")
-    parser.add_argument("--reordenador", help="Clave de busqueda.modelos_locales.REORDENADORES")
+    parser.add_argument("--embeddings", required=True, choices=[*EMBEDDINGS, "ninguno"])
+    parser.add_argument("--reordenador", choices=list(REORDENADORES))
     args = parser.parse_args()
 
-    modelo: ModeloDeEmbeddings
-    reordenador: Reordenador | None = None
-    if args.deterministas:
-        modelo = EmbeddingsDeterministas()
-    else:
-        from busqueda.modelos_locales import EmbeddingsLocales, ReordenadorLocal
+    from busqueda.modelos_locales import EmbeddingsLocales, ReordenadorLocal
 
-        modelo = EmbeddingsLocales(args.embeddings)
-        if args.reordenador:
-            reordenador = ReordenadorLocal(args.reordenador)
+    modelo = None if args.embeddings == "ninguno" else EmbeddingsLocales(args.embeddings)
+    reordenador = ReordenadorLocal(args.reordenador) if args.reordenador else None
+    nombre = args.embeddings + (f"+{args.reordenador}" if args.reordenador else "")
 
     with _conexion_de_evaluacion() as con:
         resultados = correr(con, modelo, reordenador)
     RUTA_RESULTADOS.mkdir(parents=True, exist_ok=True)
-    sufijo = "" if reordenador is None else f"+{reordenador.nombre}"
-    base = RUTA_RESULTADOS / f"{modelo.nombre}{sufijo}"
-    texto = informe(resultados, modelo.nombre, reordenador.nombre if reordenador else None)
-    Path(f"{base}.md").write_text(texto, encoding="utf-8")
-    Path(f"{base}.json").write_text(
+    texto = informe(resultados, args.embeddings, args.reordenador)
+    (RUTA_RESULTADOS / f"{nombre}.md").write_text(texto, encoding="utf-8")
+    (RUTA_RESULTADOS / f"{nombre}.json").write_text(
         json.dumps([asdict(r) for r in resultados], ensure_ascii=False, indent=1), "utf-8"
     )
     print(texto)

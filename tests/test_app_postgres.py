@@ -69,8 +69,10 @@ def test_api_de_documentos(cliente: TestClient) -> None:
     assert all(f["documento"] == "ficha:CC-NOT-001" for f in datos["fragmentos"])
 
 
-def test_modelos_desde_el_entorno() -> None:
+def test_modelos_desde_el_entorno_sin_descargas() -> None:
     from asistente.recursos import modelos_desde_entorno
 
-    embeddings, reordenador = modelos_desde_entorno({"EMBEDDINGS": "deterministas"})
-    assert embeddings.nombre == "deterministas" and reordenador is None
+    assert modelos_desde_entorno({"EMBEDDINGS": "ninguno", "REORDENADOR": "ninguno"}) == (
+        None,
+        None,
+    )

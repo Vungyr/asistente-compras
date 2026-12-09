@@ -14,39 +14,38 @@ from psycopg_pool import ConnectionPool
 from asistente.arranque import preparar_datos
 from asistente.configuracion import leer_archivo_env
 from busqueda.base import conninfo_de_la_base, crear_esquema
-from busqueda.embeddings import EmbeddingsDeterministas, ModeloDeEmbeddings, Reordenador
+from busqueda.embeddings import ModeloDeEmbeddings, Reordenador
 
-EMBEDDINGS_POR_DEFECTO = "multilingual-e5-base"
-REORDENADOR_POR_DEFECTO = "bge-reranker-v2-m3"
+EMBEDDINGS_POR_DEFECTO = "multilingual-e5-small"
+REORDENADOR_POR_DEFECTO = "mmarco-mminilm"
+NINGUNO = "ninguno"
 
 
 @dataclass
 class Recursos:
     pool: ConnectionPool
-    embeddings: ModeloDeEmbeddings
+    embeddings: ModeloDeEmbeddings | None
     reordenador: Reordenador | None
     marcas: list[str]
 
 
 def modelos_desde_entorno(
     entorno: Mapping[str, str],
-) -> tuple[ModeloDeEmbeddings, Reordenador | None]:
-    """EMBEDDINGS=deterministas evita descargar modelos; REORDENADOR=ninguno lo apaga."""
-    clave = entorno.get("EMBEDDINGS") or EMBEDDINGS_POR_DEFECTO
-    reordenador = entorno.get("REORDENADOR") or REORDENADOR_POR_DEFECTO
-    if clave == "deterministas":
-        return EmbeddingsDeterministas(), None
+) -> tuple[ModeloDeEmbeddings | None, Reordenador | None]:
+    """Modelos según EMBEDDINGS y REORDENADOR. Con "ninguno" no se descarga ese modelo."""
     from busqueda.modelos_locales import EmbeddingsLocales, ReordenadorLocal
 
+    clave = entorno.get("EMBEDDINGS") or EMBEDDINGS_POR_DEFECTO
+    reordenador = entorno.get("REORDENADOR") or REORDENADOR_POR_DEFECTO
     return (
-        EmbeddingsLocales(clave),
-        None if reordenador == "ninguno" else ReordenadorLocal(reordenador),
+        None if clave == NINGUNO else EmbeddingsLocales(clave),
+        None if reordenador == NINGUNO else ReordenadorLocal(reordenador),
     )
 
 
 def abrir_recursos(
     conninfo: str,
-    embeddings: ModeloDeEmbeddings,
+    embeddings: ModeloDeEmbeddings | None,
     reordenador: Reordenador | None,
     hoy: date | None = None,
 ) -> Recursos:

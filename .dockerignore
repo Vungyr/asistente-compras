@@ -1,0 +1,13 @@
+.git
+.venv
+.env
+.rsc
+.claude
+01-TOOLS
+02-DOCS
+tests
+evals
+**/__pycache__
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache

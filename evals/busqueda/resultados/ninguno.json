@@ -1,0 +1,2451 @@
+[
+ {
+  "id": "nombre-01",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 12.263099997653626,
+  "devueltos": [
+   "CC-HEL-003",
+   "CC-HEL-014",
+   "CC-HEL-008",
+   "CC-HEL-004",
+   "CC-HEL-007",
+   "CC-HEL-015",
+   "CC-HEL-013",
+   "CC-HEL-016",
+   "CC-LAV-001",
+   "CC-LAV-009"
+  ]
+ },
+ {
+  "id": "nombre-02",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 8.757699997659074,
+  "devueltos": [
+   "CC-HEL-002",
+   "CC-HEL-001",
+   "CC-HEL-018",
+   "CC-HEL-003",
+   "CC-ACC-011",
+   "CC-HEL-005",
+   "CC-HEL-004",
+   "CC-HEL-008",
+   "CC-HEL-006",
+   "CC-HEL-007"
+  ]
+ },
+ {
+  "id": "nombre-03",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.9853999995975755,
+  "devueltos": [
+   "CC-LAV-007",
+   "CC-LAV-011",
+   "CC-LAV-013",
+   "CC-LAV-014",
+   "CC-LAV-001",
+   "CC-LAV-002",
+   "CC-LAV-003",
+   "CC-LAV-004",
+   "CC-LAV-005",
+   "CC-LAV-006"
+  ]
+ },
+ {
+  "id": "nombre-04",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.826200002455153,
+  "devueltos": [
+   "CC-AIR-011",
+   "CC-COC-018",
+   "CC-AIR-012",
+   "CC-AIR-010",
+   "CC-COC-019",
+   "CC-AIR-005",
+   "CC-AIR-016",
+   "CC-AIR-013",
+   "CC-AIR-018",
+   "CC-CAF-003"
+  ]
+ },
+ {
+  "id": "nombre-05",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 8.059700001467718,
+  "devueltos": [
+   "CC-TEL-007",
+   "CC-TEL-013",
+   "CC-TEL-015",
+   "CC-CEL-001",
+   "CC-CEL-003",
+   "CC-TEL-001",
+   "CC-TEL-003",
+   "CC-CEL-007",
+   "CC-TEL-009",
+   "CC-CEL-015"
+  ]
+ },
+ {
+  "id": "nombre-06",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 10.180799999943702,
+  "devueltos": [
+   "CC-NOT-007",
+   "CC-NOT-009",
+   "CC-NOT-001",
+   "CC-NOT-019",
+   "CC-NOT-011",
+   "CC-NOT-003",
+   "CC-NOT-013",
+   "CC-NOT-008",
+   "CC-NOT-017",
+   "CC-NOT-016"
+  ]
+ },
+ {
+  "id": "nombre-07",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.362100001046201,
+  "devueltos": [
+   "CC-NOT-014",
+   "CC-NOT-015",
+   "CC-CEL-006",
+   "CC-NOT-021",
+   "CC-CEL-002",
+   "CC-CEL-012",
+   "CC-NOT-002",
+   "CC-CEL-013",
+   "CC-AUR-015",
+   "CC-NOT-004"
+  ]
+ },
+ {
+  "id": "nombre-08",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.7455999999074265,
+  "devueltos": [
+   "CC-CEL-008",
+   "CC-CEL-004",
+   "CC-CEL-010",
+   "CC-CEL-014",
+   "CC-CEL-022",
+   "CC-CEL-001",
+   "CC-CEL-002",
+   "CC-CEL-003",
+   "CC-CEL-005",
+   "CC-CEL-006"
+  ]
+ },
+ {
+  "id": "nombre-09",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 15.532000001257984,
+  "devueltos": [
+   "CC-CEL-021",
+   "CC-CEL-001",
+   "CC-CEL-019",
+   "CC-CEL-003",
+   "CC-CEL-007",
+   "CC-ACC-018",
+   "CC-CEL-015",
+   "CC-CEL-020",
+   "CC-ACC-005",
+   "CC-CEL-005"
+  ]
+ },
+ {
+  "id": "nombre-10",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.649300001503434,
+  "devueltos": [
+   "CC-AUR-018",
+   "CC-AUR-002",
+   "CC-AUR-005",
+   "CC-AUR-006",
+   "CC-AUR-008",
+   "CC-AUR-014",
+   "CC-AUR-001",
+   "CC-AUR-003",
+   "CC-AUR-004",
+   "CC-AUR-007"
+  ]
+ },
+ {
+  "id": "nombre-11",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.4944000007235445,
+  "devueltos": [
+   "CC-CAF-013",
+   "CC-CAF-003",
+   "CC-CAF-011",
+   "CC-CAF-016",
+   "CC-CAF-010",
+   "CC-CAF-014",
+   "CC-CAF-007",
+   "CC-CAF-001",
+   "CC-CAF-004",
+   "CC-CAF-002"
+  ]
+ },
+ {
+  "id": "nombre-12",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.489700001315214,
+  "devueltos": [
+   "CC-COC-011",
+   "CC-COC-001",
+   "CC-HEL-005",
+   "CC-COC-012",
+   "CC-HEL-009",
+   "CC-HEL-010",
+   "CC-COC-020",
+   "CC-HEL-006",
+   "CC-COC-002",
+   "CC-HEL-011"
+  ]
+ },
+ {
+  "id": "nombre-13",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.474400001228787,
+  "devueltos": [
+   "CC-COC-014",
+   "CC-HEL-003",
+   "CC-HEL-008",
+   "CC-HEL-014",
+   "CC-LAV-001",
+   "CC-HEL-004",
+   "CC-HEL-007",
+   "CC-LAV-009",
+   "CC-HEL-013",
+   "CC-LAV-016"
+  ]
+ },
+ {
+  "id": "nombre-14",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.156100000429433,
+  "devueltos": [
+   "CC-ACC-009",
+   "CC-ACC-008",
+   "CC-ACC-018",
+   "CC-TEL-013",
+   "CC-TEL-015",
+   "CC-CEL-001",
+   "CC-CEL-003",
+   "CC-CEL-007",
+   "CC-CEL-015",
+   "CC-CEL-019"
+  ]
+ },
+ {
+  "id": "nombre-15",
+  "tipo": "nombre",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.244899999932386,
+  "devueltos": [
+   "CC-ACC-003",
+   "CC-ACC-014",
+   "CC-ACC-016",
+   "CC-ACC-015",
+   "CC-ACC-019",
+   "CC-ACC-001",
+   "CC-ACC-002",
+   "CC-ACC-004",
+   "CC-ACC-017",
+   "CC-ACC-020"
+  ]
+ },
+ {
+  "id": "tipeo-01",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.100200000422774,
+  "devueltos": [
+   "CC-HEL-003",
+   "CC-HEL-014",
+   "CC-HEL-008",
+   "CC-HEL-004",
+   "CC-HEL-007",
+   "CC-HEL-015",
+   "CC-HEL-013",
+   "CC-HEL-016",
+   "CC-LAV-001",
+   "CC-LAV-009"
+  ]
+ },
+ {
+  "id": "tipeo-02",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.308499996725004,
+  "devueltos": [
+   "CC-HEL-002",
+   "CC-HEL-018",
+   "CC-HEL-001",
+   "CC-HEL-003",
+   "CC-HEL-005",
+   "CC-HEL-004",
+   "CC-HEL-008",
+   "CC-HEL-006",
+   "CC-HEL-007",
+   "CC-HEL-009"
+  ]
+ },
+ {
+  "id": "tipeo-03",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.326400002057198,
+  "devueltos": [
+   "CC-LAV-007",
+   "CC-LAV-013",
+   "CC-LAV-011",
+   "CC-LAV-014",
+   "CC-HEL-005",
+   "CC-HEL-009",
+   "CC-HEL-010",
+   "CC-AIR-001",
+   "CC-LAV-001",
+   "CC-AIR-003"
+  ]
+ },
+ {
+  "id": "tipeo-04",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.3333333333333333,
+  "incumplen": 0,
+  "milisegundos": 7.065399997372879,
+  "devueltos": [
+   "CC-AIR-010",
+   "CC-AIR-016",
+   "CC-AIR-011",
+   "CC-AIR-005",
+   "CC-AIR-012",
+   "CC-AIR-013",
+   "CC-AIR-018",
+   "CC-CAF-003",
+   "CC-CAF-010",
+   "CC-CAF-013"
+  ]
+ },
+ {
+  "id": "tipeo-05",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.071799998811912,
+  "devueltos": [
+   "CC-TEL-007",
+   "CC-ACC-018",
+   "CC-TEL-013",
+   "CC-TEL-015",
+   "CC-CEL-001",
+   "CC-CEL-003",
+   "CC-CEL-007",
+   "CC-CEL-015",
+   "CC-CEL-019",
+   "CC-CEL-021"
+  ]
+ },
+ {
+  "id": "tipeo-06",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.4201999996148515,
+  "devueltos": [
+   "CC-NOT-007",
+   "CC-NOT-009",
+   "CC-NOT-008",
+   "CC-NOT-011",
+   "CC-NOT-001",
+   "CC-NOT-019",
+   "CC-NOT-013",
+   "CC-NOT-003",
+   "CC-NOT-016",
+   "CC-NOT-017"
+  ]
+ },
+ {
+  "id": "tipeo-07",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 6.996600001002662,
+  "devueltos": [
+   "CC-NOT-014",
+   "CC-CEL-006",
+   "CC-NOT-015",
+   "CC-NOT-021",
+   "CC-CEL-002",
+   "CC-NOT-002",
+   "CC-CEL-012",
+   "CC-NOT-004",
+   "CC-AUR-015",
+   "CC-CEL-013"
+  ]
+ },
+ {
+  "id": "tipeo-08",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 7.051500000670785,
+  "devueltos": [
+   "CC-CEL-004",
+   "CC-CEL-008",
+   "CC-CEL-010",
+   "CC-TEL-004",
+   "CC-NOT-005",
+   "CC-TEL-008",
+   "CC-NOT-006",
+   "CC-CEL-014",
+   "CC-TEL-010",
+   "CC-NOT-012"
+  ]
+ },
+ {
+  "id": "tipeo-09",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 7.193099998403341,
+  "devueltos": [
+   "CC-TEL-013",
+   "CC-CEL-021",
+   "CC-TEL-015",
+   "CC-CEL-001",
+   "CC-TEL-001",
+   "CC-CEL-003",
+   "CC-TEL-003",
+   "CC-CEL-007",
+   "CC-TEL-007",
+   "CC-TEL-009"
+  ]
+ },
+ {
+  "id": "tipeo-10",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 7.461200002580881,
+  "devueltos": [
+   "CC-AUR-002",
+   "CC-AUR-006",
+   "CC-AUR-005",
+   "CC-AUR-018",
+   "CC-AUR-008",
+   "CC-AUR-014",
+   "CC-AUR-001",
+   "CC-AUR-003",
+   "CC-AUR-004",
+   "CC-AUR-007"
+  ]
+ },
+ {
+  "id": "tipeo-11",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.332799999858253,
+  "devueltos": [
+   "CC-CAF-013",
+   "CC-CAF-003",
+   "CC-CAF-011",
+   "CC-CAF-016",
+   "CC-CAF-010",
+   "CC-CAF-014",
+   "CC-CAF-007",
+   "CC-COC-007",
+   "CC-COC-015",
+   "CC-CAF-001"
+  ]
+ },
+ {
+  "id": "tipeo-12",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.439699998940341,
+  "devueltos": [
+   "CC-COC-011",
+   "CC-COC-001",
+   "CC-COC-002",
+   "CC-COC-003",
+   "CC-COC-009",
+   "CC-COC-018",
+   "CC-COC-010",
+   "CC-COC-017",
+   "CC-COC-019",
+   "CC-HEL-005"
+  ]
+ },
+ {
+  "id": "tipeo-13",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.1853999979794025,
+  "devueltos": [
+   "CC-COC-014",
+   "CC-HEL-003",
+   "CC-HEL-008",
+   "CC-HEL-014",
+   "CC-LAV-001",
+   "CC-LAV-009",
+   "CC-LAV-016",
+   "CC-LAV-018",
+   "CC-COC-005",
+   "CC-COC-009"
+  ]
+ },
+ {
+  "id": "tipeo-14",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.489200001145946,
+  "devueltos": [
+   "CC-ACC-009",
+   "CC-TEL-013",
+   "CC-TEL-015",
+   "CC-CEL-001",
+   "CC-TEL-001",
+   "CC-CEL-003",
+   "CC-TEL-003",
+   "CC-CEL-007",
+   "CC-TEL-007",
+   "CC-TEL-009"
+  ]
+ },
+ {
+  "id": "tipeo-15",
+  "tipo": "tipeo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.325200000195764,
+  "devueltos": [
+   "CC-ACC-003",
+   "CC-ACC-016",
+   "CC-ACC-014",
+   "CC-NOT-014",
+   "CC-CEL-006",
+   "CC-NOT-015",
+   "CC-NOT-021",
+   "CC-CEL-002",
+   "CC-NOT-002",
+   "CC-CEL-012"
+  ]
+ },
+ {
+  "id": "desc-01",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 1.0,
+  "rr": 0.125,
+  "incumplen": 0,
+  "milisegundos": 8.877500000380678,
+  "devueltos": [
+   "CC-CAF-001",
+   "CC-ACC-010",
+   "CC-CAF-006",
+   "CC-CAF-002",
+   "CC-CAF-005",
+   "CC-CAF-009",
+   "CC-CAF-010",
+   "CC-CAF-013",
+   "CC-CAF-014",
+   "CC-CAF-007"
+  ]
+ },
+ {
+  "id": "desc-02",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 7.457899999280926,
+  "devueltos": [
+   "CC-ACC-010",
+   "CC-CAF-003",
+   "CC-CAF-007",
+   "CC-CAF-011",
+   "CC-CAF-015",
+   "CC-CAF-016",
+   "CC-CAF-001",
+   "CC-CAF-002",
+   "CC-CAF-005",
+   "CC-CAF-006"
+  ]
+ },
+ {
+  "id": "desc-03",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.5,
+  "recall10": 0.75,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 8.397599998716032,
+  "devueltos": [
+   "CC-CAF-012",
+   "CC-CAF-001",
+   "CC-CAF-003",
+   "CC-CAF-015",
+   "CC-CAF-016",
+   "CC-CAF-002",
+   "CC-CAF-004",
+   "CC-CAF-005",
+   "CC-CAF-006",
+   "CC-CAF-007"
+  ]
+ },
+ {
+  "id": "desc-04",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.6,
+  "recall10": 0.8,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.746499999484513,
+  "devueltos": [
+   "CC-AUR-002",
+   "CC-AUR-006",
+   "CC-AUR-007",
+   "CC-AUR-001",
+   "CC-AUR-003",
+   "CC-AUR-004",
+   "CC-AUR-008",
+   "CC-AUR-009",
+   "CC-AUR-011",
+   "CC-AUR-012"
+  ]
+ },
+ {
+  "id": "desc-05",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.3333333333333333,
+  "recall10": 0.6666666666666666,
+  "rr": 0.2,
+  "incumplen": 0,
+  "milisegundos": 7.807800000591669,
+  "devueltos": [
+   "CC-AUR-001",
+   "CC-AUR-002",
+   "CC-AUR-003",
+   "CC-AUR-006",
+   "CC-AUR-007",
+   "CC-AUR-004",
+   "CC-AUR-005",
+   "CC-AUR-008",
+   "CC-AUR-009",
+   "CC-AUR-010"
+  ]
+ },
+ {
+  "id": "desc-06",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.8,
+  "recall10": 0.6,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 8.182900000974769,
+  "devueltos": [
+   "CC-AIR-018",
+   "CC-AIR-002",
+   "CC-AIR-006",
+   "CC-AIR-007",
+   "CC-COC-011",
+   "CC-COC-018",
+   "CC-AIR-001",
+   "CC-AIR-003",
+   "CC-AIR-004",
+   "CC-AIR-005"
+  ]
+ },
+ {
+  "id": "desc-07",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.2,
+  "recall10": 0.5,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 8.372299998882227,
+  "devueltos": [
+   "CC-ACC-012",
+   "CC-AIR-005",
+   "CC-AIR-007",
+   "CC-AIR-018",
+   "CC-AIR-001",
+   "CC-AIR-003",
+   "CC-AIR-004",
+   "CC-AIR-006",
+   "CC-AIR-008",
+   "CC-AIR-009"
+  ]
+ },
+ {
+  "id": "desc-08",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.5,
+  "rr": 0.16666666666666666,
+  "incumplen": 0,
+  "milisegundos": 8.022399997571483,
+  "devueltos": [
+   "CC-HEL-001",
+   "CC-HEL-008",
+   "CC-HEL-007",
+   "CC-HEL-002",
+   "CC-HEL-013",
+   "CC-HEL-016",
+   "CC-ACC-011",
+   "CC-HEL-003",
+   "CC-HEL-004",
+   "CC-HEL-009"
+  ]
+ },
+ {
+  "id": "desc-09",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.75,
+  "recall10": 0.75,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 8.063600002060411,
+  "devueltos": [
+   "CC-ACC-011",
+   "CC-HEL-014",
+   "CC-HEL-001",
+   "CC-HEL-002",
+   "CC-HEL-003",
+   "CC-HEL-005",
+   "CC-HEL-008",
+   "CC-HEL-004",
+   "CC-HEL-006",
+   "CC-HEL-007"
+  ]
+ },
+ {
+  "id": "desc-10",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.6,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 7.832799998141127,
+  "devueltos": [
+   "CC-LAV-001",
+   "CC-LAV-009",
+   "CC-LAV-002",
+   "CC-LAV-012",
+   "CC-LAV-003",
+   "CC-LAV-015",
+   "CC-LAV-006",
+   "CC-LAV-013",
+   "CC-LAV-008",
+   "CC-LAV-018"
+  ]
+ },
+ {
+  "id": "desc-11",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.5,
+  "recall10": 1.0,
+  "rr": 0.3333333333333333,
+  "incumplen": 0,
+  "milisegundos": 7.665400000405498,
+  "devueltos": [
+   "CC-LAV-001",
+   "CC-LAV-002",
+   "CC-LAV-003",
+   "CC-LAV-004",
+   "CC-LAV-005",
+   "CC-LAV-006",
+   "CC-LAV-007",
+   "CC-LAV-008",
+   "CC-LAV-009",
+   "CC-LAV-010"
+  ]
+ },
+ {
+  "id": "desc-12",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 8.274299998447532,
+  "devueltos": [
+   "CC-AIR-001",
+   "CC-AIR-005",
+   "CC-AIR-009",
+   "CC-AIR-013",
+   "CC-AIR-017",
+   "CC-TEL-002",
+   "CC-ACC-008",
+   "CC-HEL-010",
+   "CC-TEL-001",
+   "CC-TEL-003"
+  ]
+ },
+ {
+  "id": "desc-13",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.16666666666666666,
+  "rr": 0.16666666666666666,
+  "incumplen": 0,
+  "milisegundos": 7.484599998861086,
+  "devueltos": [
+   "CC-TEL-002",
+   "CC-ACC-008",
+   "CC-AIR-011",
+   "CC-TEL-001",
+   "CC-TEL-003",
+   "CC-TEL-004",
+   "CC-TEL-005",
+   "CC-TEL-006",
+   "CC-TEL-007",
+   "CC-TEL-008"
+  ]
+ },
+ {
+  "id": "desc-14",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.6,
+  "recall10": 0.6,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.6909999988856725,
+  "devueltos": [
+   "CC-CEL-001",
+   "CC-CEL-003",
+   "CC-CEL-008",
+   "CC-CEL-010",
+   "CC-CEL-002",
+   "CC-CEL-004",
+   "CC-CEL-005",
+   "CC-CEL-006",
+   "CC-CEL-007",
+   "CC-CEL-009"
+  ]
+ },
+ {
+  "id": "desc-15",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.4,
+  "recall10": 0.3,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 7.616500002768589,
+  "devueltos": [
+   "CC-LAV-001",
+   "CC-LAV-013",
+   "CC-LAV-016",
+   "CC-CEL-002",
+   "CC-CEL-007",
+   "CC-CEL-021",
+   "CC-LAV-002",
+   "CC-LAV-008",
+   "CC-LAV-009",
+   "CC-LAV-010"
+  ]
+ },
+ {
+  "id": "desc-16",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 0.3333333333333333,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 8.078200000454672,
+  "devueltos": [
+   "CC-COC-001",
+   "CC-COC-009",
+   "CC-COC-002",
+   "CC-COC-003",
+   "CC-COC-010",
+   "CC-COC-011",
+   "CC-COC-017",
+   "CC-COC-018",
+   "CC-COC-019",
+   "CC-COC-005"
+  ]
+ },
+ {
+  "id": "desc-17",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 7.640599997102981,
+  "devueltos": [
+   "CC-ACC-011",
+   "CC-COC-006",
+   "CC-COC-014",
+   "CC-COC-022",
+   "CC-HEL-001",
+   "CC-HEL-002",
+   "CC-HEL-014",
+   "CC-LAV-014",
+   "CC-AIR-010",
+   "CC-CEL-002"
+  ]
+ },
+ {
+  "id": "desc-18",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 7.5992999991285615,
+  "devueltos": [
+   "CC-ACC-008",
+   "CC-ACC-009",
+   "CC-TEL-002",
+   "CC-TEL-001",
+   "CC-TEL-003",
+   "CC-TEL-004",
+   "CC-TEL-005",
+   "CC-TEL-006",
+   "CC-TEL-007",
+   "CC-TEL-008"
+  ]
+ },
+ {
+  "id": "desc-19",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 8.713200000784127,
+  "devueltos": [
+   "CC-ACC-001",
+   "CC-ACC-002",
+   "CC-ACC-004",
+   "CC-ACC-013",
+   "CC-ACC-003",
+   "CC-NOT-012",
+   "CC-NOT-021",
+   "CC-NOT-001",
+   "CC-NOT-002",
+   "CC-NOT-003"
+  ]
+ },
+ {
+  "id": "desc-20",
+  "tipo": "descriptiva",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 8.25289999920642,
+  "devueltos": [
+   "CC-ACC-011",
+   "CC-HEL-014",
+   "CC-CAF-008",
+   "CC-CAF-012",
+   "CC-HEL-001",
+   "CC-HEL-002",
+   "CC-HEL-003",
+   "CC-HEL-005",
+   "CC-HEL-008",
+   "CC-CAF-004"
+  ]
+ },
+ {
+  "id": "sin-01",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.945299999031704,
+  "devueltos": [
+   "CC-HEL-003",
+   "CC-HEL-005",
+   "CC-HEL-004",
+   "CC-HEL-010",
+   "CC-HEL-006",
+   "CC-HEL-014",
+   "CC-HEL-009",
+   "CC-HEL-011",
+   "CC-HEL-017",
+   "CC-HEL-012"
+  ]
+ },
+ {
+  "id": "sin-02",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.854700000374578,
+  "devueltos": [
+   "CC-LAV-001",
+   "CC-LAV-002",
+   "CC-LAV-013",
+   "CC-LAV-004",
+   "CC-LAV-010",
+   "CC-LAV-008",
+   "CC-LAV-005",
+   "CC-LAV-016",
+   "CC-LAV-007",
+   "CC-LAV-017"
+  ]
+ },
+ {
+  "id": "sin-03",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 0.6,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.7404000031528994,
+  "devueltos": [
+   "CC-AIR-001",
+   "CC-AIR-003",
+   "CC-AIR-006",
+   "CC-AIR-005",
+   "CC-AIR-008",
+   "CC-AIR-009",
+   "CC-AIR-004",
+   "CC-AIR-002",
+   "CC-AIR-010",
+   "CC-AIR-007"
+  ]
+ },
+ {
+  "id": "sin-04",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 0.9,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.864999998768326,
+  "devueltos": [
+   "CC-TEL-002",
+   "CC-TEL-001",
+   "CC-TEL-003",
+   "CC-TEL-008",
+   "CC-TEL-006",
+   "CC-TEL-007",
+   "CC-TEL-013",
+   "CC-TEL-005",
+   "CC-TEL-011",
+   "CC-TEL-004"
+  ]
+ },
+ {
+  "id": "sin-05",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.791099999943981,
+  "devueltos": [
+   "CC-NOT-012",
+   "CC-NOT-020",
+   "CC-NOT-021",
+   "CC-NOT-001",
+   "CC-NOT-002",
+   "CC-NOT-003",
+   "CC-NOT-004",
+   "CC-NOT-005",
+   "CC-NOT-006",
+   "CC-NOT-007"
+  ]
+ },
+ {
+  "id": "sin-06",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 5.942199997662101,
+  "devueltos": [
+   "CC-CEL-001",
+   "CC-CEL-003",
+   "CC-CEL-008",
+   "CC-CEL-010",
+   "CC-CEL-002",
+   "CC-CEL-004",
+   "CC-CEL-005",
+   "CC-CEL-006",
+   "CC-CEL-007",
+   "CC-CEL-009"
+  ]
+ },
+ {
+  "id": "sin-07",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.4607999987201765,
+  "devueltos": [
+   "CC-AUR-001",
+   "CC-AUR-002",
+   "CC-AUR-003",
+   "CC-AUR-006",
+   "CC-AUR-007",
+   "CC-AUR-004",
+   "CC-AUR-005",
+   "CC-AUR-008",
+   "CC-AUR-009",
+   "CC-AUR-010"
+  ]
+ },
+ {
+  "id": "sin-08",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.528199998982018,
+  "devueltos": [
+   "CC-COC-011",
+   "CC-COC-018",
+   "CC-COC-001",
+   "CC-COC-002",
+   "CC-COC-003",
+   "CC-COC-009",
+   "CC-COC-010",
+   "CC-COC-017",
+   "CC-COC-019",
+   "CC-COC-023"
+  ]
+ },
+ {
+  "id": "sin-09",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.5603999967861455,
+  "devueltos": [
+   "CC-CAF-007",
+   "CC-CAF-016",
+   "CC-CAF-001",
+   "CC-CAF-002",
+   "CC-CAF-003",
+   "CC-CAF-005",
+   "CC-CAF-006",
+   "CC-CAF-009",
+   "CC-CAF-010",
+   "CC-CAF-011"
+  ]
+ },
+ {
+  "id": "sin-10",
+  "tipo": "sinonimo",
+  "configuracion": "solo_texto",
+  "recall5": 0.6,
+  "recall10": 0.7142857142857143,
+  "rr": 0.3333333333333333,
+  "incumplen": 0,
+  "milisegundos": 3.564300001016818,
+  "devueltos": [
+   "CC-HEL-003",
+   "CC-HEL-005",
+   "CC-HEL-008",
+   "CC-HEL-014",
+   "CC-HEL-001",
+   "CC-HEL-002",
+   "CC-HEL-004",
+   "CC-HEL-006",
+   "CC-HEL-007",
+   "CC-HEL-009"
+  ]
+ },
+ {
+  "id": "cond-01",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.3952000008430332,
+  "devueltos": [
+   "CC-HEL-011",
+   "CC-HEL-003",
+   "CC-HEL-012",
+   "CC-HEL-006",
+   "CC-HEL-005"
+  ]
+ },
+ {
+  "id": "cond-02",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.1540999985300004,
+  "devueltos": [
+   "CC-HEL-007",
+   "CC-HEL-008",
+   "CC-HEL-001",
+   "CC-HEL-002",
+   "CC-HEL-015"
+  ]
+ },
+ {
+  "id": "cond-03",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.714999998919666,
+  "devueltos": [
+   "CC-HEL-013",
+   "CC-HEL-016",
+   "CC-HEL-010",
+   "CC-HEL-009"
+  ]
+ },
+ {
+  "id": "cond-04",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.1097999995399732,
+  "devueltos": [
+   "CC-LAV-011",
+   "CC-LAV-013",
+   "CC-LAV-002",
+   "CC-LAV-007",
+   "CC-LAV-001",
+   "CC-LAV-004"
+  ]
+ },
+ {
+  "id": "cond-05",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.0088999988511205,
+  "devueltos": [
+   "CC-LAV-006",
+   "CC-LAV-015",
+   "CC-LAV-012",
+   "CC-LAV-003"
+  ]
+ },
+ {
+  "id": "cond-06",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.748999999515945,
+  "devueltos": [
+   "CC-AIR-010",
+   "CC-AIR-007",
+   "CC-AIR-012",
+   "CC-AIR-011",
+   "CC-AIR-008",
+   "CC-AIR-018",
+   "CC-AIR-002",
+   "CC-AIR-016"
+  ]
+ },
+ {
+  "id": "cond-07",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.02599999809172,
+  "devueltos": [
+   "CC-AIR-004",
+   "CC-AIR-017",
+   "CC-AIR-013"
+  ]
+ },
+ {
+  "id": "cond-08",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 0.986300001386553,
+  "devueltos": [
+   "CC-TEL-002",
+   "CC-TEL-005",
+   "CC-TEL-007"
+  ]
+ },
+ {
+  "id": "cond-09",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.4355999996478204,
+  "devueltos": [
+   "CC-TEL-001",
+   "CC-TEL-013",
+   "CC-TEL-002",
+   "CC-TEL-003",
+   "CC-TEL-016"
+  ]
+ },
+ {
+  "id": "cond-10",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 0.9457999985897914,
+  "devueltos": [
+   "CC-TEL-021"
+  ]
+ },
+ {
+  "id": "cond-11",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.610100000514649,
+  "devueltos": [
+   "CC-NOT-012",
+   "CC-NOT-003",
+   "CC-NOT-006",
+   "CC-NOT-010",
+   "CC-NOT-004",
+   "CC-NOT-014"
+  ]
+ },
+ {
+  "id": "cond-12",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.0980000006384216,
+  "devueltos": [
+   "CC-NOT-020",
+   "CC-NOT-012",
+   "CC-NOT-003",
+   "CC-NOT-006",
+   "CC-NOT-011",
+   "CC-NOT-021",
+   "CC-NOT-008"
+  ]
+ },
+ {
+  "id": "cond-13",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.0005999974964652,
+  "devueltos": [
+   "CC-NOT-008",
+   "CC-NOT-007",
+   "CC-NOT-016",
+   "CC-NOT-018"
+  ]
+ },
+ {
+  "id": "cond-14",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.0360999986005481,
+  "devueltos": [
+   "CC-CEL-004",
+   "CC-CEL-006",
+   "CC-CEL-017"
+  ]
+ },
+ {
+  "id": "cond-15",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 0.9739999986777548,
+  "devueltos": [
+   "CC-CEL-009",
+   "CC-CEL-005",
+   "CC-CEL-007"
+  ]
+ },
+ {
+  "id": "cond-16",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.52990000101272,
+  "devueltos": [
+   "CC-AUR-017",
+   "CC-AUR-006",
+   "CC-AUR-007",
+   "CC-AUR-011",
+   "CC-AUR-008"
+  ]
+ },
+ {
+  "id": "cond-17",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.0685000015655532,
+  "devueltos": [
+   "CC-CAF-006",
+   "CC-CAF-002",
+   "CC-CAF-005",
+   "CC-CAF-009",
+   "CC-CAF-014"
+  ]
+ },
+ {
+  "id": "cond-18",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.5146000009262934,
+  "devueltos": [
+   "CC-COC-023",
+   "CC-COC-015",
+   "CC-COC-016",
+   "CC-COC-006",
+   "CC-COC-020",
+   "CC-COC-013"
+  ]
+ },
+ {
+  "id": "cond-19",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 0.9164000002783723,
+  "devueltos": [
+   "CC-COC-018",
+   "CC-COC-019"
+  ]
+ },
+ {
+  "id": "cond-20",
+  "tipo": "condiciones",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.061800001480151,
+  "devueltos": [
+   "CC-ACC-015",
+   "CC-ACC-019",
+   "CC-ACC-020",
+   "CC-ACC-016",
+   "CC-ACC-017",
+   "CC-ACC-014",
+   "CC-ACC-018",
+   "CC-ACC-007"
+  ]
+ },
+ {
+  "id": "imp-01",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.7001000018790364,
+  "devueltos": []
+ },
+ {
+  "id": "imp-02",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.43960000120569,
+  "devueltos": []
+ },
+ {
+  "id": "imp-03",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.9467999995395076,
+  "devueltos": []
+ },
+ {
+  "id": "imp-04",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 2.8142000010120682,
+  "devueltos": []
+ },
+ {
+  "id": "imp-05",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 2.8590000001713634,
+  "devueltos": []
+ },
+ {
+  "id": "imp-06",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.880399999616202,
+  "devueltos": []
+ },
+ {
+  "id": "imp-07",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 2.849599997716723,
+  "devueltos": []
+ },
+ {
+  "id": "imp-08",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.43979999909061,
+  "devueltos": []
+ },
+ {
+  "id": "imp-09",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.37990000116406,
+  "devueltos": []
+ },
+ {
+  "id": "imp-10",
+  "tipo": "sin_resultado",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.754600002343068,
+  "devueltos": []
+ },
+ {
+  "id": "ficha-01",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 2.002499997615814,
+  "devueltos": [
+   "ficha:CC-COC-018#Uso y limpieza#1",
+   "ficha:CC-COC-018#Funciones#1",
+   "ficha:CC-COC-018#Instalación#1"
+  ]
+ },
+ {
+  "id": "ficha-02",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.907799997454276,
+  "devueltos": [
+   "ficha:CC-COC-002#Uso y limpieza#1",
+   "ficha:CC-COC-003#Uso y limpieza#1",
+   "ficha:CC-COC-009#Descripción#1",
+   "ficha:CC-COC-010#Descripción#1",
+   "ficha:CC-COC-010#Uso y limpieza#1",
+   "ficha:CC-COC-017#Uso y limpieza#1",
+   "ficha:CC-COC-009#Funciones#1",
+   "ficha:CC-COC-009#Uso y limpieza#1",
+   "ficha:CC-COC-017#Descripción#1",
+   "ficha:CC-COC-002#Descripción#1"
+  ]
+ },
+ {
+  "id": "ficha-03",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.7767000026651658,
+  "devueltos": [
+   "ficha:CC-HEL-003#Descripción#1",
+   "ficha:CC-HEL-003#Instalación#1",
+   "ficha:CC-HEL-003#Medidas y peso#1",
+   "ficha:CC-HEL-003#Funciones#1",
+   "ficha:CC-HEL-003#Uso y limpieza#1",
+   "ficha:CC-HEL-003#Garantía#1"
+  ]
+ },
+ {
+  "id": "ficha-04",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 6.5121000006911345,
+  "devueltos": [
+   "ficha:CC-HEL-005#Descripción#1",
+   "ficha:CC-HEL-017#Instalación#1",
+   "ficha:CC-HEL-005#Instalación#1",
+   "ficha:CC-HEL-006#Instalación#1",
+   "ficha:CC-HEL-009#Descripción#1",
+   "ficha:CC-HEL-010#Descripción#1",
+   "ficha:CC-HEL-010#Instalación#1",
+   "ficha:CC-HEL-011#Instalación#1",
+   "ficha:CC-HEL-006#Uso y limpieza#1",
+   "ficha:CC-HEL-009#Instalación#1"
+  ]
+ },
+ {
+  "id": "ficha-05",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 1.5786999974807259,
+  "devueltos": []
+ },
+ {
+  "id": "ficha-06",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.6326999975717627,
+  "devueltos": [
+   "ficha:CC-LAV-001#Funciones#1",
+   "ficha:CC-LAV-001#Instalación#1"
+  ]
+ },
+ {
+  "id": "ficha-07",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.2,
+  "incumplen": 0,
+  "milisegundos": 4.364299998997012,
+  "devueltos": [
+   "ficha:CC-LAV-001#Descripción#1",
+   "ficha:CC-LAV-001#Funciones#1",
+   "ficha:CC-LAV-001#Instalación#1",
+   "ficha:CC-LAV-003#Descripción#1",
+   "ficha:CC-LAV-003#Funciones#1",
+   "ficha:CC-LAV-006#Funciones#1",
+   "ficha:CC-LAV-009#Descripción#1",
+   "ficha:CC-LAV-015#Descripción#1",
+   "ficha:CC-LAV-016#Descripción#1",
+   "ficha:CC-LAV-016#Funciones#1"
+  ]
+ },
+ {
+  "id": "ficha-08",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.5620000012859236,
+  "devueltos": [
+   "ficha:CC-LAV-007#Funciones#1"
+  ]
+ },
+ {
+  "id": "ficha-09",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 2.0915999994031154,
+  "devueltos": [
+   "ficha:CC-AIR-002#Descripción#1"
+  ]
+ },
+ {
+  "id": "ficha-10",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.848399999900721,
+  "devueltos": [
+   "ficha:CC-AIR-005#Descripción#1",
+   "ficha:CC-AIR-005#Uso y limpieza#1",
+   "ficha:CC-AIR-010#Descripción#1",
+   "ficha:CC-AIR-016#Descripción#1",
+   "ficha:CC-AIR-018#Instalación#1",
+   "ficha:CC-COC-018#Descripción#1",
+   "ficha:CC-AIR-005#Medidas y peso#1",
+   "ficha:CC-AIR-005#Funciones#1",
+   "ficha:CC-AIR-005#Instalación#1",
+   "ficha:CC-AIR-005#Garantía#1"
+  ]
+ },
+ {
+  "id": "ficha-11",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 1.549599997815676,
+  "devueltos": [
+   "ficha:CC-AIR-008#Funciones#1",
+   "ficha:CC-AIR-008#Uso y limpieza#1"
+  ]
+ },
+ {
+  "id": "ficha-12",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.5458000016224105,
+  "devueltos": [
+   "ficha:CC-AIR-014#Funciones#1"
+  ]
+ },
+ {
+  "id": "ficha-13",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.055500001413748,
+  "devueltos": [
+   "ficha:CC-TEL-006#Instalación#1",
+   "ficha:CC-TEL-020#Instalación#1",
+   "ficha:CC-TEL-002#Instalación#1",
+   "ficha:CC-TEL-013#Instalación#1",
+   "ficha:CC-TEL-004#Instalación#1",
+   "ficha:CC-TEL-005#Instalación#1",
+   "ficha:CC-TEL-007#Instalación#1",
+   "ficha:CC-TEL-014#Instalación#1",
+   "ficha:CC-TEL-019#Instalación#1",
+   "ficha:CC-ACC-008#Instalación#1"
+  ]
+ },
+ {
+  "id": "ficha-14",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.5490000005229376,
+  "devueltos": [
+   "ficha:CC-TEL-007#Descripción#1",
+   "ficha:CC-TEL-007#Funciones#1",
+   "ficha:CC-TEL-007#Instalación#1"
+  ]
+ },
+ {
+  "id": "ficha-15",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 1.5721999989182223,
+  "devueltos": [
+   "ficha:CC-TEL-021#Descripción#1",
+   "ficha:CC-TEL-021#Uso y limpieza#1"
+  ]
+ },
+ {
+  "id": "ficha-16",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.6238999996858183,
+  "devueltos": [
+   "ficha:CC-NOT-001#Funciones#1",
+   "ficha:CC-NOT-001#Descripción#1",
+   "ficha:CC-NOT-001#Instalación#1",
+   "ficha:CC-NOT-001#Medidas y peso#1",
+   "ficha:CC-NOT-001#Uso y limpieza#1",
+   "ficha:CC-NOT-001#Garantía#1"
+  ]
+ },
+ {
+  "id": "ficha-17",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 5.516700002772268,
+  "devueltos": [
+   "ficha:CC-NOT-021#Descripción#1",
+   "ficha:CC-NOT-014#Descripción#1",
+   "ficha:CC-NOT-014#Uso y limpieza#1",
+   "ficha:CC-NOT-014#Funciones#1",
+   "ficha:CC-NOT-014#Instalación#1",
+   "ficha:CC-NOT-015#Descripción#1",
+   "ficha:CC-NOT-016#Uso y limpieza#1",
+   "ficha:CC-ACC-003#Funciones#1",
+   "ficha:CC-NOT-002#Descripción#1",
+   "ficha:CC-NOT-002#Funciones#1"
+  ]
+ },
+ {
+  "id": "ficha-18",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.539299999421928,
+  "devueltos": [
+   "ficha:CC-NOT-007#Funciones#1",
+   "ficha:CC-NOT-007#Descripción#1"
+  ]
+ },
+ {
+  "id": "ficha-19",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 1.376100000925362,
+  "devueltos": []
+ },
+ {
+  "id": "ficha-20",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 3.0136000023048837,
+  "devueltos": [
+   "ficha:CC-CEL-008#Descripción#1",
+   "ficha:CC-CEL-004#Descripción#1",
+   "ficha:CC-CEL-008#Funciones#1",
+   "ficha:CC-CEL-010#Descripción#1",
+   "ficha:CC-NOT-005#Descripción#1",
+   "ficha:CC-NOT-006#Descripción#1",
+   "ficha:CC-NOT-012#Descripción#1",
+   "ficha:CC-NOT-012#Funciones#1",
+   "ficha:CC-CEL-004#Funciones#1",
+   "ficha:CC-CEL-008#Medidas y peso#1"
+  ]
+ },
+ {
+  "id": "ficha-21",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.5004000015323982,
+  "devueltos": [
+   "ficha:CC-CEL-021#Funciones#1",
+   "ficha:CC-CEL-021#Descripción#1",
+   "ficha:CC-CEL-021#Instalación#1"
+  ]
+ },
+ {
+  "id": "ficha-22",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 1.5507999996771105,
+  "devueltos": [
+   "ficha:CC-AUR-018#Descripción#1",
+   "ficha:CC-AUR-018#Instalación#1",
+   "ficha:CC-AUR-018#Medidas y peso#1",
+   "ficha:CC-AUR-018#Funciones#1",
+   "ficha:CC-AUR-018#Uso y limpieza#1",
+   "ficha:CC-AUR-018#Garantía#1"
+  ]
+ },
+ {
+  "id": "ficha-23",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 5.2304000018921215,
+  "devueltos": [
+   "ficha:CC-AUR-007#Funciones#1",
+   "ficha:CC-AUR-018#Funciones#1",
+   "ficha:CC-AUR-003#Funciones#1",
+   "ficha:CC-AUR-010#Funciones#1",
+   "ficha:CC-AUR-012#Funciones#1",
+   "ficha:CC-AUR-013#Funciones#1",
+   "ficha:CC-AUR-001#Funciones#1",
+   "ficha:CC-AUR-002#Funciones#1",
+   "ficha:CC-AUR-004#Funciones#1",
+   "ficha:CC-AUR-005#Funciones#1"
+  ]
+ },
+ {
+  "id": "ficha-24",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.4256000031309668,
+  "devueltos": [
+   "ficha:CC-CAF-013#Uso y limpieza#1"
+  ]
+ },
+ {
+  "id": "ficha-25",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 3.431000001000939,
+  "devueltos": [
+   "ficha:CC-CAF-001#Descripción#1",
+   "ficha:CC-CAF-001#Funciones#1",
+   "ficha:CC-CAF-005#Descripción#1",
+   "ficha:CC-CAF-002#Funciones#1",
+   "ficha:CC-CAF-001#Uso y limpieza#1",
+   "ficha:CC-CAF-002#Descripción#1",
+   "ficha:CC-CAF-005#Funciones#1",
+   "ficha:CC-CAF-008#Descripción#1",
+   "ficha:CC-CAF-009#Funciones#1",
+   "ficha:CC-CAF-001#Medidas y peso#1"
+  ]
+ },
+ {
+  "id": "ficha-26",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.3949999993201345,
+  "devueltos": [
+   "ficha:CC-CAF-004#Uso y limpieza#1"
+  ]
+ },
+ {
+  "id": "ficha-27",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 4.781899999215966,
+  "devueltos": [
+   "ficha:CC-COC-013#Uso y limpieza#1",
+   "ficha:CC-COC-012#Uso y limpieza#1",
+   "ficha:CC-COC-013#Descripción#1",
+   "ficha:CC-COC-004#Uso y limpieza#1",
+   "ficha:CC-COC-005#Uso y limpieza#1",
+   "ficha:CC-COC-020#Uso y limpieza#1",
+   "ficha:CC-COC-021#Uso y limpieza#1",
+   "ficha:CC-COC-013#Instalación#1",
+   "ficha:CC-COC-023#Uso y limpieza#1",
+   "ficha:CC-COC-005#Funciones#1"
+  ]
+ },
+ {
+  "id": "ficha-28",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 1.4996999998402316,
+  "devueltos": [
+   "ficha:CC-COC-006#Uso y limpieza#1",
+   "ficha:CC-COC-006#Descripción#1",
+   "ficha:CC-COC-006#Medidas y peso#1",
+   "ficha:CC-COC-006#Funciones#1",
+   "ficha:CC-COC-006#Instalación#1",
+   "ficha:CC-COC-006#Garantía#1"
+  ]
+ },
+ {
+  "id": "ficha-29",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 1.5550999996776227,
+  "devueltos": [
+   "ficha:CC-ACC-009#Descripción#1",
+   "ficha:CC-ACC-009#Instalación#1",
+   "ficha:CC-ACC-009#Medidas y peso#1",
+   "ficha:CC-ACC-009#Funciones#1",
+   "ficha:CC-ACC-009#Uso y limpieza#1",
+   "ficha:CC-ACC-009#Garantía#1"
+  ]
+ },
+ {
+  "id": "ficha-30",
+  "tipo": "ficha",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.25,
+  "incumplen": 0,
+  "milisegundos": 4.293699999834644,
+  "devueltos": [
+   "ficha:CC-ACC-011#Descripción#1",
+   "ficha:CC-ACC-011#Funciones#1",
+   "ficha:CC-ACC-011#Instalación#1",
+   "ficha:CC-ACC-011#Uso y limpieza#1",
+   "ficha:CC-HEL-004#Uso y limpieza#1",
+   "ficha:CC-HEL-014#Descripción#1",
+   "ficha:CC-CAF-006#Uso y limpieza#1",
+   "ficha:CC-CAF-012#Uso y limpieza#1",
+   "ficha:CC-HEL-001#Descripción#1",
+   "ficha:CC-HEL-001#Uso y limpieza#1"
+  ]
+ },
+ {
+  "id": "pol-01",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.7111999986809678,
+  "devueltos": [
+   "politica:devoluciones#Plazo para pedir una devolución#1",
+   "politica:devoluciones#Reintegro#1",
+   "politica:devoluciones#Fuera de plazo#1",
+   "politica:envios#Plazos#1"
+  ]
+ },
+ {
+  "id": "pol-02",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.724000001559034,
+  "devueltos": [
+   "politica:devoluciones#Plazo para pedir una devolución#1",
+   "politica:devoluciones#Reintegro#1",
+   "politica:envios#Cobertura y costo#1",
+   "politica:envios#Plazos#1",
+   "politica:devoluciones#Fuera de plazo#1",
+   "politica:medios-de-pago#Medios aceptados#1"
+  ]
+ },
+ {
+  "id": "pol-03",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 0.0,
+  "recall10": 0.0,
+  "rr": 0.0,
+  "incumplen": 0,
+  "milisegundos": 1.6296000030706637,
+  "devueltos": []
+ },
+ {
+  "id": "pol-04",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.6442999985883944,
+  "devueltos": [
+   "politica:garantia#Cómo usarla#1",
+   "politica:garantia#Duración#1",
+   "politica:garantia#Qué cubre#1",
+   "politica:garantia#Qué no cubre#1",
+   "politica:devoluciones#Fuera de plazo#1"
+  ]
+ },
+ {
+  "id": "pol-05",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.7504000024928246,
+  "devueltos": [
+   "politica:garantia#Qué cubre#1",
+   "politica:garantia#Qué no cubre#1",
+   "politica:garantia#Cómo usarla#1",
+   "politica:garantia#Duración#1",
+   "politica:devoluciones#Fuera de plazo#1"
+  ]
+ },
+ {
+  "id": "pol-06",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 2.271099998324644,
+  "devueltos": [
+   "politica:garantia#Cómo usarla#1",
+   "politica:envios#Instalación#1",
+   "politica:garantia#Qué cubre#1",
+   "politica:garantia#Qué no cubre#1",
+   "politica:garantia#Duración#1",
+   "politica:devoluciones#Fuera de plazo#1",
+   "politica:envios#Productos grandes#1"
+  ]
+ },
+ {
+  "id": "pol-07",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 1.0,
+  "incumplen": 0,
+  "milisegundos": 1.60659999892232,
+  "devueltos": [
+   "politica:envios#Cobertura y costo#1",
+   "politica:envios#Plazos#1",
+   "politica:envios#Productos grandes#1",
+   "politica:envios#Instalación#1"
+  ]
+ },
+ {
+  "id": "pol-08",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.6642000009596813,
+  "devueltos": [
+   "politica:devoluciones#Plazo para pedir una devolución#1",
+   "politica:envios#Plazos#1",
+   "politica:devoluciones#Cómo se pide#1",
+   "politica:devoluciones#Reintegro#1",
+   "politica:garantia#Cómo usarla#1"
+  ]
+ },
+ {
+  "id": "pol-09",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.6400999993493315,
+  "devueltos": [
+   "politica:devoluciones#Reintegro#1",
+   "politica:medios-de-pago#Medios aceptados#1",
+   "politica:medios-de-pago#Dónde se paga#1",
+   "politica:devoluciones#Plazo para pedir una devolución#1",
+   "politica:medios-de-pago#Precios#1",
+   "politica:devoluciones#Fuera de plazo#1",
+   "politica:envios#Cobertura y costo#1"
+  ]
+ },
+ {
+  "id": "pol-10",
+  "tipo": "politica",
+  "configuracion": "solo_texto",
+  "recall5": 1.0,
+  "recall10": 1.0,
+  "rr": 0.5,
+  "incumplen": 0,
+  "milisegundos": 1.6418000013800338,
+  "devueltos": [
+   "politica:medios-de-pago#Medios aceptados#1",
+   "politica:medios-de-pago#Dónde se paga#1",
+   "politica:devoluciones#Fuera de plazo#1",
+   "politica:envios#Plazos#1"
+  ]
+ }
+]

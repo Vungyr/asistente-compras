@@ -1,10 +1,14 @@
+# `docker compose up` levanta la base y la aplicación en http://localhost:8000.
+# No hace falta un `.env` para arrancar: sin credencial funciona el buscador (/buscar) y el
+# chat explica qué variable falta. Los valores de la base son locales: el puerto solo
+# escucha en esta máquina.
 services:
   db:
     image: pgvector/pgvector:0.8.1-pg17
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER en .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
-      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB en .env}
+      POSTGRES_USER: ${POSTGRES_USER:-tienda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tienda}
+      POSTGRES_DB: ${POSTGRES_DB:-tienda}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -15,5 +19,31 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_USER: ${POSTGRES_USER:-tienda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tienda}
+      POSTGRES_DB: ${POSTGRES_DB:-tienda}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Los modelos se descargan de Hugging Face en el primer arranque y quedan acá.
+      - modelos:/modelos
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10m
+
 volumes:
   datos-db:
+  modelos:

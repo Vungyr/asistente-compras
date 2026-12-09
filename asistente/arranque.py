@@ -31,7 +31,7 @@ class ResumenDelArranque:
 
 def preparar_datos(
     con: psycopg.Connection,
-    modelo: ModeloDeEmbeddings,
+    modelo: ModeloDeEmbeddings | None,
     hoy: date,
     datos: Path = Path("datos"),
 ) -> ResumenDelArranque:

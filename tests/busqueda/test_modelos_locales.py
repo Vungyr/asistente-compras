@@ -1,67 +1,118 @@
-"""Los modelos locales con un sentence-transformers falso: sin PyTorch ni descargas."""
+"""Los modelos locales con una sesión de ONNX y un tokenizador falsos: sin descargas."""
 
-import sys
-import types
-from collections.abc import Iterator
+from dataclasses import dataclass
 
+import numpy as np
 import pytest
 
-from busqueda.modelos_locales import EmbeddingsLocales, ReordenadorLocal
+from busqueda.modelos_locales import (
+    EMBEDDINGS,
+    REORDENADORES,
+    EmbeddingsLocales,
+    ModeloConocido,
+    ReordenadorLocal,
+)
 
 
-class _SentenceTransformerFalso:
-    def __init__(self, repositorio: str, device: str) -> None:
-        self.repositorio, self.device = repositorio, device
-        self.recibidos: list[str] = []
+@dataclass
+class _Codificado:
+    ids: list[int]
+    attention_mask: list[int]
+    type_ids: list[int]
 
-    def get_sentence_embedding_dimension(self) -> int:
-        return 3
 
-    def encode(self, textos: list[str], batch_size: int, normalize_embeddings: bool) -> list:
+class _Tokenizador:
+    """Un token por palabra, con relleno hasta el texto más largo del lote."""
+
+    def __init__(self) -> None:
+        self.recibidos: list[object] = []
+
+    def encode_batch(self, textos: list[object]) -> list[_Codificado]:
         self.recibidos.extend(textos)
-        return [[1.0, 0.0, float(len(t))] for t in textos]
+        palabras = [(" ".join(t) if isinstance(t, tuple) else str(t)).split() for t in textos]
+        largo = max(len(p) for p in palabras)
+        return [
+            _Codificado(
+                [len(w) for w in p] + [0] * (largo - len(p)),
+                [1] * len(p) + [0] * (largo - len(p)),
+                [0] * largo,
+            )
+            for p in palabras
+        ]
 
 
-class _CrossEncoderFalso:
-    def __init__(self, repositorio: str, device: str, max_length: int) -> None:
-        self.repositorio = repositorio
-
-    def predict(self, pares: list[tuple[str, str]], batch_size: int) -> list[float]:
-        return [float(len(texto)) for _, texto in pares]
+@dataclass
+class _Entrada:
+    name: str
 
 
-@pytest.fixture
-def falso() -> Iterator[None]:
-    modulo = types.ModuleType("sentence_transformers")
-    modulo.SentenceTransformer = _SentenceTransformerFalso  # type: ignore[attr-defined]
-    modulo.CrossEncoder = _CrossEncoderFalso  # type: ignore[attr-defined]
-    sys.modules["sentence_transformers"] = modulo
-    yield
-    del sys.modules["sentence_transformers"]
+class _SesionDeEmbeddings:
+    def __init__(self) -> None:
+        self.entradas: list[dict[str, np.ndarray]] = []
+
+    def get_inputs(self) -> list[_Entrada]:
+        return [_Entrada("input_ids"), _Entrada("attention_mask")]
+
+    def run(self, salidas: object, entradas: dict[str, np.ndarray]) -> list[np.ndarray]:
+        self.entradas.append(entradas)
+        ids = entradas["input_ids"].astype(np.float32)
+        # Cada token es (largo de la palabra, 1, 0): el relleno vale (0, 1, 0).
+        return [np.stack([ids, np.ones_like(ids), np.zeros_like(ids)], axis=-1)]
 
 
-def test_e5_agrega_los_prefijos_de_consulta_y_documento(falso: None) -> None:
-    modelo = EmbeddingsLocales("multilingual-e5-base")
-    assert modelo.dimension == 3 and modelo.nombre == "multilingual-e5-base"
-    assert modelo.documentos(["hola"]) == [[1.0, 0.0, 13.0]]
-    assert modelo.consulta("hola") == [1.0, 0.0, 11.0]
-    assert modelo._modelo.recibidos == ["passage: hola", "query: hola"]
-    assert modelo._modelo.repositorio == "intfloat/multilingual-e5-base"
+class _SesionDeReordenador:
+    def get_inputs(self) -> list[_Entrada]:
+        return [_Entrada("input_ids"), _Entrada("attention_mask"), _Entrada("token_type_ids")]
+
+    def run(self, salidas: object, entradas: dict[str, np.ndarray]) -> list[np.ndarray]:
+        assert "token_type_ids" in entradas
+        return [entradas["attention_mask"].sum(axis=1, keepdims=True).astype(np.float32)]
 
 
-def test_bge_m3_no_usa_prefijos(falso: None) -> None:
-    modelo = EmbeddingsLocales("bge-m3")
+def test_embeddings_e5_con_prefijos_promedio_sin_relleno_y_normalizados() -> None:
+    tokenizador, sesion = _Tokenizador(), _SesionDeEmbeddings()
+    cargados: list[ModeloConocido] = []
+
+    def cargar(modelo: ModeloConocido) -> tuple[_SesionDeEmbeddings, _Tokenizador]:
+        cargados.append(modelo)
+        return sesion, tokenizador
+
+    modelo = EmbeddingsLocales("multilingual-e5-small", lote=2, cargar=cargar)
+    assert cargados == [EMBEDDINGS["multilingual-e5-small"]]
+    assert modelo.dimension == 3 and modelo.nombre == "multilingual-e5-small"
+
+    vectores = modelo.documentos(["aa", "aa bbbb", "c"])
+    # "passage: aa" -> tokens de largo 8 y 2: promedio (5, 1, 0) sin contar el relleno.
+    esperado = np.array([5.0, 1.0, 0.0]) / np.linalg.norm([5.0, 1.0, 0.0])
+    assert np.allclose(vectores[0], esperado)
+    assert all(np.isclose(np.linalg.norm(v), 1.0) for v in vectores)
+    assert len(sesion.entradas[-1]["input_ids"]) == 1  # tres textos en lotes de dos
+    assert "token_type_ids" not in sesion.entradas[-1]
+
     modelo.consulta("hola")
-    assert modelo._modelo.recibidos == ["hola"]
+    assert tokenizador.recibidos[1:4] == ["passage: aa", "passage: aa bbbb", "passage: c"]
+    assert tokenizador.recibidos[-1] == "query: hola"
 
 
-def test_reordenador(falso: None) -> None:
-    reordenador = ReordenadorLocal("bge-reranker-v2-m3")
-    assert reordenador.puntuar("q", ["a", "abc"]) == [1.0, 3.0]
+def test_reordenador_puntua_pares_en_lotes() -> None:
+    tokenizador = _Tokenizador()
+    reordenador = ReordenadorLocal(
+        "mmarco-mminilm", lote=2, cargar=lambda m: (_SesionDeReordenador(), tokenizador)
+    )
+    puntajes = reordenador.puntuar("q", ["a", "a b c", "a b"])
+    assert puntajes == [2.0, 4.0, 3.0]  # tokens de la pregunta más los del texto
+    assert tokenizador.recibidos[0] == ("q", "a")
 
 
-def test_claves_desconocidas(falso: None) -> None:
+def test_claves_desconocidas() -> None:
     with pytest.raises(ValueError, match="desconocido"):
-        EmbeddingsLocales("otro")
+        EmbeddingsLocales("otro", cargar=lambda m: (_SesionDeEmbeddings(), _Tokenizador()))
     with pytest.raises(ValueError, match="desconocido"):
-        ReordenadorLocal("otro")
+        ReordenadorLocal("otro", cargar=lambda m: (_SesionDeReordenador(), _Tokenizador()))
+
+
+def test_los_modelos_declarados_tienen_licencia_y_tamano() -> None:
+    for modelo in [*EMBEDDINGS.values(), *REORDENADORES.values()]:
+        assert modelo.licencia in ("MIT", "Apache-2.0")
+        assert modelo.megabytes > 0
+        assert modelo.archivo_onnx.endswith(".onnx")

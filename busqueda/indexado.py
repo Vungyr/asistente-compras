@@ -5,6 +5,9 @@ Al arrancar, si el modelo de embeddings configurado no es el que figura en la ta
 solo se calculan los embeddings de los fragmentos nuevos o cuyo texto cambió, y se borran
 los que ya no existen. Los productos tienen su propio embedding, sobre el nombre y la
 descripción, que se recalcula con el mismo criterio.
+
+Sin modelo (EMBEDDINGS=ninguno) se guardan los fragmentos sin vectores y se quitan las
+columnas de embeddings; si después se configura un modelo, se reindexa todo.
 """
 
 from __future__ import annotations
@@ -101,10 +104,37 @@ def _ids_de_productos(con: psycopg.Connection) -> dict[str, int]:
     return dict(con.execute("SELECT sku, id FROM productos").fetchall())
 
 
+def _quitar_columnas(con: psycopg.Connection) -> None:
+    for tabla in ("productos", "fragmentos"):
+        con.execute(sql.SQL("DROP INDEX IF EXISTS {}").format(sql.Identifier(f"{tabla}_embedding")))
+        con.execute(
+            sql.SQL("ALTER TABLE {} DROP COLUMN IF EXISTS embedding").format(sql.Identifier(tabla))
+        )
+    con.execute("UPDATE productos SET hash_embedding = NULL")
+    con.execute("DELETE FROM indice")
+
+
+_ACTUALIZAR = (
+    "ON CONFLICT (documento, seccion, parte) DO UPDATE SET "
+    "producto_id = EXCLUDED.producto_id, politica = EXCLUDED.politica, "
+    "texto = EXCLUDED.texto, hash_texto = EXCLUDED.hash_texto"
+)
+_INSERTAR_SIN_VECTOR = (
+    "INSERT INTO fragmentos (producto_id, politica, documento, seccion, parte, texto, "
+    "hash_texto) VALUES (%s, %s, %s, %s, %s, %s, %s) " + _ACTUALIZAR
+)
+_INSERTAR_CON_VECTOR = (
+    "INSERT INTO fragmentos (producto_id, politica, documento, seccion, parte, texto, "
+    "hash_texto, embedding) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+    + _ACTUALIZAR
+    + ", embedding = EXCLUDED.embedding"
+)
+
+
 def indexar(
     con: psycopg.Connection,
     fragmentos: Sequence[Fragmento],
-    modelo: ModeloDeEmbeddings,
+    modelo: ModeloDeEmbeddings | None,
 ) -> ResumenDelIndexado:
     """Deja la tabla de fragmentos igual a `fragmentos`, con sus embeddings al día."""
     claves = [f.clave for f in fragmentos]
@@ -116,8 +146,14 @@ def indexar(
     if faltantes:
         raise ValueError(f"Fragmentos de productos que no están cargados: {sorted(faltantes)}")
 
-    completo = modelo_indexado(con) != (modelo.nombre, modelo.dimension)
-    if completo:
+    anterior = modelo_indexado(con)
+    if modelo is None:
+        completo = anterior is not None
+        if completo:
+            _quitar_columnas(con)
+    else:
+        completo = anterior != (modelo.nombre, modelo.dimension)
+    if modelo is not None and completo:
         con.execute("DELETE FROM fragmentos")
         _recrear_columnas(con, modelo.dimension)
         con.execute(
@@ -142,32 +178,31 @@ def indexar(
     sobrantes = [id_ for clave, (id_, _) in existentes.items() if clave not in vigentes]
 
     pendientes = nuevos + cambiados
-    vectores = _embeddings(modelo, [f.texto for f in pendientes])
+    vectores: list[np.ndarray | None] = (
+        [None] * len(pendientes)
+        if modelo is None
+        else list(_embeddings(modelo, [f.texto for f in pendientes]))
+    )
 
     if sobrantes:
         con.execute("DELETE FROM fragmentos WHERE id = ANY(%s)", (sobrantes,))
     with con.cursor() as cur:
         for fragmento, vector in zip(pendientes, vectores, strict=True):
             producto_id = productos[fragmento.sku] if fragmento.sku else None
-            cur.execute(
-                "INSERT INTO fragmentos (producto_id, politica, documento, seccion, parte, "
-                "texto, hash_texto, embedding) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
-                "ON CONFLICT (documento, seccion, parte) DO UPDATE SET "
-                "producto_id = EXCLUDED.producto_id, politica = EXCLUDED.politica, "
-                "texto = EXCLUDED.texto, hash_texto = EXCLUDED.hash_texto, "
-                "embedding = EXCLUDED.embedding",
-                (
-                    producto_id,
-                    fragmento.politica,
-                    fragmento.documento,
-                    fragmento.seccion,
-                    fragmento.parte,
-                    fragmento.texto,
-                    fragmento.hash_texto,
-                    vector,
-                ),
-            )
-    productos_actualizados = _indexar_productos(con, modelo)
+            valores = [
+                producto_id,
+                fragmento.politica,
+                fragmento.documento,
+                fragmento.seccion,
+                fragmento.parte,
+                fragmento.texto,
+                fragmento.hash_texto,
+            ]
+            if modelo is None:
+                cur.execute(_INSERTAR_SIN_VECTOR, valores)
+            else:
+                cur.execute(_INSERTAR_CON_VECTOR, [*valores, vector])
+    productos_actualizados = 0 if modelo is None else _indexar_productos(con, modelo)
     con.commit()
     return ResumenDelIndexado(
         completo=completo,
