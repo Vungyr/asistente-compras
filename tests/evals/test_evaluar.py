@@ -52,4 +52,5 @@ def test_resumen_informe_y_comparacion() -> None:
     texto = informe(resultados, "modelo-x", None)
     assert texto.startswith("# Evaluación de la búsqueda: modelo-x")
     assert "| nombre | 1.000 | 0.500 |" in texto
-    assert "| b menos a | -0.250 |" in texto
+    assert "| b menos a | MRR | -0.250 |" in texto
+    assert "| b menos a | recall@5 | -0.250 |" in texto

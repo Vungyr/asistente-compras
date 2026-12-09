@@ -192,12 +192,12 @@ def resumir(resultados: Sequence[ResultadoDeConsulta]) -> dict[str, Any]:
 
 
 def comparar(
-    resultados: Sequence[ResultadoDeConsulta], a: str, b: str
+    resultados: Sequence[ResultadoDeConsulta], a: str, b: str, metrica: str = "rr"
 ) -> tuple[float, float, float]:
-    """Diferencia de MRR (a menos b) por consulta, con su intervalo."""
-    rr = {(r.configuracion, r.id): r.rr for r in resultados}
+    """Diferencia de una métrica (a menos b) por consulta, con su intervalo."""
+    valor = {(r.configuracion, r.id): getattr(r, metrica) for r in resultados}
     ids = sorted({r.id for r in resultados})
-    return intervalo_bootstrap([rr[(a, i)] - rr[(b, i)] for i in ids])
+    return intervalo_bootstrap([valor[(a, i)] - valor[(b, i)] for i in ids])
 
 
 def informe(
@@ -238,11 +238,14 @@ def informe(
     for c in configs:
         t = tabla[c]
         lineas.append(f"| {c} | {t['incumplen']} | {t['p50_ms']:.0f} | {t['p95_ms']:.0f} |")
-    lineas += ["", "## Diferencias de MRR con intervalo al 95 %", ""]
-    lineas += ["| Comparación | Diferencia | Intervalo |", "|---|---|---|"]
+    lineas += ["", "## Diferencias entre configuraciones, con intervalo al 95 %", ""]
+    lineas += ["| Comparación | Métrica | Diferencia | Intervalo |", "|---|---|---|---|"]
     for a, b in zip(configs[1:], configs[:-1], strict=True):
-        media, bajo, alto = comparar(resultados, a, b)
-        lineas.append(f"| {a} menos {b} | {media:+.3f} | [{bajo:+.3f}, {alto:+.3f}] |")
+        for metrica, nombre in (("rr", "MRR"), ("recall5", "recall@5"), ("recall10", "recall@10")):
+            media, bajo, alto = comparar(resultados, a, b, metrica)
+            lineas.append(
+                f"| {a} menos {b} | {nombre} | {media:+.3f} | [{bajo:+.3f}, {alto:+.3f}] |"
+            )
     return "\n".join(lineas) + "\n"
 
 

@@ -133,7 +133,7 @@ document.getElementById("documentos").addEventListener("submit", async e => {
   if (!d) return;
   const resumen = document.createElement("p");
   resumen.className = "nota";
-  resumen.textContent = `${d.fragmentos.length} fragmentos en ${d.milisegundos} ms. Reordenador: ${d.reordenador || "ninguno"}.`;
+  resumen.textContent = `${d.fragmentos.length} fragmentos en ${d.milisegundos} ms, de los que ${d.milisegundos_reordenador} ms son del reordenador (${d.reordenador || "ninguno"}).`;
   destino.append(resumen);
   destino.append(tabla(["Documento", "Sección", "Posiciones", "Puntaje", "Reordenador", "Texto"],
     d.fragmentos.map(f => {

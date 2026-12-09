@@ -107,7 +107,8 @@ class FragmentoEncontrado:
 @dataclass(frozen=True)
 class ResultadoDeDocumentos:
     fragmentos: list[FragmentoEncontrado]
-    milisegundos: float = 0.0
+    milisegundos: float = 0.0  # total, incluido el reordenamiento
+    milisegundos_reordenador: float = 0.0
 
 
 def consulta_de_texto(texto: str) -> str | None:
@@ -364,10 +365,15 @@ def consultar_documentos(
         )
         for id_, puntaje in fusionados
     ]
+    reordenamiento = 0.0
     if config.reordenar and reordenador is not None and encontrados:
+        inicio_reordenador = time.perf_counter()
         puntajes = reordenador.puntuar(texto, [f.texto for f in encontrados])
+        reordenamiento = (time.perf_counter() - inicio_reordenador) * 1000
         encontrados = [
             FragmentoEncontrado(**{**f.__dict__, "puntaje_reordenador": p})
             for f, p in sorted(zip(encontrados, puntajes, strict=True), key=lambda par: -par[1])
         ]
-    return ResultadoDeDocumentos(encontrados[:limite], (time.perf_counter() - inicio) * 1000)
+    return ResultadoDeDocumentos(
+        encontrados[:limite], (time.perf_counter() - inicio) * 1000, reordenamiento
+    )

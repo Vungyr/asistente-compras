@@ -143,4 +143,5 @@ def api_documentos(
         ],
         "reordenador": recursos.reordenador.nombre if recursos.reordenador else None,
         "milisegundos": round(resultado.milisegundos, 1),
+        "milisegundos_reordenador": round(resultado.milisegundos_reordenador, 1),
     }
