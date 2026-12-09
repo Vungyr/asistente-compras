@@ -1,0 +1,39 @@
+version: 1
+project:
+  root: .
+  stacks: [python, fastapi, postgresql]
+  package_managers: [uv]
+  monorepo: false
+  signals: [pyproject.toml, uv.lock, .github/workflows/ci.yml, docker-compose.yml]
+sdd:
+  artifact_store: 02-DOCS/wiki/sdd
+  execution_mode: interactive
+  registry_path: .rsc/skill-registry.json
+  review_budget:
+    line_budget: 400
+    file_budget: 12
+  delivery_strategy:
+    default: ask-on-risk
+testing:
+  strict_tdd: true
+  runners: [pytest]
+  commands:
+    apply:
+      - uv run pytest
+    verify:
+      - uv run ruff format --check .
+      - uv run ruff check .
+      - uv run mypy asistente tienda busqueda
+      - uv run pytest --cov
+phase_rules:
+  proposal: optional-on-ambiguity
+  specify: requires intent or proposal
+  plan: requires spec
+  tasks: requires plan and spec
+  analyze: requires spec plan tasks
+  implement: requires analyze pass, strict_tdd when testing.strict_tdd is true
+  verify: requires spec tasks evidence
+  archive: requires verify record and review/ship outcome
+models:
+  enabled: false
+  provider: anthropic
