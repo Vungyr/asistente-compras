@@ -33,6 +33,11 @@ from busqueda.filtros import (
 )
 from busqueda.texto import clave_tipeo, sin_tildes
 
+# Las búsquedas por vectores son exactas: se filtra primero y se ordena por distancia después.
+# Un índice aproximado (HNSW) trae los vecinos más cercanos y recién después filtra, así que
+# una búsqueda acotada a un producto o a ciertas condiciones puede perder resultados. Con
+# unos pocos miles de filas, la búsqueda exacta tarda pocos milisegundos.
+
 K_RRF = 60
 LARGO_DE_LISTA = 50
 UMBRAL_TRIGRAMAS = 0.35
@@ -192,9 +197,11 @@ def _listas_de_productos(
         vector = np.asarray(modelo.consulta(expandir_consulta(texto)), dtype=np.float32)
         listas["vectores"] = _ids(
             con,
+            # Búsqueda exacta: primero el filtro y después la distancia (ver arriba, junto a K_RRF).
             sql.SQL(
-                "SELECT p.id FROM productos p WHERE ({}) AND p.embedding IS NOT NULL "
-                "ORDER BY p.embedding <=> %s, p.id LIMIT %s"
+                "WITH candidatos AS MATERIALIZED (SELECT p.id, p.embedding FROM productos p "
+                "WHERE ({}) AND p.embedding IS NOT NULL) "
+                "SELECT id FROM candidatos ORDER BY embedding <=> %s, id LIMIT %s"
             ).format(where),
             [*parametros, vector, LARGO_DE_LISTA],
         )
@@ -337,8 +344,9 @@ def consultar_documentos(
         listas["vectores"] = _ids(
             con,
             sql.SQL(
-                "SELECT f.id FROM fragmentos f WHERE ({}) "
-                "ORDER BY f.embedding <=> %s, f.id LIMIT %s"
+                "WITH candidatos AS MATERIALIZED (SELECT f.id, f.embedding FROM fragmentos f "
+                "WHERE ({})) "
+                "SELECT id FROM candidatos ORDER BY embedding <=> %s, id LIMIT %s"
             ).format(where),
             [*parametros, vector, LARGO_DE_LISTA],
         )

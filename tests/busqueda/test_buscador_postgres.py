@@ -10,6 +10,7 @@ from asistente.arranque import preparar_datos
 from busqueda.buscador import (
     HIBRIDA,
     SOLO_TEXTO,
+    SOLO_VECTORES,
     buscar_productos,
     consultar_documentos,
 )
@@ -103,3 +104,16 @@ def test_el_reordenador_cambia_el_orden(base: psycopg.Connection) -> None:
     )
     assert con.fragmentos[0].puntaje_reordenador == 9.0
     assert [f.documento for f in con.fragmentos] != [f.documento for f in sin.fragmentos]
+
+
+def test_la_busqueda_por_vectores_acotada_no_pierde_resultados(base: psycopg.Connection) -> None:
+    total = base.execute(
+        "SELECT count(*) FROM fragmentos f JOIN productos p ON p.id = f.producto_id "
+        "WHERE p.sku = 'CC-HEL-001'"
+    ).fetchone()
+    assert total is not None
+    resultado = consultar_documentos(
+        base, "cualquier cosa", MODELO, config=SOLO_VECTORES, sku="CC-HEL-001",
+        limite=50, candidatos=50,
+    )  # fmt: skip
+    assert len(resultado.fragmentos) == total[0]

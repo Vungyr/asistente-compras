@@ -84,11 +84,6 @@ def _recrear_columnas(con: psycopg.Connection, dimension: int) -> None:
                 sql.Identifier(tabla), sql.Literal(dimension)
             )
         )
-        con.execute(
-            sql.SQL("CREATE INDEX {} ON {} USING hnsw (embedding vector_cosine_ops)").format(
-                indice, sql.Identifier(tabla)
-            )
-        )
     con.execute("UPDATE productos SET hash_embedding = NULL")
 
 

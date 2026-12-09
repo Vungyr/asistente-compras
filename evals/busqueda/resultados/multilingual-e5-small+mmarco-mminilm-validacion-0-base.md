@@ -19,10 +19,10 @@ Fecha: 2026-12-09. Consultas: 15.
 
 | Configuración | Productos que incumplen | p50 (ms) | p95 (ms) |
 |---|---|---|---|
-| solo_texto | 0 | 8 | 11 |
-| solo_vectores | 0 | 10 | 12 |
+| solo_texto | 0 | 9 | 14 |
+| solo_vectores | 0 | 11 | 12 |
 | hibrida | 0 | 14 | 15 |
-| hibrida_con_reordenador | 0 | 15 | 16 |
+| hibrida_con_reordenador | 0 | 13 | 14 |
 
 ## Diferencias entre configuraciones, con intervalo al 95 %
 

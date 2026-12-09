@@ -7,7 +7,7 @@
   "recall10": 0.0,
   "rr": 0.0,
   "incumplen": 0,
-  "milisegundos": 13.951900000392925,
+  "milisegundos": 20.18339999995078,
   "devueltos": [
    "CC-CAF-007",
    "CC-CAF-003",
@@ -29,7 +29,7 @@
   "recall10": 0.5,
   "rr": 0.3333333333333333,
   "incumplen": 0,
-  "milisegundos": 8.370700001250952,
+  "milisegundos": 13.894600000639912,
   "devueltos": [
    "CC-HEL-008",
    "CC-HEL-002",
@@ -51,7 +51,7 @@
   "recall10": 0.14285714285714285,
   "rr": 0.25,
   "incumplen": 0,
-  "milisegundos": 7.768399998894893,
+  "milisegundos": 12.375399997836212,
   "devueltos": [
    "CC-HEL-003",
    "CC-HEL-005",
@@ -73,7 +73,7 @@
   "recall10": 0.7,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 8.149900000717025,
+  "milisegundos": 10.78820000111591,
   "devueltos": [
    "CC-LAV-001",
    "CC-LAV-002",
@@ -95,7 +95,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 8.298500000819331,
+  "milisegundos": 8.4924000002502,
   "devueltos": [
    "CC-AIR-001",
    "CC-AIR-005",
@@ -117,7 +117,7 @@
   "recall10": 0.5,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 11.006599997926969,
+  "milisegundos": 12.504499998613028,
   "devueltos": [
    "CC-AUR-001",
    "CC-AUR-002",
@@ -139,7 +139,7 @@
   "recall10": 0.7,
   "rr": 0.3333333333333333,
   "incumplen": 0,
-  "milisegundos": 8.084200002485886,
+  "milisegundos": 8.001400001376169,
   "devueltos": [
    "CC-AUR-001",
    "CC-AUR-002",
@@ -161,7 +161,7 @@
   "recall10": 0.6666666666666666,
   "rr": 0.2,
   "incumplen": 0,
-  "milisegundos": 8.082299998932285,
+  "milisegundos": 8.376900001167087,
   "devueltos": [
    "CC-ACC-010",
    "CC-TEL-002",
@@ -183,7 +183,7 @@
   "recall10": 0.3333333333333333,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 10.227999999187887,
+  "milisegundos": 8.920000000216532,
   "devueltos": [
    "CC-CEL-018",
    "CC-CEL-001",
@@ -205,7 +205,7 @@
   "recall10": 0.16666666666666666,
   "rr": 0.5,
   "incumplen": 0,
-  "milisegundos": 8.88449999911245,
+  "milisegundos": 8.260800001153257,
   "devueltos": [
    "CC-COC-017",
    "CC-COC-020",
@@ -227,7 +227,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 8.002800001122523,
+  "milisegundos": 7.8577000022050925,
   "devueltos": [
    "CC-COC-007",
    "CC-COC-015",
@@ -249,7 +249,7 @@
   "recall10": 0.6666666666666666,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 7.921999997051898,
+  "milisegundos": 9.376299996802118,
   "devueltos": [
    "CC-COC-024",
    "CC-LAV-002",
@@ -271,7 +271,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 8.32319999972242,
+  "milisegundos": 9.757100000570063,
   "devueltos": [
    "CC-ACC-007",
    "CC-TEL-002",
@@ -293,7 +293,7 @@
   "recall10": 1.0,
   "rr": 0.2,
   "incumplen": 0,
-  "milisegundos": 8.05890000265208,
+  "milisegundos": 8.50170000194339,
   "devueltos": [
    "CC-CAF-003",
    "CC-CAF-007",
@@ -315,7 +315,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 9.330799999588635,
+  "milisegundos": 7.500799998524599,
   "devueltos": [
    "CC-ACC-006",
    "CC-NOT-012",
@@ -337,7 +337,7 @@
   "recall10": 0.0,
   "rr": 0.0,
   "incumplen": 0,
-  "milisegundos": 11.78270000309567,
+  "milisegundos": 11.660899999696994,
   "devueltos": [
    "CC-CAF-006",
    "CC-CAF-002",
@@ -359,7 +359,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 11.361500000930391,
+  "milisegundos": 9.75280000056955,
   "devueltos": [
    "CC-HEL-012",
    "CC-HEL-005",
@@ -381,7 +381,7 @@
   "recall10": 0.42857142857142855,
   "rr": 0.2,
   "incumplen": 0,
-  "milisegundos": 10.478399999556132,
+  "milisegundos": 10.404100001323968,
   "devueltos": [
    "CC-HEL-012",
    "CC-HEL-004",
@@ -403,7 +403,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 10.779500000353437,
+  "milisegundos": 11.37399999788613,
   "devueltos": [
    "CC-LAV-008",
    "CC-LAV-016",
@@ -425,7 +425,7 @@
   "recall10": 0.6,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 8.687300000019604,
+  "milisegundos": 10.81039999917266,
   "devueltos": [
    "CC-AIR-009",
    "CC-HEL-009",
@@ -447,7 +447,7 @@
   "recall10": 0.5,
   "rr": 0.25,
   "incumplen": 0,
-  "milisegundos": 9.195200000249315,
+  "milisegundos": 11.718500001734355,
   "devueltos": [
    "CC-AUR-011",
    "CC-AUR-014",
@@ -469,7 +469,7 @@
   "recall10": 0.9,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 11.324600000079954,
+  "milisegundos": 10.648700001183897,
   "devueltos": [
    "CC-AUR-012",
    "CC-AUR-011",
@@ -491,7 +491,7 @@
   "recall10": 0.3333333333333333,
   "rr": 0.2,
   "incumplen": 0,
-  "milisegundos": 9.85459999719751,
+  "milisegundos": 10.467900003277464,
   "devueltos": [
    "CC-TEL-006",
    "CC-TEL-014",
@@ -513,7 +513,7 @@
   "recall10": 0.16666666666666666,
   "rr": 0.14285714285714285,
   "incumplen": 0,
-  "milisegundos": 11.275999997451436,
+  "milisegundos": 12.09020000169403,
   "devueltos": [
    "CC-CEL-022",
    "CC-CEL-014",
@@ -535,7 +535,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 10.57779999973718,
+  "milisegundos": 11.168900000484427,
   "devueltos": [
    "CC-COC-021",
    "CC-COC-004",
@@ -557,7 +557,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 9.550900002068374,
+  "milisegundos": 10.571400001936127,
   "devueltos": [
    "CC-COC-007",
    "CC-COC-023",
@@ -579,7 +579,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 9.865699998044875,
+  "milisegundos": 11.508200001117075,
   "devueltos": [
    "CC-COC-024",
    "CC-COC-016",
@@ -601,7 +601,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 12.02499999999418,
+  "milisegundos": 10.487100000318605,
   "devueltos": [
    "CC-ACC-007",
    "CC-TEL-006",
@@ -623,7 +623,7 @@
   "recall10": 0.0,
   "rr": 0.0,
   "incumplen": 0,
-  "milisegundos": 9.287000000767875,
+  "milisegundos": 10.25139999910607,
   "devueltos": [
    "CC-CAF-007",
    "CC-CAF-003",
@@ -645,7 +645,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 9.008199998788768,
+  "milisegundos": 9.913499998219777,
   "devueltos": [
    "CC-ACC-006",
    "CC-NOT-014",
@@ -667,7 +667,7 @@
   "recall10": 0.0,
   "rr": 0.0,
   "incumplen": 0,
-  "milisegundos": 14.994100001786137,
+  "milisegundos": 14.971499997045612,
   "devueltos": [
    "CC-CAF-007",
    "CC-CAF-001",
@@ -689,7 +689,7 @@
   "recall10": 0.8,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.094000001729,
+  "milisegundos": 14.807899999141227,
   "devueltos": [
    "CC-HEL-005",
    "CC-HEL-010",
@@ -711,7 +711,7 @@
   "recall10": 0.2857142857142857,
   "rr": 0.14285714285714285,
   "incumplen": 0,
-  "milisegundos": 12.841400002798764,
+  "milisegundos": 12.141899998823646,
   "devueltos": [
    "CC-HEL-001",
    "CC-HEL-004",
@@ -733,7 +733,7 @@
   "recall10": 0.9,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.818100000207778,
+  "milisegundos": 13.723000000027241,
   "devueltos": [
    "CC-LAV-001",
    "CC-LAV-008",
@@ -755,7 +755,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 14.455900000029942,
+  "milisegundos": 13.806599999952596,
   "devueltos": [
    "CC-AIR-001",
    "CC-AIR-009",
@@ -777,7 +777,7 @@
   "recall10": 0.3333333333333333,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 14.094699999986915,
+  "milisegundos": 14.221599998563761,
   "devueltos": [
    "CC-AUR-004",
    "CC-AUR-011",
@@ -799,7 +799,7 @@
   "recall10": 0.8,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 14.71069999752217,
+  "milisegundos": 13.405500001681503,
   "devueltos": [
    "CC-AUR-003",
    "CC-AUR-012",
@@ -821,7 +821,7 @@
   "recall10": 0.6666666666666666,
   "rr": 0.3333333333333333,
   "incumplen": 0,
-  "milisegundos": 13.492499998392304,
+  "milisegundos": 14.195799998560688,
   "devueltos": [
    "CC-TEL-002",
    "CC-TEL-006",
@@ -843,7 +843,7 @@
   "recall10": 0.3333333333333333,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 15.890599999693222,
+  "milisegundos": 17.672999998467276,
   "devueltos": [
    "CC-CEL-018",
    "CC-CEL-008",
@@ -865,7 +865,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 15.420100000483217,
+  "milisegundos": 13.055200000962941,
   "devueltos": [
    "CC-COC-020",
    "CC-COC-017",
@@ -887,7 +887,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.665500002389308,
+  "milisegundos": 13.189500001317356,
   "devueltos": [
    "CC-COC-007",
    "CC-COC-015",
@@ -909,7 +909,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.93899999675341,
+  "milisegundos": 14.658600000984734,
   "devueltos": [
    "CC-COC-024",
    "CC-COC-016",
@@ -931,7 +931,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.245399997686036,
+  "milisegundos": 13.67730000129086,
   "devueltos": [
    "CC-ACC-007",
    "CC-TEL-006",
@@ -953,7 +953,7 @@
   "recall10": 1.0,
   "rr": 0.2,
   "incumplen": 0,
-  "milisegundos": 13.52029999907245,
+  "milisegundos": 13.271799998619827,
   "devueltos": [
    "CC-CAF-003",
    "CC-CAF-007",
@@ -975,7 +975,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 12.213099998916732,
+  "milisegundos": 11.617700001806952,
   "devueltos": [
    "CC-ACC-006",
    "CC-NOT-021",
@@ -997,7 +997,7 @@
   "recall10": 0.0,
   "rr": 0.0,
   "incumplen": 0,
-  "milisegundos": 16.30730000033509,
+  "milisegundos": 14.191000002028886,
   "devueltos": [
    "CC-CAF-007",
    "CC-CAF-001",
@@ -1019,7 +1019,7 @@
   "recall10": 0.8,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 15.506299998378381,
+  "milisegundos": 12.967200000275625,
   "devueltos": [
    "CC-HEL-005",
    "CC-HEL-010",
@@ -1041,7 +1041,7 @@
   "recall10": 0.2857142857142857,
   "rr": 0.14285714285714285,
   "incumplen": 0,
-  "milisegundos": 12.430700000550132,
+  "milisegundos": 12.710800001514144,
   "devueltos": [
    "CC-HEL-001",
    "CC-HEL-004",
@@ -1063,7 +1063,7 @@
   "recall10": 0.9,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.025700001890073,
+  "milisegundos": 13.523300000088057,
   "devueltos": [
    "CC-LAV-001",
    "CC-LAV-008",
@@ -1085,7 +1085,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 12.53500000166241,
+  "milisegundos": 12.449900001229253,
   "devueltos": [
    "CC-AIR-001",
    "CC-AIR-009",
@@ -1107,7 +1107,7 @@
   "recall10": 0.3333333333333333,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.676800001121592,
+  "milisegundos": 13.523900001018774,
   "devueltos": [
    "CC-AUR-004",
    "CC-AUR-011",
@@ -1129,7 +1129,7 @@
   "recall10": 0.8,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 13.525700000172947,
+  "milisegundos": 14.622300001065014,
   "devueltos": [
    "CC-AUR-003",
    "CC-AUR-012",
@@ -1151,7 +1151,7 @@
   "recall10": 0.6666666666666666,
   "rr": 0.3333333333333333,
   "incumplen": 0,
-  "milisegundos": 14.61360000030254,
+  "milisegundos": 13.923399998020614,
   "devueltos": [
    "CC-TEL-002",
    "CC-TEL-006",
@@ -1173,7 +1173,7 @@
   "recall10": 0.3333333333333333,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 14.757199998712167,
+  "milisegundos": 13.145600001735147,
   "devueltos": [
    "CC-CEL-018",
    "CC-CEL-008",
@@ -1195,7 +1195,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 11.778600000980077,
+  "milisegundos": 12.270400002307724,
   "devueltos": [
    "CC-COC-020",
    "CC-COC-017",
@@ -1217,7 +1217,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 12.433800002327189,
+  "milisegundos": 11.693700002069818,
   "devueltos": [
    "CC-COC-007",
    "CC-COC-015",
@@ -1239,7 +1239,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 15.10469999993802,
+  "milisegundos": 12.807099999918137,
   "devueltos": [
    "CC-COC-024",
    "CC-COC-016",
@@ -1261,7 +1261,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 16.523700000107056,
+  "milisegundos": 13.796499999443768,
   "devueltos": [
    "CC-ACC-007",
    "CC-TEL-006",
@@ -1283,7 +1283,7 @@
   "recall10": 1.0,
   "rr": 0.2,
   "incumplen": 0,
-  "milisegundos": 14.95470000008936,
+  "milisegundos": 13.637799998832634,
   "devueltos": [
    "CC-CAF-003",
    "CC-CAF-007",
@@ -1305,7 +1305,7 @@
   "recall10": 1.0,
   "rr": 1.0,
   "incumplen": 0,
-  "milisegundos": 15.154199998505646,
+  "milisegundos": 11.498600000777515,
   "devueltos": [
    "CC-ACC-006",
    "CC-NOT-021",
