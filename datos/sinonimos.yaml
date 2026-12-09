@@ -1,11 +1,27 @@
-# Nombres alternativos por categoría. La búsqueda los normaliza antes de filtrar.
-heladeras: [heladera, heladeras, refrigerador, refrigeradores, heladera con freezer, freezer, nevera]
-lavarropas: [lavarropas, lavarropa, lavadora, lavadoras, lavarropas automatico]
-aires_acondicionados: [aire, aires, aire acondicionado, aires acondicionados, split, acondicionador]
-televisores: [tele, teles, televisor, televisores, tv, smart tv, smarttv, pantalla]
-notebooks: [notebook, notebooks, laptop, laptops, portatil, computadora portatil, compu]
-celulares: [celular, celulares, telefono, telefonos, smartphone, movil]
-auriculares: [auricular, auriculares, audifonos, headphones, cascos]
-cafeteras: [cafetera, cafeteras, maquina de cafe, cafetera espresso, cafetera de capsulas]
-cocina: [freidora, freidora de aire, airfryer, licuadora, pava, pava electrica, tostadora, batidora, pequeños electrodomesticos]
-accesorios: [accesorio, accesorios, funda, mouse, cargador, cable, soporte, capsulas]
+# Nombres alternativos. La búsqueda normaliza la categoría con `categorias` y agrega al
+# texto de la consulta la expansión de los términos de `expansiones`.
+categorias:
+  heladeras: [heladera, heladeras, refrigerador, refrigeradores, heladera con freezer, freezer, nevera]
+  lavarropas: [lavarropas, lavarropa, lavadora, lavadoras, lavarropas automatico]
+  aires_acondicionados: [aire, aires, aire acondicionado, aires acondicionados, split, acondicionador]
+  televisores: [tele, teles, televisor, televisores, tv, smart tv, smarttv, pantalla]
+  notebooks: [notebook, notebooks, laptop, laptops, portatil, computadora portatil, compu]
+  celulares: [celular, celulares, telefono, telefonos, smartphone, movil]
+  auriculares: [auricular, auriculares, audifonos, headphones, cascos]
+  cafeteras: [cafetera, cafeteras, maquina de cafe, cafetera espresso, cafetera de capsulas]
+  cocina: [freidora, freidora de aire, airfryer, licuadora, pava, pava electrica, tostadora, batidora, pequeños electrodomesticos]
+  accesorios: [accesorio, accesorios, funda, mouse, cargador, cable, soporte, capsulas]
+expansiones:
+  airfryer: freidora de aire
+  audifonos: auriculares
+  headphones: auriculares
+  split: aire acondicionado
+  tele: televisor
+  tv: televisor
+  laptop: notebook
+  compu: notebook
+  celu: celular
+  smartphone: celular
+  nevera: heladera
+  refrigerador: heladera
+  lavadora: lavarropas

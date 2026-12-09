@@ -1,0 +1,259 @@
+"""Condiciones de búsqueda: validación, normalización, SQL y verificación final.
+
+Las condiciones que el cliente pide se aplican como filtros en la base y, después, este
+módulo comprueba en Python que cada producto devuelto las cumple. Si alguno no las cumple
+es un error del sistema, no un resultado: `verificar` lanza una excepción.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass, field, replace
+from decimal import Decimal
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+import yaml
+from psycopg import sql
+
+from busqueda.texto import clave_tipeo
+from generacion.catalogo import ETIQUETAS
+
+RUTA_SINONIMOS = Path("datos/sinonimos.yaml")
+
+ETIQUETAS_VALIDAS = frozenset(ETIQUETAS)
+
+# Cómo se nombra cada medida al describir una condición.
+_NOMBRES = {
+    "precio": "precio",
+    "ancho_cm": "ancho (cm)",
+    "alto_cm": "alto (cm)",
+    "profundidad_cm": "profundidad (cm)",
+    "capacidad": "capacidad",
+    "pulgadas": "pantalla (pulgadas)",
+    "ram_gb": "memoria RAM (GB)",
+}
+
+# Nombre del filtro -> (columna o expresión, comparación)
+_RANGOS: dict[str, tuple[str, str]] = {
+    "precio_min": ("precio", ">="),
+    "precio_max": ("precio", "<="),
+    "ancho_max": ("ancho_cm", "<="),
+    "alto_max": ("alto_cm", "<="),
+    "profundidad_max": ("profundidad_cm", "<="),
+    "capacidad_min": ("capacidad", ">="),
+    "capacidad_max": ("capacidad", "<="),
+    "pulgadas_min": ("pulgadas", ">="),
+    "pulgadas_max": ("pulgadas", "<="),
+    "ram_min": ("ram_gb", ">="),
+}
+
+
+class FiltroInvalido(ValueError):
+    """Una condición que no se puede aplicar: categoría, marca o etiqueta desconocida."""
+
+
+class ProductoFueraDeCondicion(AssertionError):
+    """La búsqueda devolvió un producto que no cumple una condición. Es un error del sistema."""
+
+
+@dataclass(frozen=True)
+class Filtros:
+    categoria: str | None = None
+    marca: str | None = None
+    precio_min: int | None = None
+    precio_max: int | None = None
+    ancho_max: float | None = None
+    alto_max: float | None = None
+    profundidad_max: float | None = None
+    capacidad_min: float | None = None
+    capacidad_max: float | None = None
+    pulgadas_min: float | None = None
+    pulgadas_max: float | None = None
+    ram_min: int | None = None
+    etiquetas: tuple[str, ...] = field(default_factory=tuple)
+
+    def activos(self) -> dict[str, Any]:
+        """Condiciones con valor, en el orden en que se declaran."""
+        return {k: v for k, v in asdict(self).items() if v not in (None, (), [])}
+
+    def sin(self, nombre: str) -> Filtros:
+        """Los mismos filtros sin una condición."""
+        valor: Any = () if nombre == "etiquetas" else None
+        return replace(self, **{nombre: valor})
+
+    def describir(self) -> list[str]:
+        """Condiciones aplicadas en palabras, para que el asistente las repita."""
+        textos: list[str] = []
+        for nombre, valor in self.activos().items():
+            if nombre == "etiquetas":
+                textos.extend(f"con {e.replace('_', ' ')}" for e in valor)
+            elif nombre in _RANGOS:
+                campo, comparacion = _RANGOS[nombre]
+                palabra = "como mínimo" if comparacion == ">=" else "como máximo"
+                textos.append(f"{_NOMBRES[campo]} {palabra} {_numero(valor)}")
+            else:
+                textos.append(f"{nombre}: {valor}")
+        return textos
+
+
+def _numero(valor: float) -> str:
+    entero = int(valor)
+    if entero == valor:
+        return f"{entero:,}".replace(",", ".")
+    return f"{valor:g}".replace(".", ",")
+
+
+@cache
+def _sinonimos(ruta: Path = RUTA_SINONIMOS) -> dict[str, Any]:
+    datos: dict[str, Any] = yaml.safe_load(ruta.read_text(encoding="utf-8"))
+    return datos
+
+
+def categorias() -> list[str]:
+    return list(_sinonimos()["categorias"])
+
+
+def normalizar_categoria(texto: str) -> str:
+    """Categoría del catálogo para un nombre o sinónimo ("tele" -> "televisores")."""
+    buscado = clave_tipeo(texto)
+    for categoria, nombres in _sinonimos()["categorias"].items():
+        if buscado in {clave_tipeo(categoria), *(clave_tipeo(n) for n in nombres)}:
+            return str(categoria)
+    raise FiltroInvalido(f"Categoría desconocida: {texto!r}. Opciones: {', '.join(categorias())}")
+
+
+def expandir_consulta(texto: str) -> str:
+    """Agrega al texto las formas del catálogo de los términos coloquiales."""
+    palabras = clave_tipeo(texto).split()
+    extra = [v for k, v in _sinonimos()["expansiones"].items() if clave_tipeo(k) in palabras]
+    return " ".join([texto, *extra]).strip()
+
+
+def crear_filtros(datos: Mapping[str, Any], marcas: Sequence[str] = ()) -> Filtros:
+    """Valida y normaliza las condiciones que llegan de la herramienta o de la página."""
+    conocidos = set(Filtros.__dataclass_fields__)
+    desconocidos = set(datos) - conocidos
+    if desconocidos:
+        raise FiltroInvalido(f"Condiciones desconocidas: {sorted(desconocidos)}")
+    valores = {k: v for k, v in datos.items() if v not in (None, "", [], ())}
+    if "categoria" in valores:
+        valores["categoria"] = normalizar_categoria(str(valores["categoria"]))
+    if "marca" in valores:
+        por_clave = {clave_tipeo(m): m for m in marcas}
+        marca = por_clave.get(clave_tipeo(str(valores["marca"])))
+        if marcas and marca is None:
+            raise FiltroInvalido(f"Marca desconocida: {valores['marca']!r}")
+        valores["marca"] = marca or valores["marca"]
+    if "etiquetas" in valores:
+        etiquetas = tuple(dict.fromkeys(str(e) for e in valores["etiquetas"]))
+        invalidas = set(etiquetas) - ETIQUETAS_VALIDAS
+        if invalidas:
+            raise FiltroInvalido(f"Características desconocidas: {sorted(invalidas)}")
+        valores["etiquetas"] = etiquetas
+    for nombre in _RANGOS:
+        if nombre in valores:
+            numero = float(valores[nombre])
+            if numero < 0:
+                raise FiltroInvalido(f"{nombre} no puede ser negativo")
+            valores[nombre] = int(numero) if nombre in ("precio_min", "precio_max") else numero
+    for menor, mayor in (("precio_min", "precio_max"), ("capacidad_min", "capacidad_max"),
+                         ("pulgadas_min", "pulgadas_max")):  # fmt: skip
+        if menor in valores and mayor in valores and valores[menor] > valores[mayor]:
+            raise FiltroInvalido(f"{menor} es mayor que {mayor}")
+    return Filtros(**valores)
+
+
+def _expresion(campo: str) -> sql.Composed | sql.SQL:
+    if campo == "ram_gb":
+        return sql.SQL("(p.atributos->>'ram_gb')::numeric")
+    return sql.SQL("p.{}").format(sql.Identifier(campo))
+
+
+def condiciones_sql(filtros: Filtros) -> tuple[sql.Composed | sql.SQL, list[Any]]:
+    """Cláusula WHERE (sobre la tabla `productos p`) y sus parámetros."""
+    partes: list[sql.Composed | sql.SQL] = []
+    parametros: list[Any] = []
+    for nombre, valor in filtros.activos().items():
+        if nombre == "categoria":
+            partes.append(sql.SQL("p.categoria = %s"))
+            parametros.append(valor)
+        elif nombre == "marca":
+            partes.append(sql.SQL("p.marca = %s"))
+            parametros.append(valor)
+        elif nombre == "etiquetas":
+            partes.append(sql.SQL("p.etiquetas @> %s::text[]"))
+            parametros.append(list(valor))
+        else:
+            campo, comparacion = _RANGOS[nombre]
+            partes.append(sql.SQL("{} {} %s").format(_expresion(campo), sql.SQL(comparacion)))
+            parametros.append(valor)
+    if not partes:
+        return sql.SQL("TRUE"), []
+    return sql.SQL(" AND ").join(partes), parametros
+
+
+def _valor(producto: Mapping[str, Any], campo: str) -> float | None:
+    if campo == "ram_gb":
+        crudo = (producto.get("atributos") or {}).get("ram_gb")
+    else:
+        crudo = producto.get(campo)
+    if crudo is None:
+        return None
+    return float(crudo) if isinstance(crudo, int | float | Decimal) else None
+
+
+def incumplimientos(producto: Mapping[str, Any], filtros: Filtros) -> list[str]:
+    """Condiciones que el producto no cumple, en palabras. Vacía si cumple todas."""
+    fallas: list[str] = []
+    for nombre, valor in filtros.activos().items():
+        if nombre in ("categoria", "marca"):
+            if producto.get(nombre) != valor:
+                fallas.append(f"{nombre} {producto.get(nombre)}, se pidió {valor}")
+        elif nombre == "etiquetas":
+            faltan = [e for e in valor if e not in (producto.get("etiquetas") or [])]
+            fallas.extend(f"no tiene {e.replace('_', ' ')}" for e in faltan)
+        else:
+            campo, comparacion = _RANGOS[nombre]
+            actual = _valor(producto, campo)
+            cumple = actual is not None and (
+                actual >= valor if comparacion == ">=" else actual <= valor
+            )
+            if not cumple:
+                limite = "mínimo" if comparacion == ">=" else "máximo"
+                dato = "sin dato" if actual is None else _numero(actual)
+                fallas.append(f"{_NOMBRES[campo]} {dato}, {limite} pedido {_numero(valor)}")
+    return fallas
+
+
+def distancia(producto: Mapping[str, Any], filtros: Filtros) -> float:
+    """Cuánto se aleja un producto de las condiciones: 0 si las cumple todas.
+
+    Cada condición de categoría, marca o característica que falla suma 1; cada rango que
+    falla suma la diferencia en proporción del límite (un 10 % más caro suma 0,1).
+    """
+    total = 0.0
+    for nombre, valor in filtros.activos().items():
+        if nombre in ("categoria", "marca"):
+            total += float(producto.get(nombre) != valor)
+        elif nombre == "etiquetas":
+            total += sum(e not in (producto.get("etiquetas") or []) for e in valor)
+        else:
+            campo, comparacion = _RANGOS[nombre]
+            actual = _valor(producto, campo)
+            if actual is None:
+                total += 1.0
+            elif comparacion == "<=" and actual > valor:
+                total += (actual - valor) / max(valor, 1)
+            elif comparacion == ">=" and actual < valor:
+                total += (valor - actual) / max(valor, 1)
+    return total
+
+
+def verificar(productos: Sequence[Mapping[str, Any]], filtros: Filtros) -> None:
+    """Falla si algún producto devuelto no cumple las condiciones."""
+    for producto in productos:
+        fallas = incumplimientos(producto, filtros)
+        if fallas:
+            raise ProductoFueraDeCondicion(f"{producto.get('sku')}: {'; '.join(fallas)}")
