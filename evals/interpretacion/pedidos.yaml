@@ -1,0 +1,77 @@
+# Conjunto de evaluación de la interpretación de pedidos.
+# Para cada pedido, los filtros que el asistente tiene que pasar a buscar_productos.
+# El evaluador compara solo las claves listadas en `esperado`: una clave de más en la
+# respuesta cuenta como error si aparece en `prohibidas`.
+# Montos en pesos. "palo" = un millón. "lucas" = mil.
+
+pedidos:
+  # --- Montos coloquiales (12) ---
+  - {id: monto-01, texto: "una heladera de hasta 1,2 palos", esperado: {categoria: heladeras, precio_max: 1200000}}
+  - {id: monto-02, texto: "algo para la cocina que no pase las 80 lucas", esperado: {categoria: cocina, precio_max: 80000}}
+  - {id: monto-03, texto: "celular por menos de medio palo", esperado: {categoria: celulares, precio_max: 500000}}
+  - {id: monto-04, texto: "notebook de un millón y medio como mucho", esperado: {categoria: notebooks, precio_max: 1500000}}
+  - {id: monto-05, texto: "tele hasta 800 mil", esperado: {categoria: televisores, precio_max: 800000}}
+  - {id: monto-06, texto: "auriculares de 150.000 o menos", esperado: {categoria: auriculares, precio_max: 150000}}
+  - {id: monto-07, texto: "un aire que no supere los 2 millones", esperado: {categoria: aires_acondicionados, precio_max: 2000000}}
+  - {id: monto-08, texto: "cafetera entre 100 y 300 lucas", esperado: {categoria: cafeteras, precio_min: 100000, precio_max: 300000}}
+  - {id: monto-09, texto: "lavarropas de más de un palo y menos de 1,4", esperado: {categoria: lavarropas, precio_min: 1000000, precio_max: 1400000}}
+  - {id: monto-10, texto: "tengo 600k para un celu", esperado: {categoria: celulares, precio_max: 600000}}
+  - {id: monto-11, texto: "una pava barata, menos de $60.000", esperado: {categoria: cocina, precio_max: 60000}, texto_contiene: pava}
+  - {id: monto-12, texto: "funda que salga menos de 25 mil pesos", esperado: {categoria: accesorios, precio_max: 25000}, texto_contiene: funda}
+
+  # --- Medidas y tamaños (12) ---
+  - {id: medida-01, texto: "tele de 55", esperado: {categoria: televisores, pulgadas_min: 55, pulgadas_max: 55}}
+  - {id: medida-02, texto: "una tele de 50 pulgadas para arriba", esperado: {categoria: televisores, pulgadas_min: 50}}
+  - {id: medida-03, texto: "heladera que entre en un hueco de 70 cm", esperado: {categoria: heladeras, ancho_max: 70}}
+  - {id: medida-04, texto: "heladera de no más de 1,60 de alto", esperado: {categoria: heladeras, alto_max: 160}}
+  - {id: medida-05, texto: "heladera de 400 litros o más", esperado: {categoria: heladeras, capacidad_min: 400}}
+  - {id: medida-06, texto: "lavarropas de 10 kilos", esperado: {categoria: lavarropas, capacidad_min: 10, capacidad_max: 10}}
+  - {id: medida-07, texto: "lavarropas para una familia grande, mínimo 9 kg", esperado: {categoria: lavarropas, capacidad_min: 9}}
+  - {id: medida-08, texto: "aire de 3000 frigorías", esperado: {categoria: aires_acondicionados, capacidad_min: 3000, capacidad_max: 3000}}
+  - {id: medida-09, texto: "notebook chica, de 14 pulgadas o menos", esperado: {categoria: notebooks, pulgadas_max: 14}}
+  - {id: medida-10, texto: "celular con 256 gigas", esperado: {categoria: celulares, capacidad_min: 256}}
+  - {id: medida-11, texto: "freidora de aire de 6 litros mínimo", esperado: {categoria: cocina, capacidad_min: 6}, texto_contiene: freidora}
+  - {id: medida-12, texto: "lavarropas angosto, de 55 de ancho como máximo", esperado: {categoria: lavarropas, ancho_max: 55}}
+
+  # --- Características (12) ---
+  - {id: carac-01, texto: "heladera sin escarcha", esperado: {categoria: heladeras, etiquetas: [no_frost]}}
+  - {id: carac-02, texto: "aire frío calor", esperado: {categoria: aires_acondicionados, etiquetas: [frio_calor]}}
+  - {id: carac-03, texto: "aire inverter que consuma poco", esperado: {categoria: aires_acondicionados, etiquetas: [inverter]}}
+  - {id: carac-04, texto: "lavarropas de carga frontal", esperado: {categoria: lavarropas, etiquetas: [carga_frontal]}}
+  - {id: carac-05, texto: "tele 4k", esperado: {categoria: televisores, etiquetas: ["4k"]}}
+  - {id: carac-06, texto: "una tele OLED", esperado: {categoria: televisores, etiquetas: [oled]}}
+  - {id: carac-07, texto: "auriculares con cancelación de ruido", esperado: {categoria: auriculares, etiquetas: [cancelacion_ruido]}}
+  - {id: carac-08, texto: "celular que se pueda mojar", esperado: {categoria: celulares, etiquetas: [resistente_agua]}}
+  - {id: carac-09, texto: "notebook con 16 de RAM", esperado: {categoria: notebooks, ram_min: 16}}
+  - {id: carac-10, texto: "cafetera de cápsulas", esperado: {categoria: cafeteras, etiquetas: [capsulas]}}
+  - {id: carac-11, texto: "freidora que se pueda lavar en el lavavajillas", esperado: {categoria: cocina, etiquetas: [apto_lavavajillas]}, texto_contiene: freidora}
+  - {id: carac-12, texto: "heladera con dispenser de agua", esperado: {categoria: heladeras, etiquetas: [dispenser_agua]}}
+
+  # --- Combinados (12) ---
+  - {id: comb-01, texto: "heladera sin escarcha que entre en 70 cm y no pase 1,2 palos", esperado: {categoria: heladeras, etiquetas: [no_frost], ancho_max: 70, precio_max: 1200000}}
+  - {id: comb-02, texto: "tele de 55 4k hasta 1,6 millones", esperado: {categoria: televisores, pulgadas_min: 55, pulgadas_max: 55, etiquetas: ["4k"], precio_max: 1600000}}
+  - {id: comb-03, texto: "notebook Lumexa con 32 de RAM", esperado: {categoria: notebooks, marca: Lumexa, ram_min: 32}}
+  - {id: comb-04, texto: "celu Corvex de 128 gigas por menos de 500 lucas", esperado: {categoria: celulares, marca: Corvex, capacidad_min: 128, precio_max: 500000}}
+  - {id: comb-05, texto: "aire frío calor de 4500 frigorías o más con wifi", esperado: {categoria: aires_acondicionados, etiquetas: [frio_calor, wifi], capacidad_min: 4500}}
+  - {id: comb-06, texto: "lavarropas inverter de carga superior", esperado: {categoria: lavarropas, etiquetas: [inverter, carga_superior]}}
+  - {id: comb-07, texto: "auriculares in ear con cancelación de ruido y resistentes al agua", esperado: {categoria: auriculares, etiquetas: [cancelacion_ruido, resistente_agua]}, texto_contiene: in ear}
+  - {id: comb-08, texto: "cafetera espresso Brisel hasta 300 mil", esperado: {categoria: cafeteras, marca: Brisel, etiquetas: [espresso], precio_max: 300000}}
+  - {id: comb-09, texto: "heladera Kelvar inverter de 300 litros", esperado: {categoria: heladeras, marca: Kelvar, etiquetas: [inverter], capacidad_min: 300, capacidad_max: 300}}
+  - {id: comb-10, texto: "notebook de 15,6 con USB-C y 16 GB", esperado: {categoria: notebooks, pulgadas_min: 15.6, pulgadas_max: 15.6, etiquetas: [usb_c], ram_min: 16}}
+  - {id: comb-11, texto: "tele chica de 32 que sea smart, menos de 560 mil", esperado: {categoria: televisores, pulgadas_min: 32, pulgadas_max: 32, etiquetas: [smart_tv], precio_max: 560000}}
+  - {id: comb-12, texto: "licuadora de 2 litros que vaya al lavavajillas", esperado: {categoria: cocina, capacidad_min: 2, etiquetas: [apto_lavavajillas]}, texto_contiene: licuadora}
+
+  # --- Sin condiciones inventadas (12) ---
+  # El pedido no dice precio, medida ni marca: el asistente no puede agregarlos.
+  - {id: vago-01, texto: "busco una heladera", esperado: {categoria: heladeras}, prohibidas: [precio_max, precio_min, ancho_max, capacidad_min, marca, etiquetas]}
+  - {id: vago-02, texto: "quiero ver teles", esperado: {categoria: televisores}, prohibidas: [precio_max, pulgadas_min, pulgadas_max, marca, etiquetas]}
+  - {id: vago-03, texto: "una notebook para la facu", esperado: {categoria: notebooks}, prohibidas: [precio_max, ram_min, marca]}
+  - {id: vago-04, texto: "algo barato para hacer café", esperado: {categoria: cafeteras}, prohibidas: [precio_max, marca]}
+  - {id: vago-05, texto: "un buen aire para el dormitorio", esperado: {categoria: aires_acondicionados}, prohibidas: [precio_max, capacidad_min, capacidad_max, marca]}
+  - {id: vago-06, texto: "celular con buena cámara", esperado: {categoria: celulares}, prohibidas: [precio_max, marca, capacidad_min]}
+  - {id: vago-07, texto: "auriculares para el colectivo", esperado: {categoria: auriculares}, prohibidas: [precio_max, marca]}
+  - {id: vago-08, texto: "un lavarropas que no haga ruido", esperado: {categoria: lavarropas}, prohibidas: [precio_max, capacidad_min, marca]}
+  - {id: vago-09, texto: "regalo para alguien que cocina", esperado: {categoria: cocina}, prohibidas: [precio_max, marca]}
+  - {id: vago-10, texto: "una tele grande", esperado: {categoria: televisores}, prohibidas: [precio_max, marca, pulgadas_max]}
+  - {id: vago-11, texto: "heladera para un departamento chico", esperado: {categoria: heladeras}, prohibidas: [precio_max, marca]}
+  - {id: vago-12, texto: "algo para la notebook", esperado: {categoria: accesorios}, prohibidas: [precio_max, marca]}

@@ -23,7 +23,7 @@ testing:
     verify:
       - uv run ruff format --check .
       - uv run ruff check .
-      - uv run mypy asistente tienda busqueda
+      - uv run mypy asistente tienda busqueda generacion evals
       - uv run pytest --cov
 phase_rules:
   proposal: optional-on-ambiguity

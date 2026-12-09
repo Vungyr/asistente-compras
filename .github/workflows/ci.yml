@@ -23,7 +23,7 @@ jobs:
       - name: Lint
         run: uv run ruff check .
       - name: Tipos
-        run: uv run mypy asistente tienda busqueda
+        run: uv run mypy asistente tienda busqueda generacion evals
       - name: Pruebas y cobertura
         run: uv run pytest --cov
 

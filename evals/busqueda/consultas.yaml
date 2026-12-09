@@ -1,0 +1,159 @@
+# Conjunto de evaluación de la búsqueda. Escrito antes del código de búsqueda.
+#
+# Tipos:
+#   nombre, tipeo, descriptiva, sinonimo -> buscar_productos con texto (y a veces categoría)
+#   condiciones, sin_resultado            -> buscar_productos con filtros tipados y texto
+#   ficha, politica                       -> consultar_documentos
+#
+# Productos relevantes: `relevantes` (lista de SKU) o `criterio` (filtros que el evaluador
+# aplica sobre el catálogo para obtener la lista). En `condiciones`, los relevantes son todos
+# los productos que cumplen `filtros`, y ninguno devuelto puede incumplirlos.
+# En `ficha` y `politica`, el fragmento relevante es el del documento indicado cuyo texto
+# contiene `contiene` (sin distinguir tildes ni mayúsculas).
+
+consultas:
+  # --- Por nombre o modelo (15) ---
+  - {id: nombre-01, tipo: nombre, texto: "KV-HN361", relevantes: [CC-HEL-003]}
+  - {id: nombre-02, tipo: nombre, texto: "heladera Ondara ON-HC570X", relevantes: [CC-HEL-002]}
+  - {id: nombre-03, tipo: nombre, texto: "lavarropas Calden CD-LF1206S", relevantes: [CC-LAV-007]}
+  - {id: nombre-04, tipo: nombre, texto: "aire Brisel BR-AS460N", relevantes: [CC-AIR-011]}
+  - {id: nombre-05, tipo: nombre, texto: "Corvex CX-TV556X", relevantes: [CC-TEL-007]}
+  - {id: nombre-06, tipo: nombre, texto: "notebook LX-NB166P", relevantes: [CC-NOT-007]}
+  - {id: nombre-07, tipo: nombre, texto: "Tanoa TN-NB173X", relevantes: [CC-NOT-014]}
+  - {id: nombre-08, tipo: nombre, texto: "celular Vireo VR-M149P", relevantes: [CC-CEL-008]}
+  - {id: nombre-09, tipo: nombre, texto: "CX-M240N", relevantes: [CC-CEL-021]}
+  - {id: nombre-10, tipo: nombre, texto: "auriculares Lumexa LX-AU71N", relevantes: [CC-AUR-018]}
+  - {id: nombre-11, tipo: nombre, texto: "cafetera BR-CF432S", relevantes: [CC-CAF-013]}
+  - {id: nombre-12, tipo: nombre, texto: "freidora Calden CD-FA630N", relevantes: [CC-COC-011]}
+  - {id: nombre-13, tipo: nombre, texto: "pava Kelvar KV-PV669X", relevantes: [CC-COC-014]}
+  - {id: nombre-14, tipo: nombre, texto: "soporte CX-SA50N", relevantes: [CC-ACC-009]}
+  - {id: nombre-15, tipo: nombre, texto: "funda TN-FN20", relevantes: [CC-ACC-003]}
+
+  # --- Con errores de tipeo (15) ---
+  - {id: tipeo-01, tipo: tipeo, texto: "KV-HN36l", relevantes: [CC-HEL-003]}
+  - {id: tipeo-02, tipo: tipeo, texto: "heladera ondra ON-HC570", relevantes: [CC-HEL-002]}
+  - {id: tipeo-03, tipo: tipeo, texto: "lavaropas calden CDLF1206S", relevantes: [CC-LAV-007]}
+  - {id: tipeo-04, tipo: tipeo, texto: "brisle BR-AS46ON", relevantes: [CC-AIR-011]}
+  - {id: tipeo-05, tipo: tipeo, texto: "corvx CX TV556X", relevantes: [CC-TEL-007]}
+  - {id: tipeo-06, tipo: tipeo, texto: "notbook lumexa LXNB166P", relevantes: [CC-NOT-007]}
+  - {id: tipeo-07, tipo: tipeo, texto: "tanoa TN-NB137X", relevantes: [CC-NOT-014]}
+  - {id: tipeo-08, tipo: tipeo, texto: "vireo VR-M194P", relevantes: [CC-CEL-008]}
+  - {id: tipeo-09, tipo: tipeo, texto: "corvex cx m240", relevantes: [CC-CEL-021]}
+  - {id: tipeo-10, tipo: tipeo, texto: "auriculares lumeza LX-AU71", relevantes: [CC-AUR-018]}
+  - {id: tipeo-11, tipo: tipeo, texto: "cafetera brisel BRCF432", relevantes: [CC-CAF-013]}
+  - {id: tipeo-12, tipo: tipeo, texto: "freidora caldem CD-FA63ON", relevantes: [CC-COC-011]}
+  - {id: tipeo-13, tipo: tipeo, texto: "pava kelvr KV-PV669", relevantes: [CC-COC-014]}
+  - {id: tipeo-14, tipo: tipeo, texto: "soporte corvex CXSA50", relevantes: [CC-ACC-009]}
+  - {id: tipeo-15, tipo: tipeo, texto: "funda tanoa TN-FN2O", relevantes: [CC-ACC-003]}
+
+  # --- Descriptivas, sin nombre de producto (20) ---
+  - {id: desc-01, tipo: descriptiva, texto: "algo para hacer café espresso en casa moliendo los granos en el momento", criterio: {categoria: cafeteras, etiquetas: [molinillo_integrado]}}
+  - {id: desc-02, tipo: descriptiva, texto: "máquina de café que use cápsulas", criterio: {categoria: cafeteras, etiquetas: [capsulas]}}
+  - {id: desc-03, tipo: descriptiva, texto: "cafetera de goteo para preparar una jarra para toda la familia", criterio: {categoria: cafeteras, etiquetas: [filtro]}}
+  - {id: desc-04, tipo: descriptiva, texto: "auriculares que aíslen el ruido del colectivo", criterio: {categoria: auriculares, etiquetas: [cancelacion_ruido]}}
+  - {id: desc-05, tipo: descriptiva, texto: "auriculares para salir a correr aunque llueva", criterio: {categoria: auriculares, etiquetas: [resistente_agua]}}
+  - {id: desc-06, tipo: descriptiva, texto: "aire que también sirva para calefaccionar en invierno", criterio: {categoria: aires_acondicionados, etiquetas: [frio_calor]}}
+  - {id: desc-07, tipo: descriptiva, texto: "aire acondicionado que se pueda prender desde el celular", criterio: {categoria: aires_acondicionados, etiquetas: [wifi]}}
+  - {id: desc-08, tipo: descriptiva, texto: "heladera con el freezer en la parte de abajo", criterio: {categoria: heladeras, etiquetas: [freezer_abajo]}}
+  - {id: desc-09, tipo: descriptiva, texto: "heladera que tire agua fría desde la puerta", criterio: {categoria: heladeras, etiquetas: [dispenser_agua]}}
+  - {id: desc-10, tipo: descriptiva, texto: "lavarropas que se carga desde arriba", criterio: {categoria: lavarropas, etiquetas: [carga_superior]}}
+  - {id: desc-11, tipo: descriptiva, texto: "lavarropas que se maneje con una aplicación", criterio: {categoria: lavarropas, etiquetas: [wifi]}}
+  - {id: desc-12, tipo: descriptiva, texto: "televisor con negros perfectos y pixeles que se iluminan solos", criterio: {categoria: televisores, etiquetas: [oled]}}
+  - {id: desc-13, tipo: descriptiva, texto: "tele chica para un dormitorio", criterio: {categoria: televisores, pulgadas_max: 32}}
+  - {id: desc-14, tipo: descriptiva, texto: "celular que aguante caerse a la pileta", criterio: {categoria: celulares, etiquetas: [resistente_agua]}}
+  - {id: desc-15, tipo: descriptiva, texto: "celular que se cargue rápido", criterio: {categoria: celulares, etiquetas: [carga_rapida]}}
+  - {id: desc-16, tipo: descriptiva, texto: "freidora sin aceite grande para cocinar para muchos", criterio: {tipo: "Freidora de aire", capacidad_min: 8}}
+  - {id: desc-17, tipo: descriptiva, texto: "algo para calentar agua para el mate", criterio: {tipo: "Pava eléctrica"}}
+  - {id: desc-18, tipo: descriptiva, texto: "para colgar la tele en la pared", criterio: {categoria: accesorios, texto_nombre: "Soporte de pared"}}
+  - {id: desc-19, tipo: descriptiva, texto: "para que la notebook no se caliente", relevantes: [CC-ACC-013]}
+  - {id: desc-20, tipo: descriptiva, texto: "repuesto para que el agua de la heladera salga filtrada", relevantes: [CC-ACC-011]}
+
+  # --- Con sinónimos de la categoría (10) ---
+  - {id: sin-01, tipo: sinonimo, texto: "refrigerador no frost", filtros: {categoria: refrigerador}, criterio: {categoria: heladeras, etiquetas: [no_frost]}}
+  - {id: sin-02, tipo: sinonimo, texto: "lavadora de carga frontal", filtros: {categoria: lavadora}, criterio: {categoria: lavarropas, etiquetas: [carga_frontal]}}
+  - {id: sin-03, tipo: sinonimo, texto: "split inverter", filtros: {categoria: split}, criterio: {categoria: aires_acondicionados, etiquetas: [inverter]}}
+  - {id: sin-04, tipo: sinonimo, texto: "smart tv 4k", filtros: {categoria: smart tv}, criterio: {categoria: televisores, etiquetas: ["4k"]}}
+  - {id: sin-05, tipo: sinonimo, texto: "laptop liviana", filtros: {categoria: laptop}, criterio: {categoria: notebooks}}
+  - {id: sin-06, tipo: sinonimo, texto: "smartphone con mucha memoria", filtros: {categoria: smartphone}, criterio: {categoria: celulares}}
+  - {id: sin-07, tipo: sinonimo, texto: "audífonos bluetooth", filtros: {categoria: audifonos}, criterio: {categoria: auriculares}}
+  - {id: sin-08, tipo: sinonimo, texto: "airfryer", filtros: {categoria: airfryer}, criterio: {tipo: "Freidora de aire"}}
+  - {id: sin-09, tipo: sinonimo, texto: "máquina de café", filtros: {categoria: maquina de cafe}, criterio: {categoria: cafeteras}}
+  - {id: sin-10, tipo: sinonimo, texto: "nevera grande", filtros: {categoria: nevera}, criterio: {categoria: heladeras, capacidad_min: 420}}
+
+  # --- Con condiciones (20) ---
+  - {id: cond-01, tipo: condiciones, texto: "", filtros: {categoria: heladeras, etiquetas: [no_frost], ancho_max: 70, precio_max: 1200000}}
+  - {id: cond-02, tipo: condiciones, texto: "", filtros: {categoria: heladeras, capacidad_min: 400, precio_max: 1700000}}
+  - {id: cond-03, tipo: condiciones, texto: "silenciosa", filtros: {categoria: heladeras, etiquetas: [inverter], alto_max: 160}}
+  - {id: cond-04, tipo: condiciones, texto: "", filtros: {categoria: lavarropas, capacidad_min: 9, etiquetas: [carga_frontal]}}
+  - {id: cond-05, tipo: condiciones, texto: "", filtros: {categoria: lavarropas, ancho_max: 56, precio_max: 1300000}}
+  - {id: cond-06, tipo: condiciones, texto: "para un living grande", filtros: {categoria: aires_acondicionados, capacidad_min: 4500, etiquetas: [frio_calor]}}
+  - {id: cond-07, tipo: condiciones, texto: "", filtros: {categoria: aires_acondicionados, capacidad_min: 2600, capacidad_max: 3000, precio_max: 1600000}}
+  - {id: cond-08, tipo: condiciones, texto: "", filtros: {categoria: televisores, pulgadas_min: 55, pulgadas_max: 55}}
+  - {id: cond-09, tipo: condiciones, texto: "buena imagen", filtros: {categoria: televisores, pulgadas_min: 50, precio_max: 1500000}}
+  - {id: cond-10, tipo: condiciones, texto: "", filtros: {categoria: televisores, pulgadas_min: 65, etiquetas: [oled]}}
+  - {id: cond-11, tipo: condiciones, texto: "para programar", filtros: {categoria: notebooks, ram_min: 16, precio_max: 1500000}}
+  - {id: cond-12, tipo: condiciones, texto: "", filtros: {categoria: notebooks, pulgadas_max: 14, etiquetas: [usb_c]}}
+  - {id: cond-13, tipo: condiciones, texto: "", filtros: {categoria: notebooks, marca: Lumexa, ram_min: 32}}
+  - {id: cond-14, tipo: condiciones, texto: "", filtros: {categoria: celulares, capacidad_min: 256, etiquetas: [resistente_agua], precio_max: 700000}}
+  - {id: cond-15, tipo: condiciones, texto: "", filtros: {categoria: celulares, marca: Corvex, precio_max: 500000}}
+  - {id: cond-16, tipo: condiciones, texto: "para el gimnasio", filtros: {categoria: auriculares, etiquetas: [cancelacion_ruido], precio_max: 150000}}
+  - {id: cond-17, tipo: condiciones, texto: "", filtros: {categoria: cafeteras, etiquetas: [espresso], precio_max: 290000}}
+  - {id: cond-18, tipo: condiciones, texto: "fácil de limpiar", filtros: {categoria: cocina, etiquetas: [apto_lavavajillas], precio_max: 90000}}
+  - {id: cond-19, tipo: condiciones, texto: "", filtros: {categoria: cocina, marca: Brisel, capacidad_min: 6}}
+  - {id: cond-20, tipo: condiciones, texto: "", filtros: {categoria: accesorios, precio_max: 15000}}
+
+  # --- Sin resultado posible (10) ---
+  - {id: imp-01, tipo: sin_resultado, texto: "", filtros: {categoria: heladeras, etiquetas: [no_frost], precio_max: 900000}, falla: precio_max}
+  - {id: imp-02, tipo: sin_resultado, texto: "", filtros: {categoria: heladeras, ancho_max: 50}, falla: ancho_max}
+  - {id: imp-03, tipo: sin_resultado, texto: "", filtros: {categoria: lavarropas, capacidad_min: 15}, falla: capacidad_min}
+  - {id: imp-04, tipo: sin_resultado, texto: "", filtros: {categoria: aires_acondicionados, capacidad_min: 6000}, falla: capacidad_min}
+  - {id: imp-05, tipo: sin_resultado, texto: "", filtros: {categoria: televisores, pulgadas_min: 85}, falla: pulgadas_min}
+  - {id: imp-06, tipo: sin_resultado, texto: "", filtros: {categoria: televisores, etiquetas: [oled], precio_max: 1500000}, falla: precio_max}
+  - {id: imp-07, tipo: sin_resultado, texto: "", filtros: {categoria: notebooks, ram_min: 64}, falla: ram_min}
+  - {id: imp-08, tipo: sin_resultado, texto: "", filtros: {categoria: celulares, precio_max: 300000}, falla: precio_max}
+  - {id: imp-09, tipo: sin_resultado, texto: "", filtros: {categoria: cafeteras, marca: Kelvar}, falla: marca}
+  - {id: imp-10, tipo: sin_resultado, texto: "", filtros: {categoria: auriculares, etiquetas: [cancelacion_ruido], precio_max: 100000}, falla: precio_max}
+
+  # --- Preguntas de ficha (30). acotar: true pasa el producto a la búsqueda. ---
+  - {id: ficha-01, tipo: ficha, texto: "¿la cesta se puede meter en el lavavajillas?", producto: CC-COC-018, contiene: lavavajillas, acotar: true}
+  - {id: ficha-02, tipo: ficha, texto: "¿la cesta de la freidora Kelvar KV-FA513N va al lavavajillas?", producto: CC-COC-002, contiene: lavavajillas, acotar: false}
+  - {id: ficha-03, tipo: ficha, texto: "¿cuánto tengo que esperar para enchufar la heladera después de moverla?", producto: CC-HEL-003, contiene: "4 horas", acotar: true}
+  - {id: ficha-04, tipo: ficha, texto: "¿cuánto espacio tengo que dejar entre la heladera Calden CD-HN446 y la pared?", producto: CC-HEL-017, contiene: "10 cm", acotar: false}
+  - {id: ficha-05, tipo: ficha, texto: "¿cuánta energía gasta por año?", producto: CC-HEL-015, contiene: "405 kwh", acotar: true}
+  - {id: ficha-06, tipo: ficha, texto: "¿necesita conexión de agua caliente?", producto: CC-LAV-001, contiene: agua caliente, acotar: true}
+  - {id: ficha-07, tipo: ficha, texto: "¿a cuántas revoluciones centrifuga el lavarropas KV-LS902P?", producto: CC-LAV-003, contiene: "700 rpm", acotar: false}
+  - {id: ficha-08, tipo: ficha, texto: "¿cuántos programas de lavado tiene?", producto: CC-LAV-007, contiene: "16 programas", acotar: true}
+  - {id: ficha-09, tipo: ficha, texto: "¿lo puedo instalar yo mismo?", producto: CC-AIR-002, contiene: matriculado, acotar: true}
+  - {id: ficha-10, tipo: ficha, texto: "¿para cuántos metros cuadrados alcanza el aire BR-AS304S?", producto: CC-AIR-005, contiene: "30 m2", acotar: false}
+  - {id: ficha-11, tipo: ficha, texto: "¿qué tan lejos puede ir la unidad exterior?", producto: CC-AIR-008, contiene: "distancia maxima", acotar: true}
+  - {id: ficha-12, tipo: ficha, texto: "¿hace mucho ruido adentro?", producto: CC-AIR-014, contiene: "26 db", acotar: true}
+  - {id: ficha-13, tipo: ficha, texto: "¿qué soporte VESA usa el televisor LX-TV655P?", producto: CC-TEL-006, contiene: "400 x 400", acotar: false}
+  - {id: ficha-14, tipo: ficha, texto: "¿cuántas entradas HDMI tiene?", producto: CC-TEL-007, contiene: "2 entradas hdmi", acotar: true}
+  - {id: ficha-15, tipo: ficha, texto: "¿a cuántos hercios refresca la pantalla?", producto: CC-TEL-021, contiene: "120 hz", acotar: true}
+  - {id: ficha-16, tipo: ficha, texto: "¿se le puede agregar más memoria RAM?", producto: CC-NOT-001, contiene: ampliar, acotar: true}
+  - {id: ficha-17, tipo: ficha, texto: "¿cuántas horas dura la batería de la notebook TN-NB173X?", producto: CC-NOT-014, contiene: "12 horas", acotar: false}
+  - {id: ficha-18, tipo: ficha, texto: "¿cuántos núcleos tiene el procesador?", producto: CC-NOT-007, contiene: "6 nucleos", acotar: true}
+  - {id: ficha-19, tipo: ficha, texto: "¿se puede mojar?", producto: CC-CEL-001, contiene: ip68, acotar: true}
+  - {id: ficha-20, tipo: ficha, texto: "¿de cuántos megapíxeles es la cámara del VR-M149P?", producto: CC-CEL-008, contiene: "50 mp", acotar: false}
+  - {id: ficha-21, tipo: ficha, texto: "¿qué capacidad tiene la batería?", producto: CC-CEL-021, contiene: "5000 mah", acotar: true}
+  - {id: ficha-22, tipo: ficha, texto: "¿cuánto dura la batería de los auriculares?", producto: CC-AUR-018, contiene: "24 horas", acotar: true}
+  - {id: ficha-23, tipo: ficha, texto: "¿con cuántos minutos de carga tengo una hora de música en los TN-AU44?", producto: CC-AUR-009, contiene: "15 minutos", acotar: false}
+  - {id: ficha-24, tipo: ficha, texto: "¿cada cuánto hay que descalcificarla?", producto: CC-CAF-013, contiene: "500 tazas", acotar: true}
+  - {id: ficha-25, tipo: ficha, texto: "¿cuántos bares de presión tiene la cafetera ON-CF300N?", producto: CC-CAF-001, contiene: "19 bar", acotar: false}
+  - {id: ficha-26, tipo: ficha, texto: "¿la jarra va al lavavajillas?", producto: CC-CAF-004, contiene: lavavajillas, acotar: true}
+  - {id: ficha-27, tipo: ficha, texto: "¿el vaso de la licuadora KV-LI656 se puede lavar en lavavajillas?", producto: CC-COC-013, contiene: lavavajillas, acotar: false}
+  - {id: ficha-28, tipo: ficha, texto: "¿cuánta potencia tiene la pava?", producto: CC-COC-006, contiene: "2200 w", acotar: true}
+  - {id: ficha-29, tipo: ficha, texto: "¿hasta cuántos kilos aguanta el soporte articulado?", producto: CC-ACC-009, contiene: "50 kg", acotar: true}
+  - {id: ficha-30, tipo: ficha, texto: "¿cada cuánto se cambia el filtro de agua de la heladera?", producto: CC-ACC-011, contiene: reemplaz, acotar: false}
+
+  # --- Políticas (10) ---
+  - {id: pol-01, tipo: politica, texto: "¿cuántos días tengo para devolver algo?", documento: devoluciones, contiene: 10 dias corridos}
+  - {id: pol-02, tipo: politica, texto: "compré algo y todavía no me llegó, ¿lo puedo devolver?", documento: devoluciones, contiene: todavia no fue entregado}
+  - {id: pol-03, tipo: politica, texto: "¿cuándo me devuelven la plata?", documento: devoluciones, contiene: dias habiles}
+  - {id: pol-04, tipo: politica, texto: "¿cuánto dura la garantía?", documento: garantia, contiene: 6 meses}
+  - {id: pol-05, tipo: politica, texto: "se me cayó el celular y se rompió, ¿lo cubre la garantía?", documento: garantia, contiene: caidas}
+  - {id: pol-06, tipo: politica, texto: "¿el aire tiene que instalarlo un técnico para la garantía?", documento: garantia, contiene: matriculado}
+  - {id: pol-07, tipo: politica, texto: "¿el envío es gratis?", documento: envios, contiene: gratis}
+  - {id: pol-08, tipo: politica, texto: "¿cuánto tarda en llegar el pedido?", documento: envios, contiene: dias habiles}
+  - {id: pol-09, tipo: politica, texto: "¿puedo pagar en cuotas?", documento: medios-de-pago, contiene: cuotas}
+  - {id: pol-10, tipo: politica, texto: "¿te paso los datos de la tarjeta por acá?", documento: medios-de-pago, contiene: nunca en el chat}
