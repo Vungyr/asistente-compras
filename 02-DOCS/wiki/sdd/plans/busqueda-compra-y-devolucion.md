@@ -132,14 +132,15 @@ Al arrancar, la aplicación compara el modelo de la tabla `indice` con el config
 
 Las dos búsquedas se exponen también en `GET /buscar`, la página del buscador, que funciona sin credencial y muestra los productos, los fragmentos y los puntajes de cada lista antes y después de combinar.
 
-**Modelos locales, a confirmar con la evaluación de la sección 7:**
+**Modelos locales.** Corren en CPU con ONNX Runtime, sin PyTorch, en sus variantes cuantizadas a int8. Se descargan de Hugging Face en el primer arranque y quedan en un volumen de Docker.
 
-| Pieza | Candidato principal | Alternativas a medir | Licencia |
+| Pieza | Modelo | Tamaño | Licencia |
 |---|---|---|---|
-| Embeddings | `intfloat/multilingual-e5-base` (278 M parámetros) | `multilingual-e5-small`, `BAAI/bge-m3` | MIT |
-| Reranker | `BAAI/bge-reranker-v2-m3` (568 M parámetros) | sin reranker | Apache 2.0 |
+| Embeddings, por defecto | `intfloat/multilingual-e5-small` | 113 MB | MIT |
+| Embeddings, opcional | `intfloat/multilingual-e5-base` | 266 MB | MIT |
+| Reordenador | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` | 113 MB | Apache 2.0 |
 
-Se descartó `jina-reranker-v2-base-multilingual` por su licencia no comercial. Si el reranker no mejora las métricas de forma significativa, según el intervalo de confianza, o su latencia en CPU no se justifica, se quita, y la decisión queda registrada con los números.
+Con `EMBEDDINGS=ninguno` y `REORDENADOR=ninguno` no se descarga nada y la búsqueda usa solo texto y trigramas. Se descartaron `bge-m3` y `bge-reranker-v2-m3` (2,3 GB cada uno) para que cualquiera pueda levantar el proyecto en una PC común, y `jina-reranker-v2-base-multilingual` por su licencia no comercial. La evaluación del 9 de diciembre de 2026 no encontró diferencia entre e5-small y e5-base (MRR −0,010, intervalo [−0,048; +0,025]), y sí una mejora del reordenador (MRR +0,039, intervalo [+0,016; +0,066]).
 
 ## 5. Asistentes y grafos
 
