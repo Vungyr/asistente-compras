@@ -157,7 +157,7 @@ def buscar_productos(
     except FiltroInvalido as error:
         return f"No se pudo buscar: {error}"
     with contexto.pool.connection() as con:
-        resultado = buscar(con, texto, filtros, contexto.embeddings, HIBRIDA, limite=5)
+        resultado = buscar(con, texto, filtros, contexto.embeddings, HIBRIDA, limite=3)
     _escribir(
         runtime, nombre="buscar_productos", condiciones=resultado.condiciones_aplicadas,
         milisegundos_busqueda=round(resultado.milisegundos, 1),
