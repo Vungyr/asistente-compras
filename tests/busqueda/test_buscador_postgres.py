@@ -1,12 +1,11 @@
 """Búsqueda contra PostgreSQL con los datos reales y embeddings deterministas."""
 
 from collections.abc import Iterator
-from datetime import date
 
 import psycopg
 import pytest
+from pgvector.psycopg import register_vector
 
-from asistente.arranque import preparar_datos
 from busqueda.buscador import (
     HIBRIDA,
     SOLO_TEXTO,
@@ -15,7 +14,7 @@ from busqueda.buscador import (
     consultar_documentos,
 )
 from busqueda.filtros import Filtros, crear_filtros
-from tests.apoyo import EmbeddingsDePrueba, conexion_de_prueba
+from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada
 
 pytestmark = pytest.mark.postgres
 MODELO = EmbeddingsDePrueba()
@@ -23,8 +22,8 @@ MODELO = EmbeddingsDePrueba()
 
 @pytest.fixture(scope="module")
 def base() -> Iterator[psycopg.Connection]:
-    for con in conexion_de_prueba():
-        preparar_datos(con, MODELO, date(2026, 12, 9))
+    with psycopg.connect(base_de_prueba_cargada()) as con:
+        register_vector(con)
         yield con
 
 

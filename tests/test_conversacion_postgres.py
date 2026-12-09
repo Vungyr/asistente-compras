@@ -21,7 +21,7 @@ from asistente.estado import Contexto
 from asistente.grafo import construir_grafo_de_conversacion, recortar_historial
 from asistente.herramientas import SIN_BASE
 from asistente.recursos import Recursos, abrir_recursos
-from tests.apoyo import EmbeddingsDePrueba, conexion_de_prueba, conninfo_de_prueba
+from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada
 from tests.modelo_simulado import ModeloGuionado, llamar, responder, ultimo_json, ultimo_resultado
 from tienda import devoluciones, pedidos
 
@@ -32,9 +32,7 @@ HOY = date(2026, 12, 9)
 
 @pytest.fixture
 def recursos() -> Iterator[Recursos]:
-    for _ in conexion_de_prueba():
-        pass
-    recursos = abrir_recursos(conninfo_de_prueba(), EmbeddingsDePrueba(), None, HOY)
+    recursos = abrir_recursos(base_de_prueba_cargada(), EmbeddingsDePrueba(), None, HOY)
     try:
         yield recursos
     finally:

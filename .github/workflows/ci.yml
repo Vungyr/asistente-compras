@@ -42,5 +42,7 @@ jobs:
         run: uv run ruff check .
       - name: Tipos
         run: uv run mypy asistente tienda busqueda generacion evals
+      # Cuatro procesos: los runners de GitHub para repos públicos tienen 4 núcleos. Cada
+      # proceso usa su propia base de prueba.
       - name: Pruebas, con PostgreSQL, y cobertura
-        run: uv run pytest --cov -m "postgres or not postgres"
+        run: uv run pytest -n 4 --cov -m "postgres or not postgres"

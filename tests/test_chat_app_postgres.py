@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from asistente.app import crear_app
 from asistente.modelo import ModeloDelChat
 from asistente.recursos import abrir_recursos
-from tests.apoyo import EmbeddingsDePrueba, conexion_de_prueba, conninfo_de_prueba
+from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada, conninfo_de_prueba
 from tests.modelo_simulado import ModeloGuionado, llamar, responder, ultimo_json
 
 pytestmark = pytest.mark.postgres
@@ -21,10 +21,9 @@ HOY = date(2026, 12, 9)
 
 
 def _app(modelo: ModeloGuionado | None) -> TestClient:
-    for _ in conexion_de_prueba():
-        pass
+    conninfo = base_de_prueba_cargada()
     app = crear_app(
-        lambda: abrir_recursos(conninfo_de_prueba(), EmbeddingsDePrueba(), None, HOY),
+        lambda: abrir_recursos(conninfo, EmbeddingsDePrueba(), None, HOY),
         lambda: None if modelo is None else ModeloDelChat(modelo, "claude-haiku-5-5", True),
     )
     return TestClient(app)

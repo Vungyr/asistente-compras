@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import psycopg
@@ -59,11 +60,13 @@ def _indexar_productos(con: psycopg.Connection, modelo: ModeloDeEmbeddings) -> i
             pendientes.append((id_, texto, _hash(texto)))
     vectores = _embeddings(modelo, [texto for _, texto, _ in pendientes])
     with con.cursor() as cur:
-        for (id_, _, hash_nuevo), vector in zip(pendientes, vectores, strict=True):
-            cur.execute(
-                "UPDATE productos SET embedding = %s, hash_embedding = %s WHERE id = %s",
-                (vector, hash_nuevo, id_),
-            )
+        cur.executemany(
+            "UPDATE productos SET embedding = %s, hash_embedding = %s WHERE id = %s",
+            [
+                (vector, hash_nuevo, id_)
+                for (id_, _, hash_nuevo), vector in zip(pendientes, vectores, strict=True)
+            ],
+        )
     return len(pendientes)
 
 
@@ -181,22 +184,21 @@ def indexar(
 
     if sobrantes:
         con.execute("DELETE FROM fragmentos WHERE id = ANY(%s)", (sobrantes,))
-    with con.cursor() as cur:
-        for fragmento, vector in zip(pendientes, vectores, strict=True):
-            producto_id = productos[fragmento.sku] if fragmento.sku else None
-            valores = [
-                producto_id,
-                fragmento.politica,
-                fragmento.documento,
-                fragmento.seccion,
-                fragmento.parte,
-                fragmento.texto,
-                fragmento.hash_texto,
-            ]
-            if modelo is None:
-                cur.execute(_INSERTAR_SIN_VECTOR, valores)
-            else:
-                cur.execute(_INSERTAR_CON_VECTOR, [*valores, vector])
+    filas: list[list[Any]] = []
+    for fragmento, vector in zip(pendientes, vectores, strict=True):
+        valores: list[Any] = [
+            productos[fragmento.sku] if fragmento.sku else None,
+            fragmento.politica,
+            fragmento.documento,
+            fragmento.seccion,
+            fragmento.parte,
+            fragmento.texto,
+            fragmento.hash_texto,
+        ]
+        filas.append(valores if modelo is None else [*valores, vector])
+    if filas:
+        with con.cursor() as cur:
+            cur.executemany(_INSERTAR_SIN_VECTOR if modelo is None else _INSERTAR_CON_VECTOR, filas)
     productos_actualizados = 0 if modelo is None else _indexar_productos(con, modelo)
     con.commit()
     return ResumenDelIndexado(

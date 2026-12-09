@@ -3,7 +3,7 @@ from busqueda.base import conninfo_de_la_base, sql_del_esquema
 
 def test_conninfo_usa_las_variables_y_valores_por_defecto() -> None:
     texto = conninfo_de_la_base({"POSTGRES_USER": "u", "POSTGRES_PASSWORD": "p"})
-    assert "host=localhost" in texto and "port=5432" in texto
+    assert "host=127.0.0.1" in texto and "port=5432" in texto
     assert "user=u" in texto and "password=p" in texto and "dbname=tienda" in texto
 
 

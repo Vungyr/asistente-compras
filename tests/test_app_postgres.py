@@ -8,18 +8,15 @@ from fastapi.testclient import TestClient
 
 from asistente.app import crear_app
 from asistente.recursos import abrir_recursos
-from tests.apoyo import EmbeddingsDePrueba, conexion_de_prueba, conninfo_de_prueba
+from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada
 
 pytestmark = pytest.mark.postgres
 
 
 @pytest.fixture(scope="module")
 def cliente() -> Iterator[TestClient]:
-    for _ in conexion_de_prueba():  # deja la base vacía
-        pass
-    app = crear_app(
-        lambda: abrir_recursos(conninfo_de_prueba(), EmbeddingsDePrueba(), None, date(2026, 12, 9))
-    )
+    conninfo = base_de_prueba_cargada()
+    app = crear_app(lambda: abrir_recursos(conninfo, EmbeddingsDePrueba(), None, date(2026, 12, 9)))
     with TestClient(app) as cliente:
         yield cliente
 

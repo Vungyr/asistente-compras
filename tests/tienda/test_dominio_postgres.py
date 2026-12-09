@@ -9,8 +9,7 @@ from datetime import date, timedelta
 import psycopg
 import pytest
 
-from asistente.arranque import preparar_datos
-from tests.apoyo import EmbeddingsDePrueba, conexion_de_prueba
+from tests.apoyo import base_de_prueba_cargada
 from tienda import carrito, devoluciones, pedidos, precios, recomendaciones
 from tienda.carrito import ResultadoDeAgregar
 from tienda.devoluciones import Situacion, SolicitudInvalida
@@ -21,8 +20,7 @@ HOY = date(2026, 12, 9)
 
 @pytest.fixture
 def con() -> Iterator[psycopg.Connection]:
-    for conexion in conexion_de_prueba():
-        preparar_datos(conexion, EmbeddingsDePrueba(), HOY)
+    with psycopg.connect(base_de_prueba_cargada()) as conexion:
         yield conexion
 
 

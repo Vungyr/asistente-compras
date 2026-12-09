@@ -76,12 +76,13 @@ def cargar_catalogo(
     descripciones: Mapping[str, str],
 ) -> int:
     """Inserta o actualiza cada producto por SKU. Devuelve cuántos se insertaron o cambiaron."""
-    consulta = _sql_de_carga()
-    cambiados = 0
+    # executemany manda las filas en modo pipeline, sin esperar la respuesta de cada una;
+    # rowcount queda con la suma de las filas insertadas o cambiadas.
     with con.cursor() as cur:
-        for p in productos:
-            cur.execute(consulta, _fila(p, descripciones.get(p.sku, "")))
-            cambiados += cur.rowcount
+        cur.executemany(
+            _sql_de_carga(), [_fila(p, descripciones.get(p.sku, "")) for p in productos]
+        )
+        cambiados = max(cur.rowcount, 0)
     con.commit()
     return cambiados
 
