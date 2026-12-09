@@ -20,7 +20,7 @@ import psycopg
 from psycopg import sql
 from psycopg.types.json import Jsonb
 
-from busqueda.texto import clave_tipeo
+from busqueda.texto import caracteristicas, clave_tipeo
 from generacion.catalogo import Producto
 
 _N, _R, _P = 2**14, 8, 1
@@ -48,7 +48,7 @@ COLUMNAS_DE_PRODUCTO = (
     "sku", "nombre", "marca", "modelo", "categoria", "tipo", "precio", "stock",
     "ancho_cm", "alto_cm", "profundidad_cm", "peso_kg", "capacidad", "unidad_capacidad",
     "pulgadas", "potencia_w", "clase_energetica", "etiquetas", "compatible_con",
-    "atributos", "descripcion", "clave_tipeo",
+    "atributos", "descripcion", "caracteristicas", "clave_tipeo",
 )  # fmt: skip
 
 
@@ -109,6 +109,9 @@ def _fila(p: Producto, descripcion: str) -> dict[str, Any]:
         "compatible_con": list(p.compatible_con),
         "atributos": Jsonb(json.loads(json.dumps(p.atributos))),
         "descripcion": descripcion,
+        "caracteristicas": caracteristicas(
+            p.tipo, p.etiquetas, p.capacidad, p.unidad_capacidad, p.pulgadas, p.atributos
+        ),
         "clave_tipeo": clave_tipeo(f"{p.marca} {p.modelo} {p.nombre}"),
     }
 

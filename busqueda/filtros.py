@@ -17,7 +17,7 @@ from typing import Any
 import yaml
 from psycopg import sql
 
-from busqueda.texto import clave_tipeo
+from busqueda.texto import ETIQUETAS_LEGIBLES, clave_tipeo
 from generacion.catalogo import ETIQUETAS
 
 RUTA_SINONIMOS = Path("datos/sinonimos.yaml")
@@ -88,7 +88,7 @@ class Filtros:
         textos: list[str] = []
         for nombre, valor in self.activos().items():
             if nombre == "etiquetas":
-                textos.extend(f"con {e.replace('_', ' ')}" for e in valor)
+                textos.extend(f"con {ETIQUETAS_LEGIBLES[e]}" for e in valor)
             elif nombre in _RANGOS:
                 campo, comparacion = _RANGOS[nombre]
                 palabra = "como mínimo" if comparacion == ">=" else "como máximo"
@@ -213,7 +213,7 @@ def incumplimientos(producto: Mapping[str, Any], filtros: Filtros) -> list[str]:
                 fallas.append(f"{nombre} {producto.get(nombre)}, se pidió {valor}")
         elif nombre == "etiquetas":
             faltan = [e for e in valor if e not in (producto.get("etiquetas") or [])]
-            fallas.extend(f"no tiene {e.replace('_', ' ')}" for e in faltan)
+            fallas.extend(f"no tiene {ETIQUETAS_LEGIBLES[e]}" for e in faltan)
         else:
             campo, comparacion = _RANGOS[nombre]
             actual = _valor(producto, campo)

@@ -12,9 +12,9 @@ Fecha: 2026-12-09. Consultas: 130.
 | sinonimo | 0.933 | 1.000 | 0.933 | 0.933 |
 | condiciones | 1.000 | 1.000 | 1.000 | 1.000 |
 | sin_resultado | 1.000 | 1.000 | 1.000 | 1.000 |
-| ficha | 0.582 | 0.604 | 0.796 | 0.883 |
-| politica | 0.650 | 0.833 | 0.850 | 0.867 |
-| **total** | 0.778 | 0.830 | 0.864 | 0.886 |
+| ficha | 0.582 | 0.796 | 0.824 | 0.940 |
+| politica | 0.650 | 0.833 | 0.850 | 0.883 |
+| **total** | 0.778 | 0.874 | 0.871 | 0.900 |
 
 ## Recall@5 y recall@10 por tipo
 
@@ -26,7 +26,7 @@ Fecha: 2026-12-09. Consultas: 130.
 | sinonimo | 0.96 / 0.92 | 0.96 / 0.92 | 0.94 / 0.96 | 0.94 / 0.96 |
 | condiciones | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
 | sin_resultado | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
-| ficha | 0.80 / 0.80 | 0.73 / 0.73 | 0.90 / 0.90 | 0.90 / 0.90 |
+| ficha | 0.80 / 0.80 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
 | politica | 0.90 / 0.90 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
 
 ## Condiciones y latencia
@@ -34,20 +34,20 @@ Fecha: 2026-12-09. Consultas: 130.
 | Configuración | Productos que incumplen | p50 (ms) | p95 (ms) |
 |---|---|---|---|
 | solo_texto | 0 | 4 | 8 |
-| solo_vectores | 0 | 9 | 14 |
+| solo_vectores | 0 | 11 | 15 |
 | hibrida | 0 | 11 | 19 |
-| hibrida_con_reordenador | 0 | 16 | 284 |
+| hibrida_con_reordenador | 0 | 17 | 331 |
 
 ## Diferencias entre configuraciones, con intervalo al 95 %
 
 | Comparación | Métrica | Diferencia | Intervalo |
 |---|---|---|---|
-| solo_vectores menos solo_texto | MRR | +0.052 | [-0.013, +0.114] |
-| solo_vectores menos solo_texto | recall@5 | -0.008 | [-0.059, +0.042] |
-| solo_vectores menos solo_texto | recall@10 | -0.022 | [-0.073, +0.029] |
-| hibrida menos solo_vectores | MRR | +0.034 | [-0.009, +0.083] |
-| hibrida menos solo_vectores | recall@5 | +0.044 | [+0.007, +0.083] |
-| hibrida menos solo_vectores | recall@10 | +0.060 | [+0.025, +0.101] |
-| hibrida_con_reordenador menos hibrida | MRR | +0.022 | [-0.003, +0.049] |
+| solo_vectores menos solo_texto | MRR | +0.097 | [+0.040, +0.151] |
+| solo_vectores menos solo_texto | recall@5 | +0.054 | [+0.011, +0.102] |
+| solo_vectores menos solo_texto | recall@10 | +0.040 | [-0.005, +0.088] |
+| hibrida menos solo_vectores | MRR | -0.004 | [-0.036, +0.031] |
+| hibrida menos solo_vectores | recall@5 | +0.005 | [-0.013, +0.025] |
+| hibrida menos solo_vectores | recall@10 | +0.021 | [+0.002, +0.043] |
+| hibrida_con_reordenador menos hibrida | MRR | +0.029 | [+0.004, +0.058] |
 | hibrida_con_reordenador menos hibrida | recall@5 | +0.000 | [+0.000, +0.000] |
 | hibrida_con_reordenador menos hibrida | recall@10 | +0.000 | [+0.000, +0.000] |

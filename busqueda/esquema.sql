@@ -41,16 +41,38 @@ CREATE TABLE IF NOT EXISTS productos (
     compatible_con   text[] NOT NULL DEFAULT '{}',
     atributos        jsonb NOT NULL DEFAULT '{}',
     descripcion      text NOT NULL DEFAULT '',
+    -- tipo, características y medidas en palabras (busqueda.texto.caracteristicas)
+    caracteristicas  text NOT NULL DEFAULT '',
     -- hash del texto con el que se calculó el embedding (la columna la crea el indexado)
     hash_embedding   text,
     -- marca, modelo y nombre en minúsculas, sin tildes ni guiones, para los errores de tipeo
     clave_tipeo      text NOT NULL,
     nombre_busqueda  tsvector GENERATED ALWAYS AS (
         setweight(to_tsvector('castellano', nombre || ' ' || marca || ' ' || modelo), 'A')
-        || setweight(to_tsvector('castellano', descripcion), 'B')
+        || setweight(to_tsvector('castellano', caracteristicas), 'B')
+        || setweight(to_tsvector('castellano', descripcion), 'C')
     ) STORED,
     actualizado_en   timestamptz NOT NULL DEFAULT now()
 );
+-- Migración de bases creadas antes de la columna `caracteristicas`.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'productos' AND column_name = 'caracteristicas'
+    ) THEN
+        ALTER TABLE productos ADD COLUMN caracteristicas text NOT NULL DEFAULT '';
+        ALTER TABLE productos DROP COLUMN nombre_busqueda;
+        ALTER TABLE productos ADD COLUMN nombre_busqueda tsvector GENERATED ALWAYS AS (
+            setweight(to_tsvector('castellano', nombre || ' ' || marca || ' ' || modelo), 'A')
+            || setweight(to_tsvector('castellano', caracteristicas), 'B')
+            || setweight(to_tsvector('castellano', descripcion), 'C')
+        ) STORED;
+        UPDATE productos SET hash_embedding = NULL;
+    END IF;
+END
+$$;
+
 CREATE INDEX IF NOT EXISTS productos_categoria ON productos (categoria);
 CREATE INDEX IF NOT EXISTS productos_precio ON productos (precio);
 CREATE INDEX IF NOT EXISTS productos_nombre_busqueda ON productos USING gin (nombre_busqueda);

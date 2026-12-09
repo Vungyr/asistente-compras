@@ -40,9 +40,9 @@ class ResumenDelIndexado:
         return self.nuevos + self.actualizados + self.productos_actualizados
 
 
-def texto_del_producto(nombre: str, descripcion: str) -> str:
-    """Texto con el que se calcula el embedding de un producto."""
-    return f"{nombre}. {descripcion}".strip()
+def texto_del_producto(nombre: str, caracteristicas: str, descripcion: str) -> str:
+    """Texto con el que se calcula el embedding de un producto y lo lee el reordenador."""
+    return " ".join(p for p in (f"{nombre}.", caracteristicas, descripcion) if p).strip()
 
 
 def _hash(texto: str) -> str:
@@ -51,10 +51,10 @@ def _hash(texto: str) -> str:
 
 def _indexar_productos(con: psycopg.Connection, modelo: ModeloDeEmbeddings) -> int:
     pendientes: list[tuple[int, str, str]] = []
-    for id_, nombre, descripcion, hash_guardado in con.execute(
-        "SELECT id, nombre, descripcion, hash_embedding FROM productos ORDER BY id"
+    for id_, nombre, caracteristicas, descripcion, hash_guardado in con.execute(
+        "SELECT id, nombre, caracteristicas, descripcion, hash_embedding FROM productos ORDER BY id"
     ).fetchall():
-        texto = texto_del_producto(nombre, descripcion)
+        texto = texto_del_producto(nombre, caracteristicas, descripcion)
         if _hash(texto) != hash_guardado:
             pendientes.append((id_, texto, _hash(texto)))
     vectores = _embeddings(modelo, [texto for _, texto, _ in pendientes])
