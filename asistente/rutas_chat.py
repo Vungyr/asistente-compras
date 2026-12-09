@@ -10,6 +10,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Cookie, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, StreamingResponse
+from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel, Field
 
 from asistente.conversacion import Chat, Sesion, Sesiones
@@ -173,6 +174,23 @@ def enviar_mensaje(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@rutas.get("/conversacion")
+def conversacion(request: Request, sesion: str | None = Cookie(None)) -> list[dict]:
+    """Mensajes del cliente y respuestas del asistente de la sesión, para volver a mostrarlos."""
+    actual = _sesion(request, sesion)
+    chat: Chat | None = request.app.state.chat
+    if chat is None:
+        return []
+    estado = chat.grafo.get_state({"configurable": {"thread_id": actual.hilo}})
+    mensajes = []
+    for mensaje in estado.values.get("messages", []):
+        if isinstance(mensaje, HumanMessage):
+            mensajes.append({"rol": "cliente", "texto": mensaje.text})
+        elif isinstance(mensaje, AIMessage) and mensaje.text:
+            mensajes.append({"rol": "asistente", "texto": mensaje.text})
+    return mensajes
 
 
 @rutas.get("/avisos")

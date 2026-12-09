@@ -1,6 +1,6 @@
 // Consola del asistente: ingreso con un cliente de prueba, chat por eventos, carrito,
 // registro de pasos y avisos de la tienda.
-import { dolares, el, esqueleto, markdown, numero, pedir, detalle, pesos } from "/estaticos/comun.js";
+import { dolares, el, esqueleto, markdown, nombreDeDocumento, numero, pedir, detalle } from "/estaticos/comun.js";
 
 const principal = document.getElementById("principal");
 const barraSesion = document.getElementById("sesion");
@@ -39,14 +39,25 @@ async function mostrarIngreso() {
       el("div", {}, el("strong", {}, cliente.nombre), el("span", {}, cliente.descripcion)), boton));
   }
   principal.replaceChildren(
-    el(
-      "section",
-      { class: "ingreso", "aria-labelledby": "titulo-ingreso" },
-      el("h1", { id: "titulo-ingreso" }, "Elige un cliente de prueba"),
-      el("p", { class: "nota" }, "Cada uno tiene pedidos distintos. Todos usan la clave de prueba casa-corriente."),
-      lista,
-      ayuda,
-    ),
+    el("div", { class: "ingreso" },
+      el("section", { class: "ingreso__contexto", "aria-labelledby": "titulo-ingreso" },
+        el("h1", { id: "titulo-ingreso" }, "Un asistente de compras con RAG"),
+        el("p", { class: "lead" }, "Casa Corriente es una tienda ficticia de electrodomésticos. El asistente responde con el catálogo, las fichas técnicas y las políticas que recupera en cada mensaje, y deja cada devolución a la aprobación de una persona."),
+        el("h2", {}, "Las tres pantallas"),
+        el("dl", { class: "pantallas" },
+          el("div", {}, el("dt", {}, "Chat del cliente"), el("dd", {}, "Lo que ve el cliente: el chat, su carrito y, aparte, lo que pasó detrás de cada respuesta.")),
+          el("div", {}, el("dt", {}, el("a", { href: "/operador" }, "Panel del operador")), el("dd", {}, "Lo que ve la tienda: aprueba o rechaza las devoluciones que el cliente confirmó.")),
+          el("div", {}, el("dt", {}, el("a", { href: "/buscar" }, "Inspector RAG")), el("dd", {}, "La recuperación sin el modelo, con posiciones y puntajes. Funciona sin credencial."))),
+        el("h2", {}, "Recorrido sugerido"),
+        el("ol", { class: "recorrido" },
+          el("li", {}, "Entra como Lucía y escribe que quieres devolver la cafetera; confirma cuando te muestre el monto."),
+          el("li", {}, "En el panel del operador, aprueba la solicitud."),
+          el("li", {}, "Vuelve al chat: llega el aviso de la aprobación."))),
+      el("section", { class: "ingreso__clientes", "aria-labelledby": "titulo-clientes" },
+        el("h2", { id: "titulo-clientes" }, "Elige un cliente de prueba"),
+        el("p", { class: "nota" }, "Cada uno tiene pedidos distintos. Todos usan la clave de prueba casa-corriente."),
+        lista,
+        ayuda)),
   );
 }
 
@@ -92,11 +103,13 @@ function mostrarConsola(sesion) {
   const carrito = el("section", { class: "pozo carrito", "aria-labelledby": "titulo-carrito" },
     el("h2", { id: "titulo-carrito" }, "Carrito"), esqueleto());
   const registro = el("div", { class: "registro", id: "registro" },
-    el("p", { class: "nota" }, "Cada mensaje deja aquí sus herramientas, condiciones, fragmentos, tiempos y costo."));
-  const lateral = el("aside", { class: "lateral", "aria-label": "Carrito y registro de pasos" },
+    el("p", { class: "nota" }, "Cada respuesta deja aquí qué recuperó el RAG, qué herramientas usó el asistente, cuánto tardó y cuánto costó."));
+  const lateral = el("aside", { class: "lateral", "aria-label": "Carrito y detrás de la respuesta" },
     carrito,
     el("section", { class: "registro-seccion", "aria-labelledby": "titulo-registro" },
-      el("h2", { id: "titulo-registro" }, "Registro de pasos"), registro));
+      el("div", {}, el("h2", { id: "titulo-registro" }, "Detrás de la respuesta"),
+        el("p", { class: "nota" }, "Un cliente real no ve este panel.")),
+      registro));
 
   principal.replaceChildren(el("div", { class: "consola" }, el("section", { class: "chat", "aria-label": "Chat" }, conversacion, redactor), lateral));
 
@@ -124,6 +137,7 @@ function mostrarConsola(sesion) {
   });
 
   actualizarCarrito(carrito);
+  if (sesion.chat_habilitado) recuperarConversacion(conversacion);
   iniciarAvisos(conversacion);
   if (sesion.chat_habilitado) texto.focus();
 }
@@ -226,6 +240,19 @@ async function enviarMensaje(mensaje, ui) {
   }
 }
 
+// La conversación vive en el servidor: al volver a la pantalla se vuelve a mostrar.
+async function recuperarConversacion(conversacion) {
+  const { ok, datos } = await pedir("/conversacion");
+  if (!ok || !datos.length) return;
+  document.getElementById("bienvenida")?.remove();
+  for (const m of datos) {
+    conversacion.append(m.rol === "cliente"
+      ? el("div", { class: "mensaje mensaje--cliente" }, m.texto)
+      : el("div", { class: "mensaje" }, markdown(m.texto)));
+  }
+  bajarAlFinal(conversacion);
+}
+
 // --- Registro de pasos -------------------------------------------------------------------
 
 function describirHerramienta(paso) {
@@ -235,11 +262,14 @@ function describirHerramienta(paso) {
   if (paso.productos) detalleHerramienta.push(el("div", { class: "nota" }, paso.productos.length ? paso.productos.join(", ") : "sin resultados"));
   if (paso.fragmentos?.length) {
     detalleHerramienta.push(el("ul", {}, paso.fragmentos.map((f) =>
-      el("li", {}, `${f.documento.replace(/^politica:/, "política ").replace(/^ficha:/, "ficha ")}, ${f.seccion}`,
+      el("li", {}, `${nombreDeDocumento(f.documento)}, ${f.seccion}`,
         f.puntaje === null || f.puntaje === undefined ? "" : el("span", { class: "nota cifra" }, ` (${numero.format(Math.round(f.puntaje * 100) / 100)})`)))));
   }
   if (paso.motivo) detalleHerramienta.push(el("div", { class: "nota" }, paso.motivo));
-  if (paso.solicitud) detalleHerramienta.push(el("div", { class: "nota" }, `Solicitud ${paso.solicitud}`));
+  if (paso.solicitud) {
+    detalleHerramienta.push(el("div", {}, `Solicitud ${paso.solicitud}, esperando a la tienda. `,
+      el("a", { href: "/operador", target: "_blank", rel: "noopener" }, "Abrir el panel del operador en otra pestaña")));
+  }
   return el("li", {}, el("span", {}, nombre), detalleHerramienta);
 }
 

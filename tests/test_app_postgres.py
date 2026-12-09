@@ -24,7 +24,7 @@ def cliente() -> Iterator[TestClient]:
 def test_la_pagina_del_buscador(cliente: TestClient) -> None:
     respuesta = cliente.get("/buscar")
     assert respuesta.status_code == 200
-    assert "<title>Buscador de Casa Corriente</title>" in respuesta.text
+    assert "<title>Inspector RAG de Casa Corriente</title>" in respuesta.text
 
 
 def test_api_de_productos_con_condiciones(cliente: TestClient) -> None:

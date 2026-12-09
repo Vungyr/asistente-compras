@@ -1,5 +1,5 @@
 // Buscador del catálogo. La vista y los filtros viven en la URL.
-import { detalle, el, esqueleto, numero, pedir, pesos, puntaje } from "/estaticos/comun.js";
+import { detalle, el, esqueleto, nombreDeDocumento, numero, pedir, pesos, puntaje } from "/estaticos/comun.js";
 
 const formularios = {
   productos: document.getElementById("form-productos"),
@@ -123,7 +123,7 @@ async function buscarDocumentos(params) {
     contenido.push(tabla(
       [["Documento"], ["Sección"], ["Posición en cada lista"], ["Puntaje", "num"], ["Reordenador", "num"]],
       datos.fragmentos.map((f) => el("tr", {},
-        el("td", {}, f.documento, el("details", {}, el("summary", {}, "Ver el texto"), el("p", {}, f.texto))),
+        el("td", {}, nombreDeDocumento(f.documento), el("details", {}, el("summary", {}, "Ver el texto"), el("p", {}, f.texto))),
         el("td", {}, f.seccion),
         el("td", {}, posiciones(f.posiciones)),
         el("td", { class: "num" }, puntaje.format(f.puntaje)),

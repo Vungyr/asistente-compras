@@ -43,6 +43,16 @@ export function detalle(datos, porDefecto = "No se pudo completar el pedido.") {
   return porDefecto;
 }
 
+const POLITICAS = { garantia: "garantía", devoluciones: "devoluciones", envios: "envíos", "medios-de-pago": "medios de pago" };
+
+/** "politica:envios" pasa a "Política de envíos"; "ficha:CC-HEL-001", a "Ficha de CC-HEL-001". */
+export function nombreDeDocumento(documento) {
+  const [tipo, clave] = documento.split(":");
+  if (tipo === "politica") return `Política de ${POLITICAS[clave] || clave}`;
+  if (tipo === "ficha") return `Ficha de ${clave}`;
+  return documento;
+}
+
 /** Esqueleto de carga de tres líneas. */
 export function esqueleto() {
   return el("div", { class: "esqueleto", "aria-hidden": "true" }, el("span"), el("span"), el("span"));

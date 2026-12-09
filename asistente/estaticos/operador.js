@@ -28,7 +28,7 @@ async function cargar({ conEsqueleto = false } = {}) {
   if (!datos.length) {
     destino.replaceChildren(el("div", { class: "vacio" },
       el("h2", {}, "No hay solicitudes de devolución"),
-      el("p", { class: "nota" }, "Aparecen aquí cuando un cliente confirma una devolución en el chat. Para probarlo, entra como Lucía y pide devolver la cafetera.")));
+      el("p", { class: "nota" }, "Aparecen aquí cuando un cliente confirma una devolución en el chat. Para probarlo, entra al chat como Lucía y pide devolver la cafetera.")));
     return;
   }
   destino.replaceChildren(el("div", { class: "tabla-envoltura" }, el("table", {},

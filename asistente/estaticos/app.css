@@ -113,8 +113,16 @@ span.tiempos__modelo { background: var(--color-muted); }
 .leyenda dd { margin: 0; font-variant-numeric: lining-nums tabular-nums; }
 
 /* Entrada con clientes de prueba */
-.ingreso { display: grid; gap: var(--space-lg); max-width: 44rem; padding-block: var(--space-2xl); }
+.ingreso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; padding-block: var(--space-2xl); }
+.ingreso__contexto, .ingreso__clientes { display: grid; gap: var(--space-md); }
 .ingreso h1 { font-size: var(--text-2xl); }
+.ingreso h2 { font-size: var(--text-lg); margin-top: var(--space-md); }
+.ingreso__clientes h2 { margin-top: 0; }
+.pantallas { display: grid; gap: var(--space-sm); margin: 0; }
+.pantallas div { display: grid; gap: var(--space-3xs); }
+.pantallas dt { font-weight: 500; }
+.pantallas dd { margin: 0; color: var(--color-ink-2); }
+.recorrido { display: grid; gap: var(--space-xs); margin: 0; padding-left: var(--space-lg); color: var(--color-ink-2); }
 .clientes { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--rule-hair) solid var(--color-rule); }
 .cliente { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .cliente strong { display: block; font-weight: 500; }
@@ -144,6 +152,7 @@ details p { margin-top: var(--space-xs); white-space: pre-wrap; max-width: 75ch;
   .lateral { grid-template-rows: auto auto; }
   .registro { overflow-y: visible; }
   .buscador { grid-template-columns: minmax(0, 1fr); }
+  .ingreso { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .sesion span { display: none; }
 }
 @media (max-width: 40rem) {

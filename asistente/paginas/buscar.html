@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Buscador del catálogo de Casa Corriente: muestra lo que ve el asistente, con condiciones, posiciones y puntajes.">
-<title>Buscador de Casa Corriente</title>
+<meta name="description" content="Inspector RAG de Casa Corriente: la recuperación sin el modelo, con condiciones, posiciones y puntajes.">
+<title>Inspector RAG de Casa Corriente</title>
 <link rel="preload" href="/estaticos/fuentes/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estaticos/app.css">
 </head>
@@ -15,22 +15,22 @@
     <a class="marca" href="/" aria-label="Casa Corriente, inicio">Casa Corriente</a>
     <nav aria-label="Pantallas">
       <ul class="pestanas">
-        <li><a href="/">Asistente</a></li>
-        <li><a href="/buscar" aria-current="page">Buscador</a></li>
-        <li><a href="/operador">Operador</a></li>
+        <li><a href="/">Chat del cliente</a></li>
+        <li><a href="/operador">Panel del operador</a></li>
+        <li><a href="/buscar" aria-current="page">Inspector RAG</a></li>
       </ul>
     </nav>
   </div>
 </header>
 <main class="container pantalla">
   <div class="pantalla__cabeza">
-    <h1>Buscador del catálogo</h1>
+    <h1>Inspector RAG</h1>
     <nav class="vistas" aria-label="Qué buscar">
-      <a href="/buscar?vista=productos" id="vista-productos">Productos</a>
+      <a href="/buscar?vista=productos" id="vista-productos">Productos del catálogo</a>
       <a href="/buscar?vista=documentos" id="vista-documentos">Fichas y políticas</a>
     </nav>
   </div>
-  <p class="nota">Lo mismo que ve el asistente: las condiciones que se aplican, la posición de cada resultado en cada lista y el puntaje. Funciona sin credencial del modelo.</p>
+  <p class="lead">La recuperación del RAG sin el modelo: qué productos y qué fragmentos de las fichas y las políticas encuentra cada búsqueda, en qué posición de cada lista y con qué puntaje. Es lo que el asistente le pasa al modelo antes de responder, y funciona sin credencial.</p>
   <div class="buscador">
     <form class="filtros" id="form-productos" aria-label="Buscar productos">
       <label class="campo"><span>Qué busca el cliente</span><input class="entrada" name="texto" placeholder="heladera silenciosa" autocomplete="off"></label>

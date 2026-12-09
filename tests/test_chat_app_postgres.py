@@ -176,8 +176,8 @@ def test_la_espera_de_aprobacion_sobrevive_a_un_reinicio(modelo: ModeloGuionado)
 
 def test_paginas_y_archivos_estaticos(cliente: TestClient) -> None:
     for ruta, titulo in (
-        ("/", "Asistente de Casa Corriente"),
-        ("/buscar", "Buscador de Casa Corriente"),
+        ("/", "Chat del cliente de Casa Corriente"),
+        ("/buscar", "Inspector RAG de Casa Corriente"),
         ("/operador", "Panel del operador de Casa Corriente"),
     ):
         respuesta = cliente.get(ruta)
@@ -195,3 +195,15 @@ def test_clientes_de_prueba_y_sesion_actual(cliente: TestClient) -> None:
     assert cliente.get("/sesion").json() == {
         "usuario": "lucia", "nombre": "Lucía", "chat_habilitado": True,
     }  # fmt: skip
+
+
+def test_la_conversacion_se_recupera_al_volver(cliente: TestClient, modelo: ModeloGuionado) -> None:
+    assert cliente.get("/conversacion").status_code == 401
+    entrar(cliente, "tomas")
+    assert cliente.get("/conversacion").json() == []
+    modelo.guion.extend([llamar("ver_carrito"), responder("Tu carrito está vacío.")])
+    cliente.post("/mensajes", json={"texto": "¿Qué tengo en el carrito?"})
+    assert cliente.get("/conversacion").json() == [
+        {"rol": "cliente", "texto": "¿Qué tengo en el carrito?"},
+        {"rol": "asistente", "texto": "Tu carrito está vacío."},
+    ]
