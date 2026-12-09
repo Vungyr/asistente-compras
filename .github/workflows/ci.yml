@@ -11,24 +11,6 @@ permissions:
 jobs:
   calidad:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: true
-      - name: Instalar dependencias
-        run: uv sync --locked
-      - name: Formato
-        run: uv run ruff format --check .
-      - name: Lint
-        run: uv run ruff check .
-      - name: Tipos
-        run: uv run mypy asistente tienda busqueda generacion evals
-      - name: Pruebas y cobertura
-        run: uv run pytest --cov
-
-  postgres:
-    runs-on: ubuntu-latest
     services:
       postgres:
         image: pgvector/pgvector:0.8.1-pg17
@@ -54,5 +36,11 @@ jobs:
           enable-cache: true
       - name: Instalar dependencias
         run: uv sync --locked
-      - name: Pruebas con PostgreSQL
-        run: uv run pytest -m postgres --no-cov
+      - name: Formato
+        run: uv run ruff format --check .
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tipos
+        run: uv run mypy asistente tienda busqueda generacion evals
+      - name: Pruebas, con PostgreSQL, y cobertura
+        run: uv run pytest --cov -m "postgres or not postgres"

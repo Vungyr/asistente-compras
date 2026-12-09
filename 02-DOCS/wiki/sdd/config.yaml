@@ -24,7 +24,8 @@ testing:
       - uv run ruff format --check .
       - uv run ruff check .
       - uv run mypy asistente tienda busqueda generacion evals
-      - uv run pytest --cov
+      - docker compose up -d --wait db
+      - uv run pytest --cov -m "postgres or not postgres"
 phase_rules:
   proposal: optional-on-ambiguity
   specify: requires intent or proposal
