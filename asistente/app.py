@@ -14,6 +14,7 @@ from psycopg_pool import ConnectionPool
 
 from asistente.aprobacion import Aprobaciones, construir_grafo_de_aprobacion
 from asistente.conversacion import Chat, Sesiones
+from asistente.errores import registrar_manejadores
 from asistente.grafo import construir_grafo_de_conversacion
 from asistente.modelo import ModeloDelChat, modelo_desde_entorno
 from asistente.recursos import Recursos, recursos_desde_entorno
@@ -65,6 +66,7 @@ def crear_app(
             recursos.pool.close()
 
     app = FastAPI(title="Asistente de compras", lifespan=ciclo_de_vida)
+    registrar_manejadores(app)
 
     @app.get("/salud")
     def salud() -> dict[str, str]:

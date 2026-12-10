@@ -30,7 +30,7 @@ def test_normaliza_sinonimos_de_categoria() -> None:
     assert normalizar_categoria("Tele") == "televisores"
     assert normalizar_categoria("refrigerador") == "heladeras"
     assert normalizar_categoria("aires acondicionados") == "aires_acondicionados"
-    with pytest.raises(FiltroInvalido, match="Categoría desconocida"):
+    with pytest.raises(FiltroInvalido, match="No hay una categoría"):
         normalizar_categoria("bicicletas")
 
 
@@ -54,9 +54,9 @@ def test_crear_filtros_normaliza_y_valida() -> None:
 @pytest.mark.parametrize(
     ("datos", "mensaje"),
     [
-        ({"color": "rojo"}, "Condiciones desconocidas"),
-        ({"marca": "Sony"}, "Marca desconocida"),
-        ({"etiquetas": ["turbo"]}, "Características desconocidas"),
+        ({"color": "rojo"}, "Estas condiciones no existen"),
+        ({"marca": "Sony"}, "no vende la marca"),
+        ({"etiquetas": ["turbo"]}, "Estas características no existen"),
         ({"precio_max": -1}, "negativo"),
         ({"precio_min": 10, "precio_max": 5}, "mayor que"),
     ],

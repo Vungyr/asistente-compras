@@ -91,6 +91,30 @@ def test_limite_de_mensajes(cliente: TestClient, modelo: ModeloGuionado) -> None
     assert len(modelo.vistos) == 1
 
 
+def test_un_error_a_mitad_de_la_respuesta_llega_como_evento(
+    cliente: TestClient, modelo: ModeloGuionado
+) -> None:
+    entrar(cliente, "tomas")
+    chat = cliente.app.state.chat  # type: ignore[attr-defined]
+
+    def turno_que_falla(*_: object) -> Iterator[tuple[str, dict]]:
+        yield "texto", {"texto": "Empiezo"}
+        raise RuntimeError("se rompió el estado")
+
+    chat.turno = turno_que_falla
+    lista = eventos(cliente.post("/mensajes", json={"texto": "hola"}).text)
+    assert [n for n, _ in lista] == ["texto", "error", "fin"]
+    assert "se rompió" not in lista[1][1]["texto"]
+
+
+def test_mensaje_vacio_y_sesion_vencida_se_explican(cliente: TestClient) -> None:
+    vencida = cliente.post("/mensajes", json={"texto": "hola"})
+    assert "Elige un cliente" in vencida.json()["detail"]
+    entrar(cliente, "tomas")
+    vacio = cliente.post("/mensajes", json={"texto": ""})
+    assert vacio.status_code == 422 and vacio.json()["detail"] == "El mensaje está vacío."
+
+
 def test_sin_credencial_el_chat_queda_deshabilitado_y_el_buscador_no() -> None:
     with _app(None) as cliente:
         respuesta = cliente.post("/sesion", json={"usuario": "tomas", "clave": "casa-corriente"})

@@ -29,14 +29,22 @@ export async function pedir(url, opciones = {}) {
       headers: { "Content-Type": "application/json", ...(opciones.headers || {}) },
     });
     const texto = await respuesta.text();
-    const datos = texto ? JSON.parse(texto) : null;
+    let datos = null;
+    try {
+      datos = texto ? JSON.parse(texto) : null;
+    } catch {
+      // Una respuesta que no es JSON es un error del servidor, no una conexión caída.
+      datos = { detail: `La aplicación respondió con un error ${respuesta.status} sin detalle. Revisa la consola del servidor.` };
+    }
     return { ok: respuesta.ok, estado: respuesta.status, datos };
   } catch {
-    return { ok: false, estado: 0, datos: { detail: "No se pudo conectar con la aplicación." } };
+    return { ok: false, estado: 0, datos: { detail: SIN_CONEXION } };
   }
 }
 
-export function detalle(datos, porDefecto = "No se pudo completar el pedido.") {
+export const SIN_CONEXION = "No hay conexión con la aplicación. Revisa que el servidor siga en marcha y vuelve a intentarlo.";
+
+export function detalle(datos, porDefecto = "La aplicación devolvió un error sin detalle. Revisa la consola del servidor.") {
   if (!datos) return porDefecto;
   if (typeof datos.detail === "string") return datos.detail;
   if (Array.isArray(datos.detail)) return datos.detail.map((d) => d.msg).join(". ");

@@ -23,6 +23,7 @@ from psycopg_pool import PoolTimeout
 from asistente.aprobacion import Aprobaciones
 from asistente.controles import LimiteDeMensajes, ocultar_tarjetas
 from asistente.costos import Uso, costo
+from asistente.errores import mensaje_para_el_chat, registro
 from asistente.estado import Contexto, estado_inicial
 from asistente.herramientas import resumen_de_carrito
 from asistente.recursos import Recursos
@@ -149,8 +150,12 @@ class Chat:
                         uso = uso + Uso(**dato["uso"])
                     yield "paso", dato
         except Exception as error:  # el proveedor del modelo puede fallar de muchas formas
-            yield "error", {"texto": _mensaje_de_error(error)}
-        activo = self.grafo.get_state(config).values.get("asistente_activo", "ventas")
+            registro.error("Falló el turno del hilo %s", sesion.hilo, exc_info=error)
+            yield "error", {"texto": mensaje_para_el_chat(error)}
+        try:
+            activo = self.grafo.get_state(config).values.get("asistente_activo", "ventas")
+        except Exception:  # un estado dañado no tiene que cortar la respuesta a medias
+            activo = "ventas"
         yield (
             "uso",
             {
@@ -171,13 +176,3 @@ class Chat:
                 yield "carrito", resumen_de_carrito(carrito.ver(con, sesion.cliente_id))
         except (psycopg.OperationalError, PoolTimeout):
             pass
-
-
-def _mensaje_de_error(error: Exception) -> str:
-    """Texto para el cliente. No incluye el detalle del error: puede traer datos del pedido."""
-    nombre = type(error).__name__
-    if "Authentication" in nombre or "PermissionDenied" in nombre:
-        return "La credencial del modelo no es válida. Revisar la variable en el archivo .env."
-    if "RateLimit" in nombre or "Overloaded" in nombre:
-        return "El proveedor del modelo está saturado. Probar de nuevo en unos segundos."
-    return "No se pudo completar la respuesta. Probar de nuevo."

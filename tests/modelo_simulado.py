@@ -97,6 +97,17 @@ def llamar(herramienta: str, **argumentos: Any) -> AIMessage:
     )
 
 
+def llamar_juntas(*llamadas: tuple[str, dict[str, Any]]) -> AIMessage:
+    """Varias herramientas en un mismo mensaje, como hace el modelo real con pedidos dobles."""
+    return AIMessage(
+        content="",
+        tool_calls=[
+            {"name": nombre, "args": argumentos, "id": f"llamada-{uuid.uuid4().hex[:8]}"}
+            for nombre, argumentos in llamadas
+        ],
+    )
+
+
 def responder(texto: str) -> AIMessage:
     return AIMessage(content=texto)
 

@@ -43,12 +43,45 @@ class Propuesta(TypedDict):
     turno: int
 
 
+MAXIMO_DE_PRODUCTOS_MOSTRADOS = 30
+
+
+def _el_ultimo(_actual: Asistente, nuevo: Asistente) -> Asistente:
+    return nuevo
+
+
+def _sumar_mostrados(actual: list[str] | None, nuevos: list[str]) -> list[str]:
+    """Une los productos mostrados sin repetir, en orden, y guarda los últimos."""
+    vistos = [sku for sku in (actual or []) if sku not in nuevos] + list(dict.fromkeys(nuevos))
+    return vistos[-MAXIMO_DE_PRODUCTOS_MOSTRADOS:]
+
+
+def _fusionar_propuestas(
+    actual: dict[str, Propuesta] | None, cambios: dict[str, Propuesta | None]
+) -> dict[str, Propuesta]:
+    """Agrega propuestas por id. Un id con valor None la quita."""
+    propuestas = dict(actual or {})
+    for propuesta_id, propuesta in cambios.items():
+        if propuesta is None:
+            propuestas.pop(propuesta_id, None)
+        else:
+            propuestas[propuesta_id] = propuesta
+    return propuestas
+
+
 class EstadoConversacion(TypedDict, total=False):
+    """Estado que guarda el checkpointer.
+
+    Las claves que cambian las herramientas llevan un reductor: el modelo puede pedir varias
+    herramientas en un mismo mensaje (dos búsquedas, dos devoluciones) y `ToolNode` las corre
+    en el mismo paso. Sin reductor, LangGraph rechaza dos valores para la misma clave.
+    """
+
     messages: Annotated[list[AnyMessage], add_messages]
-    asistente_activo: Asistente
+    asistente_activo: Annotated[Asistente, _el_ultimo]
     turno: int
-    productos_mostrados: list[str]
-    propuesta: Propuesta | None
+    productos_mostrados: Annotated[list[str], _sumar_mostrados]
+    propuestas: Annotated[dict[str, Propuesta], _fusionar_propuestas]
     avisos_entregados: list[int]
 
 
@@ -57,6 +90,6 @@ def estado_inicial() -> dict[str, Any]:
         "asistente_activo": "ventas",
         "turno": 0,
         "productos_mostrados": [],
-        "propuesta": None,
+        "propuestas": {},
         "avisos_entregados": [],
     }

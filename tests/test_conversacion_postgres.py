@@ -22,7 +22,14 @@ from asistente.grafo import construir_grafo_de_conversacion, recortar_historial
 from asistente.herramientas import SIN_BASE
 from asistente.recursos import Recursos, abrir_recursos
 from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada
-from tests.modelo_simulado import ModeloGuionado, llamar, responder, ultimo_json, ultimo_resultado
+from tests.modelo_simulado import (
+    ModeloGuionado,
+    llamar,
+    llamar_juntas,
+    responder,
+    ultimo_json,
+    ultimo_resultado,
+)
 from tienda import devoluciones, pedidos
 
 pytestmark = pytest.mark.postgres
@@ -252,6 +259,56 @@ def test_no_se_confirma_en_el_mismo_turno_de_la_propuesta(prueba: Prueba) -> Non
     assert "mensaje posterior" in ultimo_resultado(prueba.mensajes(lucia), "confirmar_devolucion")
     with prueba.recursos.pool.connection() as con:
         assert devoluciones.solicitudes_del_cliente(con, lucia.cliente_id) == []
+
+
+def test_dos_busquedas_en_el_mismo_mensaje(prueba: Prueba) -> None:
+    tomas = prueba.sesion("tomas")
+    eventos = prueba.turno(
+        tomas,
+        "agregame el lavarropas más económico y el televisor más económico",
+        llamar_juntas(
+            ("buscar_productos", {"categoria": "lavarropas"}),
+            ("buscar_productos", {"categoria": "televisores"}),
+        ),
+        responder("Estos son los más económicos."),
+    )
+    assert not [e for e in eventos if e[0] == "error"]
+    resultados = [
+        json.loads(str(m.content)) for m in prueba.mensajes(tomas) if isinstance(m, ToolMessage)
+    ]
+    skus = [p["sku"] for r in resultados for p in r["productos"]]
+    assert {s.split("-")[1] for s in skus} == {"LAV", "TEL"}
+    assert set(prueba.estado(tomas)["productos_mostrados"]) == set(skus)
+    # La conversación sigue andando en el turno siguiente.
+    assert texto(prueba.turno(tomas, "gracias", responder("De nada."))) == "De nada."
+
+
+def test_dos_propuestas_en_el_mismo_mensaje_se_confirman_por_separado(prueba: Prueba) -> None:
+    lucia = prueba.sesion("lucia")
+    prueba.turno(
+        lucia,
+        "Quiero devolver la cafetera.",
+        llamar("pasar_a_postventa", motivo="devolución"),
+        llamar_juntas(
+            ("proponer_devolucion", {"numero_pedido": "P-10388", "sku": "CC-CAF-003"}),
+            ("proponer_devolucion", {"numero_pedido": "P-10388", "sku": "CC-CAF-003"}),
+        ),
+        responder("¿Confirmas?"),
+    )
+    propuestas = prueba.estado(lucia)["propuestas"]
+    assert len(propuestas) == 2
+    primera, segunda = propuestas
+    prueba.turno(
+        lucia,
+        "Sí.",
+        llamar("confirmar_devolucion", propuesta_id=primera),
+        llamar("confirmar_devolucion", propuesta_id=segunda),
+        responder("Quedó pendiente."),
+    )
+    resultados = [str(m.content) for m in prueba.mensajes(lucia) if isinstance(m, ToolMessage)][-2:]
+    assert "pendiente de aprobación" in resultados[0]
+    assert resultados[1].startswith("No se pudo registrar")
+    assert prueba.estado(lucia)["propuestas"] == {}
 
 
 def test_confirmar_sin_propuesta_no_registra(prueba: Prueba) -> None:

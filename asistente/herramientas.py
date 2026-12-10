@@ -483,7 +483,7 @@ def proponer_devolucion(runtime: Runtime, numero_pedido: str, sku: str) -> str |
             "nota": "Pide confirmación explícita. Todavía no se registró nada.",
         }
     )
-    return _con_mensaje(runtime, texto, propuesta=propuesta)
+    return _con_mensaje(runtime, texto, propuestas={propuesta["id"]: propuesta})
 
 
 @tool(parse_docstring=True)
@@ -496,8 +496,8 @@ def confirmar_devolucion(runtime: Runtime, propuesta_id: str) -> str | Command[A
         propuesta_id: El identificador que devolvió proponer_devolucion.
     """
     contexto = _contexto(runtime)
-    propuesta = _estado(runtime).get("propuesta")
-    if propuesta is None or propuesta["id"] != propuesta_id:
+    propuesta = (_estado(runtime).get("propuestas") or {}).get(propuesta_id)
+    if propuesta is None:
         return "No hay una propuesta de devolución vigente con ese identificador."
     if propuesta["turno"] >= _estado(runtime).get("turno", 0):
         return (
@@ -511,7 +511,9 @@ def confirmar_devolucion(runtime: Runtime, propuesta_id: str) -> str | Command[A
                 contexto.hoy,
             )  # fmt: skip
     except SolicitudInvalida as error:
-        return _con_mensaje(runtime, f"No se pudo registrar: {error}", propuesta=None)
+        return _con_mensaje(
+            runtime, f"No se pudo registrar: {error}", propuestas={propuesta_id: None}
+        )
     if contexto.iniciar_aprobacion is not None:
         contexto.iniciar_aprobacion(solicitud.id, solicitud.hilo_aprobacion)
     _escribir(runtime, nombre="confirmar_devolucion", solicitud=solicitud.id)
@@ -522,7 +524,7 @@ def confirmar_devolucion(runtime: Runtime, propuesta_id: str) -> str | Command[A
             "monto": pesos(solicitud.monto),
         }
     )
-    return _con_mensaje(runtime, texto, propuesta=None)
+    return _con_mensaje(runtime, texto, propuestas={propuesta_id: None})
 
 
 # --- Traspasos ----------------------------------------------------------------------------

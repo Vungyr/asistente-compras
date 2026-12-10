@@ -7,7 +7,7 @@ es un error del sistema, no un resultado: `verificar` lanza una excepción.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 from functools import cache
@@ -121,7 +121,9 @@ def normalizar_categoria(texto: str) -> str:
     for categoria, nombres in _sinonimos()["categorias"].items():
         if buscado in {clave_tipeo(categoria), *(clave_tipeo(n) for n in nombres)}:
             return str(categoria)
-    raise FiltroInvalido(f"Categoría desconocida: {texto!r}. Opciones: {', '.join(categorias())}")
+    raise FiltroInvalido(
+        f"No hay una categoría llamada «{texto}». Las categorías son {', '.join(categorias())}."
+    )
 
 
 def expandir_consulta(texto: str) -> str:
@@ -131,12 +133,37 @@ def expandir_consulta(texto: str) -> str:
     return " ".join([texto, *extra]).strip()
 
 
+_NOMBRES_DE_RANGOS = {
+    "precio_min": "el precio mínimo",
+    "precio_max": "el precio máximo",
+    "ancho_max": "el ancho máximo",
+    "alto_max": "el alto máximo",
+    "profundidad_max": "la profundidad máxima",
+    "capacidad_min": "la capacidad mínima",
+    "capacidad_max": "la capacidad máxima",
+    "pulgadas_min": "el mínimo de pulgadas",
+    "pulgadas_max": "el máximo de pulgadas",
+    "ram_min": "la RAM mínima",
+}
+
+
+def _nombre(campo: str) -> str:
+    return _NOMBRES_DE_RANGOS.get(campo, campo)
+
+
+def _lista(valores: Iterable[object]) -> str:
+    return ", ".join(sorted(str(v) for v in valores))
+
+
 def crear_filtros(datos: Mapping[str, Any], marcas: Sequence[str] = ()) -> Filtros:
     """Valida y normaliza las condiciones que llegan de la herramienta o de la página."""
     conocidos = set(Filtros.__dataclass_fields__)
     desconocidos = set(datos) - conocidos
     if desconocidos:
-        raise FiltroInvalido(f"Condiciones desconocidas: {sorted(desconocidos)}")
+        raise FiltroInvalido(
+            f"Estas condiciones no existen: {_lista(desconocidos)}. Las condiciones válidas son "
+            f"{_lista(conocidos)}."
+        )
     valores = {k: v for k, v in datos.items() if v not in (None, "", [], ())}
     if "categoria" in valores:
         valores["categoria"] = normalizar_categoria(str(valores["categoria"]))
@@ -144,24 +171,33 @@ def crear_filtros(datos: Mapping[str, Any], marcas: Sequence[str] = ()) -> Filtr
         por_clave = {clave_tipeo(m): m for m in marcas}
         marca = por_clave.get(clave_tipeo(str(valores["marca"])))
         if marcas and marca is None:
-            raise FiltroInvalido(f"Marca desconocida: {valores['marca']!r}")
+            raise FiltroInvalido(
+                f"La tienda no vende la marca «{valores['marca']}». Las marcas son "
+                f"{', '.join(sorted(marcas))}."
+            )
         valores["marca"] = marca or valores["marca"]
     if "etiquetas" in valores:
         etiquetas = tuple(dict.fromkeys(str(e) for e in valores["etiquetas"]))
         invalidas = set(etiquetas) - ETIQUETAS_VALIDAS
         if invalidas:
-            raise FiltroInvalido(f"Características desconocidas: {sorted(invalidas)}")
+            raise FiltroInvalido(
+                f"Estas características no existen: {_lista(invalidas)}. Las características "
+                f"son {_lista(ETIQUETAS_VALIDAS)}."
+            )
         valores["etiquetas"] = etiquetas
     for nombre in _RANGOS:
         if nombre in valores:
             numero = float(valores[nombre])
             if numero < 0:
-                raise FiltroInvalido(f"{nombre} no puede ser negativo")
+                raise FiltroInvalido(f"{_nombre(nombre).capitalize()} no puede ser negativo.")
             valores[nombre] = int(numero) if nombre in ("precio_min", "precio_max") else numero
     for menor, mayor in (("precio_min", "precio_max"), ("capacidad_min", "capacidad_max"),
                          ("pulgadas_min", "pulgadas_max")):  # fmt: skip
         if menor in valores and mayor in valores and valores[menor] > valores[mayor]:
-            raise FiltroInvalido(f"{menor} es mayor que {mayor}")
+            raise FiltroInvalido(
+                f"{_nombre(menor).capitalize()} es mayor que {_nombre(mayor)}; no puede haber "
+                "resultados."
+            )
     return Filtros(**valores)
 
 

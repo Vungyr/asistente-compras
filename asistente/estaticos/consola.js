@@ -1,6 +1,6 @@
 // Consola del asistente: ingreso con un cliente de prueba, chat por eventos, carrito,
 // registro de pasos y avisos de la tienda.
-import { dolares, el, esqueleto, markdown, nombreDeDocumento, numero, pedir, detalle } from "/estaticos/comun.js";
+import { SIN_CONEXION, dolares, el, esqueleto, markdown, nombreDeDocumento, numero, pedir, detalle } from "/estaticos/comun.js";
 
 const principal = document.getElementById("principal");
 const barraSesion = document.getElementById("sesion");
@@ -19,7 +19,8 @@ let turnos = 0;
 
 // --- Ingreso ----------------------------------------------------------------------------
 
-async function mostrarIngreso() {
+// `aviso` explica por qué se volvió al ingreso, por ejemplo una sesión vencida.
+async function mostrarIngreso(aviso = "") {
   detenerAvisos();
   barraSesion.hidden = true;
   const { ok, datos } = await pedir("/clientes-de-prueba");
@@ -27,7 +28,10 @@ async function mostrarIngreso() {
   const ayuda = el("p", { class: "ayuda", role: "status" });
   if (!ok) {
     ayuda.classList.add("ayuda--error");
-    ayuda.textContent = detalle(datos, "No se pudieron cargar los clientes de prueba. Revisar que la base esté en pie.");
+    ayuda.textContent = `No se pudieron cargar los clientes de prueba. ${detalle(datos)}`;
+  } else if (aviso) {
+    ayuda.classList.add("ayuda--error");
+    ayuda.textContent = aviso;
   }
   for (const cliente of ok ? datos : []) {
     const boton = el(
@@ -72,7 +76,7 @@ async function entrar(cliente, boton, ayuda) {
   boton.disabled = false;
   if (!ok) {
     ayuda.classList.add("ayuda--error");
-    ayuda.textContent = detalle(datos, "No se pudo iniciar la sesión.");
+    ayuda.textContent = `No se pudo entrar como ${cliente.nombre}. ${detalle(datos)}`;
     return;
   }
   mostrarConsola({ ...datos, usuario: cliente.usuario, sugerencias: cliente.sugerencias });
@@ -117,7 +121,7 @@ function mostrarConsola(sesion) {
     conversacion.append(chatApagado());
     texto.disabled = true;
     enviar.disabled = true;
-    ayuda.textContent = "El chat está apagado: falta la credencial del modelo.";
+    ayuda.textContent = "El chat está apagado porque falta la credencial del modelo en el archivo .env.";
   } else {
     conversacion.append(bienvenida(sesion, (sugerencia) => { texto.value = sugerencia; redactor.requestSubmit(); }));
   }
@@ -179,6 +183,7 @@ async function enviarMensaje(mensaje, ui) {
   const turno = { numero: ++turnos, hora: new Date(), pasos: [], uso: null, tarjeta: false };
   let textoRespuesta = "";
   let huboError = false;
+  let terminado = false;
 
   try {
     const r = await fetch("/mensajes", {
@@ -188,7 +193,7 @@ async function enviarMensaje(mensaje, ui) {
     });
     if (!r.ok) {
       const datos = await r.json().catch(() => null);
-      if (r.status === 401) { mostrarIngreso(); return; }
+      if (r.status === 401) { terminado = true; mostrarIngreso(detalle(datos)); return; }
       throw new Error(detalle(datos));
     }
     const lector = r.body.getReader();
@@ -216,6 +221,8 @@ async function enviarMensaje(mensaje, ui) {
           turno.uso = datos;
         } else if (nombre === "carrito") {
           pintarCarrito(carrito, datos);
+        } else if (nombre === "fin") {
+          terminado = true;
         } else if (nombre === "error") {
           huboError = true;
           respuesta.after(el("p", { class: "mensaje error", role: "alert" }, datos.texto));
@@ -224,13 +231,25 @@ async function enviarMensaje(mensaje, ui) {
     }
   } catch (error) {
     huboError = true;
-    respuesta.after(el("p", { class: "mensaje error", role: "alert" }, error.message || "No se pudo enviar el mensaje."));
+    // fetch avisa una conexión cortada con un TypeError en inglés ("network error", "Failed to fetch").
+    const motivo = error instanceof TypeError
+      ? (textoRespuesta ? "La conexión con el servidor se cortó en medio de la respuesta. Revisa que siga en marcha y vuelve a enviar el mensaje." : SIN_CONEXION)
+      : error.message || detalle(null);
+    respuesta.after(el("p", { class: "mensaje error", role: "alert" }, motivo));
   } finally {
+    if (!huboError && !terminado) {
+      huboError = true;
+      respuesta.after(el("p", { class: "mensaje error", role: "alert" }, "La respuesta se cortó antes de terminar. Vuelve a enviar el mensaje."));
+    }
     if (!textoRespuesta) respuesta.remove();
+    // Sin respuesta, el mensaje vuelve al cuadro de texto para reenviarlo con Enter.
+    if (huboError && !textoRespuesta && !texto.value) texto.value = mensaje;
     enviar.disabled = false;
     enviar.removeAttribute("aria-busy");
     conversacion.removeAttribute("aria-busy");
-    ayuda.textContent = huboError ? "Puedes volver a enviar el mensaje." : "Enter envía; Mayús y Enter agrega una línea.";
+    ayuda.textContent = !huboError ? "Enter envía; Mayús y Enter agrega una línea."
+      : textoRespuesta ? "Puedes volver a escribir el mensaje y enviarlo."
+      : "Tu mensaje quedó en el cuadro; Enter lo vuelve a enviar.";
     texto.focus();
     bajarAlFinal(conversacion);
   }
@@ -323,10 +342,10 @@ function barraDeTiempos(ms) {
 
 async function actualizarCarrito(carrito) {
   const { ok, estado, datos } = await pedir("/carrito");
-  if (estado === 401) { mostrarIngreso(); return; }
+  if (estado === 401) { mostrarIngreso(detalle(datos)); return; }
   if (!ok) {
     carrito.replaceChildren(el("h2", { id: "titulo-carrito" }, "Carrito"),
-      el("p", { class: "error", role: "alert" }, "No se pudo leer el carrito. Revisar que la base esté en pie."),
+      el("p", { class: "error", role: "alert" }, `No se pudo leer el carrito. ${detalle(datos)}`),
       el("button", { class: "btn btn--quieto", type: "button", onclick: () => actualizarCarrito(carrito) }, "Reintentar"));
     return;
   }

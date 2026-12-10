@@ -14,6 +14,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel, Field
 
 from asistente.conversacion import Chat, Sesion, Sesiones
+from asistente.errores import mensaje_para_el_chat, registro
 from asistente.herramientas import resumen_de_carrito
 from asistente.recursos import Recursos
 from tienda import carrito, devoluciones
@@ -84,7 +85,11 @@ def _sesiones(request: Request) -> Sesiones:
 def _sesion(request: Request, sesion_id: str | None) -> Sesion:
     sesion = _sesiones(request).buscar(sesion_id)
     if sesion is None:
-        raise HTTPException(401, "Hace falta iniciar sesión.")
+        raise HTTPException(
+            401,
+            "La sesión no existe o venció; pasa cuando se reinicia la aplicación. Elige un "
+            "cliente para volver a entrar.",
+        )
     return sesion
 
 
@@ -137,7 +142,7 @@ def iniciar_sesion(credenciales: Credenciales, request: Request, response: Respo
         _recursos(request).pool, credenciales.usuario, credenciales.clave
     )
     if sesion is None:
-        raise HTTPException(401, "Usuario o clave incorrectos.")
+        raise HTTPException(401, "El usuario o la clave no coinciden con un cliente de prueba.")
     response.set_cookie(COOKIE, sesion.id, httponly=True, samesite="strict")
     return _datos_de_sesion(sesion, request)
 
@@ -148,10 +153,20 @@ def cerrar_sesion(request: Request, response: Response, sesion: str | None = Coo
     response.delete_cookie(COOKIE)
 
 
+def _evento(nombre: str, datos: dict[str, Any]) -> str:
+    return f"event: {nombre}\ndata: {json.dumps(datos, ensure_ascii=False)}\n\n"
+
+
 def _sse(eventos: Iterator[tuple[str, dict[str, Any]]]) -> Iterator[str]:
-    for nombre, datos in eventos:
-        yield f"event: {nombre}\ndata: {json.dumps(datos, ensure_ascii=False)}\n\n"
-    yield "event: fin\ndata: {}\n\n"
+    """Pasa los eventos a text/event-stream. Un error a mitad de camino sale como evento: la
+    respuesta HTTP ya empezó y cortarla deja al navegador con un error de red sin explicación."""
+    try:
+        for nombre, datos in eventos:
+            yield _evento(nombre, datos)
+    except Exception as error:
+        registro.error("Falló el envío de eventos", exc_info=error)
+        yield _evento("error", {"texto": mensaje_para_el_chat(error)})
+    yield _evento("fin", {})
 
 
 @rutas.post("/mensajes")
@@ -164,11 +179,15 @@ def enviar_mensaje(
     if chat is None:
         raise HTTPException(
             503,
-            "El chat está deshabilitado porque falta la credencial del modelo en el archivo "
-            ".env. El buscador funciona igual.",
+            "El chat está apagado porque falta ANTHROPIC_API_KEY u OPENAI_API_KEY en el archivo "
+            ".env. El Inspector RAG funciona igual.",
         )
     if not chat.limite.permitir(actual.cliente_id):
-        raise HTTPException(429, "Se alcanzó el límite de mensajes por minuto. Esperar un momento.")
+        raise HTTPException(
+            429,
+            f"Llegaste al límite de {chat.limite.por_minuto} mensajes por minuto. Espera unos "
+            "segundos y vuelve a enviar el mensaje.",
+        )
     return StreamingResponse(
         _sse(chat.turno(actual, mensaje.texto)),
         media_type="text/event-stream",
@@ -232,11 +251,11 @@ def resolver_solicitud(solicitud_id: int, decision: Decision, request: Request) 
             "SELECT hilo_aprobacion FROM solicitudes_devolucion WHERE id = %s", (solicitud_id,)
         ).fetchone()
     if fila is None:
-        raise HTTPException(404, "La solicitud no existe.")
+        raise HTTPException(404, "Esa solicitud no existe. Actualiza la lista.")
     try:
         aviso = request.app.state.aprobaciones.resolver(
             solicitud_id, fila[0], aprobar, decision.motivo
         )
     except SolicitudInvalida as error:
-        raise HTTPException(409, str(error)) from error
+        raise HTTPException(409, f"{error}. Actualiza la lista para ver su estado.") from error
     return {"aviso": aviso}
