@@ -155,9 +155,21 @@ CREATE TABLE IF NOT EXISTS solicitudes_devolucion (
 CREATE TABLE IF NOT EXISTS avisos (
     id           serial PRIMARY KEY,
     cliente_id   integer NOT NULL REFERENCES clientes (id),
-    solicitud_id integer NOT NULL REFERENCES solicitudes_devolucion (id),
+    solicitud_id integer REFERENCES solicitudes_devolucion (id),
     texto        text NOT NULL,
     creado_en    timestamptz NOT NULL DEFAULT now(),
     leido_en     timestamptz
 );
+-- Un aviso es de una solicitud de devolución o de un pedido. Las bases creadas antes de los
+-- avisos de pedidos se ponen al día aquí, sin perder datos.
+ALTER TABLE avisos ALTER COLUMN solicitud_id DROP NOT NULL;
+ALTER TABLE avisos ADD COLUMN IF NOT EXISTS pedido_id integer REFERENCES pedidos (id);
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'avisos_de_una_cosa') THEN
+        ALTER TABLE avisos ADD CONSTRAINT avisos_de_una_cosa
+            CHECK (num_nonnulls(solicitud_id, pedido_id) = 1);
+    END IF;
+END
+$$;
 CREATE INDEX IF NOT EXISTS avisos_sin_leer ON avisos (cliente_id) WHERE leido_en IS NULL;

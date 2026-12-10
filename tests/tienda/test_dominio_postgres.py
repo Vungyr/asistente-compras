@@ -189,6 +189,76 @@ def test_si_no_alcanza_el_stock_no_cambia_nada(con: psycopg.Connection) -> None:
     assert len(carrito.ver(con, tomas).lineas) == 2
 
 
+# --- Despacho y entrega (panel del operador) ---
+
+
+def test_el_operador_despacha_y_entrega_y_el_cliente_recibe_los_avisos(
+    con: psycopg.Connection,
+) -> None:
+    tomas = cliente(con, "tomas")
+    carrito.agregar(con, tomas, "CC-CAF-003")
+    compra = compras.finalizar(con, tomas, carrito.ver(con, tomas).total, HOY)
+    despachar = {p.numero: p for p in pedidos.pedidos_para_despachar(con)}
+    nuevo = despachar[compra.numero]
+    assert (nuevo.cliente, nuevo.estado, nuevo.total) == ("Tomás", "preparando", compra.total)
+    assert nuevo.productos == [(1, "Cafetera de cápsulas Brisel BR-CF322N")]
+    # El pedido en camino de Martín también está, después de los que hay que preparar.
+    assert [p.estado for p in despachar.values()] == sorted(
+        (p.estado for p in despachar.values()), key=lambda e: e == "en_camino"
+    )
+    assert "en_camino" in {p.estado for p in despachar.values()}
+
+    en_camino = pedidos.avanzar(con, compra.numero, "preparando", HOY)
+    assert en_camino == f"Tu pedido {compra.numero} está en camino."
+    entregado = pedidos.avanzar(con, compra.numero, "en_camino", HOY + timedelta(days=2))
+    assert "fue entregado" in entregado and "10 días" in entregado
+    assert [texto for _, texto in devoluciones.avisos_sin_leer(con, tomas)] == [
+        en_camino,
+        entregado,
+    ]
+    pedido = pedidos.pedido_del_cliente(con, tomas, compra.numero)
+    assert pedido is not None
+    assert (pedido.estado, pedido.fecha_entrega) == ("entregado", HOY + timedelta(days=2))
+    assert compra.numero not in {p.numero for p in pedidos.pedidos_para_despachar(con)}
+    # Ya entregado, se puede pedir la devolución.
+    evaluacion = devoluciones.evaluar(
+        con, tomas, compra.numero, "CC-CAF-003", HOY + timedelta(days=3)
+    )
+    assert evaluacion.situacion is Situacion.SE_PUEDE
+
+
+def test_un_pedido_avanza_de_a_un_paso_y_sin_pisar_otro_cambio(
+    con: psycopg.Connection,
+) -> None:
+    [martin] = [p for p in pedidos.pedidos_para_despachar(con) if p.cliente == "Martín"]
+    assert martin.estado == "en_camino"
+    # Otro operador lo vio en preparación: ya cambió, no se toca.
+    with pytest.raises(pedidos.CambioInvalido, match="ya cambió: ahora está en camino"):
+        pedidos.avanzar(con, martin.numero, "preparando", HOY)
+    pedidos.avanzar(con, martin.numero, "en_camino", HOY)
+    with pytest.raises(pedidos.CambioInvalido, match="ya cambió: ahora está entregado"):
+        pedidos.avanzar(con, martin.numero, "en_camino", HOY)
+    with pytest.raises(pedidos.CambioInvalido, match="ya fue entregado"):
+        pedidos.avanzar(con, martin.numero, "entregado", HOY)
+    with pytest.raises(pedidos.PedidoInexistente):
+        pedidos.avanzar(con, "P-99999", "preparando", HOY)
+
+
+def test_una_base_vieja_acepta_avisos_de_pedidos(con: psycopg.Connection) -> None:
+    from busqueda.base import crear_esquema
+
+    con.execute("ALTER TABLE avisos DROP CONSTRAINT avisos_de_una_cosa")
+    con.execute("ALTER TABLE avisos DROP COLUMN pedido_id")
+    con.execute("ALTER TABLE avisos ALTER COLUMN solicitud_id SET NOT NULL")
+    con.commit()
+    crear_esquema(con)
+    crear_esquema(con)  # se puede correr de nuevo
+    [martin] = [p for p in pedidos.pedidos_para_despachar(con) if p.cliente == "Martín"]
+    assert "fue entregado" in pedidos.avanzar(con, martin.numero, "en_camino", HOY)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        con.execute("INSERT INTO avisos (cliente_id, texto) VALUES (1, 'sin dueño')")
+
+
 # --- Pedidos y recomendaciones ---
 
 

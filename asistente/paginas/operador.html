@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Panel del operador de Casa Corriente: solicitudes de devolución pendientes y resueltas.">
+<meta name="description" content="Panel del operador de Casa Corriente: pedidos para despachar y solicitudes de devolución.">
 <title>Panel del operador de Casa Corriente</title>
 <link rel="preload" href="/estaticos/fuentes/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estaticos/app.css">
@@ -23,12 +23,21 @@
 </header>
 <main class="container pantalla">
   <div class="pantalla__cabeza">
-    <h1>Solicitudes de devolución</h1>
+    <h1>Panel del operador</h1>
     <button class="btn btn--quieto" type="button" id="actualizar">Actualizar</button>
   </div>
-  <p class="lead">Lo usa una persona de la tienda. El asistente nunca aprueba una devolución: cuando el cliente la confirma en el chat, queda aquí esperando una decisión, y la respuesta le llega al cliente como un aviso en su chat.</p>
-  <p class="nota">Los días, el plazo y el monto los calcula el sistema. La lista se actualiza sola cada 10 segundos. En esta demostración el panel no tiene usuario propio.</p>
-  <section id="solicitudes" aria-live="polite" aria-label="Solicitudes"></section>
+  <p class="lead">Lo usa una persona de la tienda: despacha y entrega los pedidos, y decide las devoluciones. El asistente no hace ninguna de las dos cosas. Cada cambio le llega al cliente como un aviso en su chat.</p>
+  <p class="nota">Las listas se actualizan solas cada 10 segundos. En esta demostración el panel no tiene usuario propio.</p>
+  <section class="operador__seccion" aria-labelledby="titulo-pedidos">
+    <h2 id="titulo-pedidos">Pedidos para despachar</h2>
+    <p class="nota">Cada pedido avanza un paso por vez: de en preparación a en camino, y de en camino a entregado. Al entregarlo empiezan los 10 días para pedir una devolución.</p>
+    <div id="pedidos" aria-live="polite"></div>
+  </section>
+  <section class="operador__seccion" aria-labelledby="titulo-solicitudes">
+    <h2 id="titulo-solicitudes">Solicitudes de devolución</h2>
+    <p class="nota">Los días, el plazo y el monto los calcula el sistema.</p>
+    <div id="solicitudes" aria-live="polite"></div>
+  </section>
 </main>
 <script type="module" src="/estaticos/operador.js"></script>
 </body>

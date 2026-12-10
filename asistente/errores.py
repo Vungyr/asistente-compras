@@ -81,6 +81,7 @@ _CAMPOS = {
     "motivo": "el motivo",
     "limite": "el límite",
     "total": "el total",
+    "desde": "el estado del pedido",
 }
 
 

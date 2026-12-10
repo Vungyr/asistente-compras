@@ -176,9 +176,16 @@ span.tiempos__modelo { background: var(--color-muted); }
 .cliente span { display: block; font-size: var(--text-sm); color: var(--color-ink-2); }
 
 /* Operador */
-.pantalla { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(--space-2xl); }
+.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding-block: var(--space-xl) var(--space-2xl); }
 .pantalla__cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md); }
 .pantalla__cabeza h1 { font-size: var(--text-2xl); }
+.operador__seccion { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+.operador__seccion h2 { font-size: var(--text-xl); font-weight: 500; }
+.operador__seccion > .nota { max-width: 75ch; }
+.vacio h3 { font-size: var(--text-md); font-weight: 500; }
+.productos { display: grid; gap: var(--space-3xs); margin: 0; padding: 0; list-style: none; }
+td .acciones { margin-top: var(--space-xs); }
+.operador__seccion tbody tr:last-child td { border-bottom: 0; }
 details summary { cursor: pointer; color: var(--color-ink-2); }
 details summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 details p { margin-top: var(--space-xs); white-space: pre-wrap; max-width: 75ch; }

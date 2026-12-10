@@ -272,3 +272,20 @@ def test_quitar_desde_el_panel_y_finalizar_la_compra(cliente: TestClient) -> Non
 
     negativo = cliente.post("/compras", json={"total": -5})
     assert negativo.status_code == 422
+
+
+def test_el_operador_despacha_y_entrega_desde_el_panel(cliente: TestClient) -> None:
+    [martin] = [p for p in cliente.get("/operador/pedidos").json() if p["cliente"] == "Martín"]
+    assert martin["estado"] == "en_camino" and martin["productos"] and martin["total"] > 0
+    numero = martin["numero"]
+    ruta = f"/operador/pedidos/{numero}"
+    viejo = cliente.post(ruta, json={"desde": "preparando"})
+    assert viejo.status_code == 409 and "ya cambió" in viejo.json()["detail"]
+    assert cliente.post(ruta, json={"desde": "entregado"}).status_code == 422
+    assert cliente.post("/operador/pedidos/P-99999", json={"desde": "en_camino"}).status_code == 404
+
+    hecho = cliente.post(ruta, json={"desde": "en_camino"})
+    assert hecho.status_code == 200 and "fue entregado" in hecho.json()["aviso"]
+    assert numero not in {p["numero"] for p in cliente.get("/operador/pedidos").json()}
+    entrar(cliente, "martin")
+    assert [a["texto"] for a in cliente.get("/avisos").json()] == [hecho.json()["aviso"]]

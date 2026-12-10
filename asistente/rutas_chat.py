@@ -1,4 +1,5 @@
-"""Rutas del chat, del carrito, de los avisos y del panel del operador."""
+"""Rutas del chat, del carrito, de los avisos y del panel del operador (pedidos y
+devoluciones)."""
 
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from asistente.errores import mensaje_para_el_chat, registro
 from asistente.grafo import texto_del_cliente
 from asistente.herramientas import normalizar_sku
 from asistente.recursos import Recursos
-from tienda import carrito, compras, devoluciones
+from tienda import carrito, compras, devoluciones, pedidos
 from tienda.carrito import pesos
 from tienda.devoluciones import SolicitudInvalida
 
@@ -71,6 +72,10 @@ class Confirmacion(BaseModel):
 
 class Mensaje(BaseModel):
     texto: str = Field(min_length=1, max_length=MAXIMO_DE_CARACTERES)
+
+
+class Avance(BaseModel):
+    desde: Literal["preparando", "en_camino"]  # el estado que vio el operador
 
 
 class Decision(BaseModel):
@@ -300,4 +305,35 @@ def resolver_solicitud(solicitud_id: int, decision: Decision, request: Request) 
         )
     except SolicitudInvalida as error:
         raise HTTPException(409, f"{error}. Actualiza la lista para ver su estado.") from error
+    return {"aviso": aviso}
+
+
+@rutas.get("/operador/pedidos")
+def pedidos_para_despachar(request: Request) -> list[dict]:
+    """Pedidos sin entregar de todos los clientes, para que el operador los despache."""
+    with _recursos(request).pool.connection() as con:
+        filas = pedidos.pedidos_para_despachar(con)
+    return [
+        {
+            "numero": p.numero,
+            "cliente": p.cliente,
+            "estado": p.estado,
+            "fecha_compra": p.fecha_compra.isoformat(),
+            "productos": [{"cantidad": c, "producto": n} for c, n in p.productos],
+            "total": p.total,
+        }
+        for p in filas
+    ]
+
+
+@rutas.post("/operador/pedidos/{numero}")
+def avanzar_pedido(numero: str, avance: Avance, request: Request) -> dict:
+    """Pasa el pedido al estado siguiente y le avisa al cliente en su chat."""
+    with _recursos(request).pool.connection() as con:
+        try:
+            aviso = pedidos.avanzar(con, numero, avance.desde, _hoy(request))
+        except pedidos.PedidoInexistente as error:
+            raise HTTPException(404, str(error)) from error
+        except pedidos.CambioInvalido as error:
+            raise HTTPException(409, str(error)) from error
     return {"aviso": aviso}
