@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from asistente.conversacion import Chat, Sesion, Sesiones
 from asistente.errores import mensaje_para_el_chat, registro
+from asistente.grafo import texto_del_cliente
 from asistente.herramientas import resumen_de_carrito
 from asistente.recursos import Recursos
 from tienda import carrito, devoluciones
@@ -59,8 +60,8 @@ def _pagina(nombre: str) -> str:
 
 
 class Credenciales(BaseModel):
-    usuario: str
-    clave: str
+    usuario: str = Field(max_length=100)
+    clave: str = Field(max_length=200)
 
 
 class Mensaje(BaseModel):
@@ -69,7 +70,7 @@ class Mensaje(BaseModel):
 
 class Decision(BaseModel):
     decision: Literal["aprobada", "rechazada"]
-    motivo: str | None = None
+    motivo: str | None = Field(None, max_length=500)
 
 
 def _recursos(request: Request) -> Recursos:
@@ -206,7 +207,7 @@ def conversacion(request: Request, sesion: str | None = Cookie(None)) -> list[di
     mensajes = []
     for mensaje in estado.values.get("messages", []):
         if isinstance(mensaje, HumanMessage):
-            mensajes.append({"rol": "cliente", "texto": mensaje.text})
+            mensajes.append({"rol": "cliente", "texto": texto_del_cliente(mensaje)})
         elif isinstance(mensaje, AIMessage) and mensaje.text:
             mensajes.append({"rol": "asistente", "texto": mensaje.text})
     return mensajes

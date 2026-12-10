@@ -15,6 +15,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
+from busqueda.filtros import nombre_del_campo
+
 registro = logging.getLogger("asistente")
 
 BASE_CAIDA = (
@@ -72,13 +74,22 @@ def mensaje_para_el_chat(error: BaseException) -> str:
     )
 
 
-_CAMPOS = {"texto": "el mensaje", "usuario": "el usuario", "clave": "la clave", "limite": "límite"}
+_CAMPOS = {
+    "texto": "el mensaje",
+    "usuario": "el usuario",
+    "clave": "la clave",
+    "motivo": "el motivo",
+    "limite": "el límite",
+    "orden": "el orden",
+    "configuracion": "la configuración",
+}
 
 
 def _mensaje_de_validacion(problema: dict[str, Any]) -> str:
     """Pasa un error de validación de Pydantic (en inglés) a una frase en castellano."""
     ubicacion = [str(p) for p in problema.get("loc", ()) if p not in ("body", "query", "path")]
-    campo = _CAMPOS.get(ubicacion[-1], ubicacion[-1]) if ubicacion else "el pedido"
+    clave = ubicacion[-1] if ubicacion else ""
+    campo = _CAMPOS.get(clave) or nombre_del_campo(clave) if clave else "el pedido"
     tipo = problema.get("type", "")
     contexto = problema.get("ctx") or {}
     if tipo == "missing":
@@ -93,6 +104,9 @@ def _mensaje_de_validacion(problema: dict[str, Any]) -> str:
         return f"{campo.capitalize()} tiene que ser {contexto.get('ge')} o más."
     if tipo == "less_than_equal":
         return f"{campo.capitalize()} tiene que ser {contexto.get('le')} o menos."
+    if tipo in ("literal_error", "enum"):
+        opciones = str(contexto.get("expected", "")).replace("'", "").replace(" or ", " o ")
+        return f"{campo.capitalize()} tiene que ser {opciones}."
     if tipo == "json_invalid":
         return "El pedido no trae un JSON válido."
     return f"{campo.capitalize()} no tiene un valor válido."

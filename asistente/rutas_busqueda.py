@@ -14,8 +14,10 @@ from busqueda.buscador import (
     HIBRIDA,
     HIBRIDA_CON_REORDENADOR,
     Configuracion,
+    Orden,
     buscar_productos,
     consultar_documentos,
+    descripcion_del_orden,
 )
 from busqueda.filtros import FiltroInvalido, crear_filtros
 
@@ -59,6 +61,7 @@ def api_productos(
     ram_min: int | None = None,
     etiquetas: Annotated[list[str] | None, Query()] = None,
     configuracion: str | None = None,
+    orden: Orden = "relevancia",
     limite: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> dict[str, Any]:
     recursos = _recursos(request)
@@ -76,10 +79,11 @@ def api_productos(
     with recursos.pool.connection() as con:
         resultado = buscar_productos(
             con, texto, filtros, recursos.embeddings, _configuracion(configuracion, HIBRIDA),
-            limite,
+            limite, recursos.reordenador, orden,
         )  # fmt: skip
     return {
         "condiciones_aplicadas": resultado.condiciones_aplicadas,
+        "orden": descripcion_del_orden(texto, orden),
         "productos": [
             {
                 "sku": p.sku,

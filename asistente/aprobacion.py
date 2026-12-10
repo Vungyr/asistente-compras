@@ -78,13 +78,22 @@ class Aprobaciones:
         motivo = (motivo or "").strip() or None
         if not aprobar and motivo is None:
             raise devoluciones.SolicitudInvalida("Para rechazar una solicitud hace falta un motivo")
-        if not self.esperando(hilo):
-            if self._grafo.get_state(_config(hilo)).values:
-                raise devoluciones.SolicitudInvalida("La solicitud ya fue resuelta")
+        decision = Decision(aprobar=aprobar, motivo=motivo)
+        estado = self._grafo.get_state(_config(hilo))
+        if estado.interrupts:
+            resultado = self._grafo.invoke(Command(resume=decision), _config(hilo))
+        elif estado.next == ("registrar",):
+            # Un intento anterior tomó la decisión pero falló al registrarla (por ejemplo, se
+            # cayó la base). La solicitud sigue pendiente: se registra esta decisión.
+            self._grafo.update_state(
+                _config(hilo), {"decision": decision}, as_node="esperar_decision"
+            )
+            resultado = self._grafo.invoke(None, _config(hilo))
+        elif estado.values:
+            raise devoluciones.SolicitudInvalida("La solicitud ya fue resuelta")
+        else:
             self.iniciar(solicitud_id, hilo)
-        resultado = self._grafo.invoke(
-            Command(resume=Decision(aprobar=aprobar, motivo=motivo)), _config(hilo)
-        )
+            resultado = self._grafo.invoke(Command(resume=decision), _config(hilo))
         aviso: str = resultado["aviso"]
         return aviso
 

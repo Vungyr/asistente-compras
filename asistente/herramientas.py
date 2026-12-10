@@ -11,6 +11,7 @@ leen y los devuelven como texto para el modelo.
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from collections.abc import Callable
 from functools import wraps
@@ -24,7 +25,7 @@ from langgraph.types import Command
 from psycopg_pool import PoolTimeout
 
 from asistente.estado import Contexto, EstadoConversacion, Propuesta
-from busqueda.buscador import HIBRIDA, HIBRIDA_CON_REORDENADOR
+from busqueda.buscador import HIBRIDA, HIBRIDA_CON_REORDENADOR, Orden, descripcion_del_orden
 from busqueda.buscador import buscar_productos as buscar
 from busqueda.buscador import consultar_documentos as consultar
 from busqueda.filtros import FiltroInvalido, crear_filtros
@@ -53,6 +54,21 @@ SIN_BASE = (
     "que no puedes consultar el catálogo ni sus pedidos ahora y no menciones productos, "
     "precios ni pedidos."
 )
+
+
+def normalizar_sku(sku: str) -> str:
+    """El modelo a veces copia el SKU en minúsculas o con espacios: "cc-hel-001 "."""
+    return sku.strip().upper()
+
+
+_NUMERO_DE_PEDIDO = re.compile(r"^P?[\s-]*(\d+)$")
+
+
+def normalizar_pedido(numero: str) -> str:
+    """ "p10388", "10388" y "P-10388" son el mismo pedido."""
+    limpio = numero.strip().upper()
+    coincidencia = _NUMERO_DE_PEDIDO.match(limpio)
+    return f"P-{coincidencia.group(1)}" if coincidencia else limpio
 
 
 def _a_texto(datos: Any) -> str:
@@ -120,8 +136,11 @@ def buscar_productos(
     pulgadas_max: float | None = None,
     ram_min: int | None = None,
     etiquetas: list[str] | None = None,
+    orden: Orden = "relevancia",
 ) -> str | Command[Any]:
-    """Busca productos del catálogo que cumplan todas las condiciones.
+    """Busca productos del catálogo que cumplan todas las condiciones. Devuelve hasta tres y
+    dice en qué orden vienen; ese orden es exacto y no hace falta verificarlo con otra
+    búsqueda.
 
     Args:
         texto: Lo que describe el cliente y no es una condición, por ejemplo "silenciosa",
@@ -143,6 +162,9 @@ def buscar_productos(
         ram_min: Memoria RAM mínima en GB, para notebooks.
         etiquetas: Características obligatorias, por ejemplo no_frost, inverter, frio_calor,
             wifi, 4k, oled, cancelacion_ruido, resistente_agua o apto_lavavajillas.
+        orden: relevancia, precio_menor o precio_mayor. Para "el más barato" o "el más
+            económico" usa precio_menor; para "el más caro" o "el mejor que haya",
+            precio_mayor. Sin texto, la relevancia ya ordena del más barato al más caro.
     """
     contexto = _contexto(runtime)
     datos = {
@@ -157,7 +179,7 @@ def buscar_productos(
     except FiltroInvalido as error:
         return f"No se pudo buscar: {error}"
     with contexto.pool.connection() as con:
-        resultado = buscar(con, texto, filtros, contexto.embeddings, HIBRIDA, limite=3)
+        resultado = buscar(con, texto, filtros, contexto.embeddings, HIBRIDA, limite=3, orden=orden)
     _escribir(
         runtime, nombre="buscar_productos", condiciones=resultado.condiciones_aplicadas,
         milisegundos_busqueda=round(resultado.milisegundos, 1),
@@ -166,6 +188,7 @@ def buscar_productos(
     )  # fmt: skip
     respuesta = {
         "condiciones_aplicadas": resultado.condiciones_aplicadas,
+        "orden": descripcion_del_orden(texto, orden),
         "productos": [
             {
                 "sku": p.sku,
@@ -219,11 +242,19 @@ def consultar_documentos(
             medios de pago.
     """
     contexto = _contexto(runtime)
+    if not pregunta.strip():
+        return "La pregunta está vacía. Pregunta de nuevo con las palabras del cliente."
+    sku = normalizar_sku(sku) if sku else None
     with contexto.pool.connection() as con:
         resultado = consultar(
             con, pregunta, contexto.embeddings, contexto.reordenador,
             HIBRIDA_CON_REORDENADOR, sku=sku, solo_politicas=solo_politicas, limite=4,
         )  # fmt: skip
+        existe = (
+            sku is None
+            or bool(resultado.fragmentos)
+            or con.execute("SELECT 1 FROM productos WHERE sku = %s", (sku,)).fetchone() is not None
+        )
     _escribir(
         runtime, nombre="consultar_documentos",
         milisegundos_busqueda=round(
@@ -235,6 +266,8 @@ def consultar_documentos(
             for f in resultado.fragmentos
         ],
     )  # fmt: skip
+    if not existe:
+        return f"No existe un producto con el SKU {sku}. Búscalo con buscar_productos."
     if not resultado.fragmentos:
         return "No se encontraron fragmentos. El dato no figura en las fichas ni en las políticas."
     partes = []
@@ -254,8 +287,9 @@ def comparar_productos(runtime: Runtime, skus: list[str]) -> str:
     Args:
         skus: Los SKU de los productos, entre dos y tres.
     """
+    skus = list(dict.fromkeys(normalizar_sku(s) for s in skus))
     if not 2 <= len(skus) <= 3:
-        return "Para comparar hacen falta dos o tres productos."
+        return "Para comparar hacen falta dos o tres productos distintos."
     with _contexto(runtime).pool.connection() as con:
         filas = con.execute(
             "SELECT sku, nombre, precio, stock, ancho_cm, alto_cm, profundidad_cm, peso_kg, "
@@ -290,7 +324,11 @@ def ver_carrito(runtime: Runtime) -> str:
         return _a_texto(resumen_de_carrito(carrito.ver(con, _contexto(runtime).cliente_id)))
 
 
-def _resultado_de_carrito(agregado: carrito.Agregado, vista: carrito.Carrito) -> str:
+def _resultado_de_carrito(
+    agregado: carrito.Agregado,
+    vista: carrito.Carrito,
+    no_existe: str = "No existe un producto con ese SKU.",
+) -> str:
     textos = {
         carrito.ResultadoDeAgregar.AGREGADO: "Listo.",
         carrito.ResultadoDeAgregar.SIN_STOCK: "No hay stock de ese producto. El carrito no cambió.",
@@ -298,7 +336,7 @@ def _resultado_de_carrito(agregado: carrito.Agregado, vista: carrito.Carrito) ->
             f"Solo hay {agregado.stock} unidades disponibles y en el carrito hay "
             f"{agregado.cantidad_en_carrito}. El carrito no cambió."
         ),
-        carrito.ResultadoDeAgregar.NO_EXISTE: "Ese producto no existe o no está en el carrito.",
+        carrito.ResultadoDeAgregar.NO_EXISTE: no_existe,
     }
     return _a_texto({"resultado": textos[agregado.resultado], "carrito": resumen_de_carrito(vista)})
 
@@ -313,8 +351,13 @@ def agregar_al_carrito(runtime: Runtime, sku: str, cantidad: int = 1) -> str:
         cantidad: Unidades a agregar.
     """
     cliente_id = _contexto(runtime).cliente_id
+    if cantidad < 1:
+        return (
+            "La cantidad a agregar tiene que ser al menos 1. Para bajar la cantidad, usa "
+            "cambiar_cantidad; para sacarlo, quitar_del_carrito."
+        )
     with _contexto(runtime).pool.connection() as con:
-        agregado = carrito.agregar(con, cliente_id, sku, max(1, cantidad))
+        agregado = carrito.agregar(con, cliente_id, normalizar_sku(sku), cantidad)
         return _resultado_de_carrito(agregado, carrito.ver(con, cliente_id))
 
 
@@ -331,8 +374,11 @@ def cambiar_cantidad(runtime: Runtime, sku: str, cantidad: int) -> str:
     if cantidad < 1:
         return "La cantidad tiene que ser al menos 1. Para sacarlo, usa quitar_del_carrito."
     with _contexto(runtime).pool.connection() as con:
-        agregado = carrito.cambiar_cantidad(con, cliente_id, sku, cantidad)
-        return _resultado_de_carrito(agregado, carrito.ver(con, cliente_id))
+        agregado = carrito.cambiar_cantidad(con, cliente_id, normalizar_sku(sku), cantidad)
+        return _resultado_de_carrito(
+            agregado, carrito.ver(con, cliente_id),
+            "Ese producto no está en el carrito. Para sumarlo, usa agregar_al_carrito.",
+        )  # fmt: skip
 
 
 @tool(parse_docstring=True)
@@ -345,7 +391,7 @@ def quitar_del_carrito(runtime: Runtime, sku: str) -> str:
     """
     cliente_id = _contexto(runtime).cliente_id
     with _contexto(runtime).pool.connection() as con:
-        quitado = carrito.quitar(con, cliente_id, sku)
+        quitado = carrito.quitar(con, cliente_id, normalizar_sku(sku))
         vista = carrito.ver(con, cliente_id)
     texto = "Listo." if quitado else "Ese producto no estaba en el carrito."
     return _a_texto({"resultado": texto, "carrito": resumen_de_carrito(vista)})
@@ -394,7 +440,9 @@ def ver_pedido(runtime: Runtime, numero_pedido: str) -> str:
         numero_pedido: Número del pedido, por ejemplo P-10388.
     """
     with _contexto(runtime).pool.connection() as con:
-        pedido = pedidos.pedido_del_cliente(con, _contexto(runtime).cliente_id, numero_pedido)
+        pedido = pedidos.pedido_del_cliente(
+            con, _contexto(runtime).cliente_id, normalizar_pedido(numero_pedido)
+        )
     if pedido is None:
         return "No hay un pedido con ese número en la cuenta del cliente."
     return _a_texto(_pedido_a_dict(pedido))
@@ -410,7 +458,9 @@ def recomendar_para(runtime: Runtime, sku: str | None = None) -> str:
             producto. Sin él, se consideran todas sus compras.
     """
     with _contexto(runtime).pool.connection() as con:
-        resultado = recomendaciones.recomendar(con, _contexto(runtime).cliente_id, sku)
+        resultado = recomendaciones.recomendar(
+            con, _contexto(runtime).cliente_id, normalizar_sku(sku) if sku else None
+        )
     if not resultado.tiene_compras:
         return "El cliente no tiene compras. Ofrécele buscar productos."
     if not resultado.productos:
@@ -454,6 +504,7 @@ def proponer_devolucion(runtime: Runtime, numero_pedido: str, sku: str) -> str |
         sku: SKU del producto a devolver.
     """
     contexto = _contexto(runtime)
+    numero_pedido, sku = normalizar_pedido(numero_pedido), normalizar_sku(sku)
     with contexto.pool.connection() as con:
         evaluacion = devoluciones.evaluar(
             con, contexto.cliente_id, numero_pedido, sku, contexto.hoy

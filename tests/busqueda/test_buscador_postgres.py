@@ -149,3 +149,53 @@ def test_el_modelo_exacto_sigue_primero_aunque_se_reordene(base: psycopg.Connect
         HIBRIDA_CON_REORDENADOR, reordenador=ReordenadorAlReves(),
     )  # fmt: skip
     assert resultado.productos[0].sku == "CC-TEL-007"
+
+
+def test_orden_por_precio_en_los_dos_sentidos(base: psycopg.Connection) -> None:
+    filtros = Filtros(categoria="televisores")
+    todos = buscar_productos(base, "", filtros, MODELO, limite=50).productos
+    precios = sorted(p.datos["precio"] for p in todos)
+    menor = buscar_productos(base, "", filtros, MODELO, limite=3, orden="precio_menor")
+    mayor = buscar_productos(base, "", filtros, MODELO, limite=3, orden="precio_mayor")
+    assert [p.datos["precio"] for p in menor.productos] == precios[:3]
+    assert [p.datos["precio"] for p in mayor.productos] == precios[::-1][:3]
+
+
+def test_con_texto_el_orden_por_precio_pone_primero_lo_que_coincide(
+    base: psycopg.Connection,
+) -> None:
+    from busqueda.buscador import HIBRIDA_CON_REORDENADOR
+
+    resultado = buscar_productos(
+        base, "auriculares que aíslen el ruido del colectivo", Filtros(), MODELO,
+        HIBRIDA_CON_REORDENADOR, limite=60, reordenador=ReordenadorAlReves(),
+        orden="precio_menor",
+    )  # fmt: skip
+    coinciden = [p for p in resultado.productos if p.posiciones]
+    assert resultado.productos[: len(coinciden)] == coinciden
+    assert [p.datos["precio"] for p in coinciden] == sorted(p.datos["precio"] for p in coinciden)
+    assert all(p.puntaje_reordenador is None for p in resultado.productos)
+    assert resultado.milisegundos_reordenador == 0.0
+
+
+def test_la_descripcion_del_orden() -> None:
+    from busqueda.buscador import descripcion_del_orden
+
+    assert descripcion_del_orden("", "relevancia") == "del más barato al más caro"
+    assert descripcion_del_orden("silenciosa", "relevancia") == "por relevancia para el texto"
+    assert descripcion_del_orden("silenciosa", "precio_mayor") == "del más caro al más barato"
+
+
+def test_solo_texto_con_orden_por_precio_deja_al_final_lo_que_no_coincide(
+    base: psycopg.Connection,
+) -> None:
+    from busqueda.buscador import Configuracion
+
+    palabras = Configuracion("palabras", vectores=False, trigramas=False, reordenar=False)
+    resultado = buscar_productos(
+        base, "molinillo", Filtros(categoria="cafeteras"), MODELO, palabras,
+        limite=50, orden="precio_mayor",
+    )  # fmt: skip
+    marcas = [bool(p.posiciones) for p in resultado.productos]
+    assert True in marcas and False in marcas
+    assert marcas == sorted(marcas, reverse=True)

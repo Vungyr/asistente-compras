@@ -15,6 +15,7 @@ const HERRAMIENTAS = {
 };
 
 let temporizadorAvisos = null;
+let alVolver = null;
 let turnos = 0;
 
 // --- Ingreso ----------------------------------------------------------------------------
@@ -370,6 +371,8 @@ function pintarCarrito(carrito, datos) {
 function iniciarAvisos(conversacion) {
   detenerAvisos();
   const consultar = async () => {
+    // Con la pestaña oculta no se pregunta; al volver a verla se consulta enseguida.
+    if (document.hidden) return;
     const { ok, estado, datos } = await pedir("/avisos");
     if (estado === 401) { detenerAvisos(); return; }
     if (!ok) return;
@@ -382,11 +385,15 @@ function iniciarAvisos(conversacion) {
   };
   consultar();
   temporizadorAvisos = setInterval(consultar, AVISOS_CADA_MS);
+  alVolver = () => { if (!document.hidden) consultar(); };
+  document.addEventListener("visibilitychange", alVolver);
 }
 
 function detenerAvisos() {
   if (temporizadorAvisos) clearInterval(temporizadorAvisos);
   temporizadorAvisos = null;
+  if (alVolver) document.removeEventListener("visibilitychange", alVolver);
+  alVolver = null;
 }
 
 // --- Arranque ---------------------------------------------------------------------------

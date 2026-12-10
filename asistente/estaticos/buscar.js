@@ -37,7 +37,9 @@ function rellenar(form, params) {
 }
 
 function hayBusqueda(vista, params) {
-  const claves = [...params.keys()].filter((k) => k !== "vista" && k !== "configuracion" && k !== "politicas");
+  // Un orden por precio solo ya es una búsqueda: el más barato de todo el catálogo.
+  const claves = [...params.keys()].filter((k) => !["vista", "configuracion", "politicas"].includes(k)
+    && !(k === "orden" && params.get(k) === "relevancia"));
   return vista === "documentos" ? params.has("texto") : claves.length > 0;
 }
 
@@ -84,7 +86,7 @@ async function buscarProductos(params) {
   if (!ok) return errorDeBusqueda(datos, estado);
   const contenido = [
     el("h2", {}, datos.productos.length ? `${datos.productos.length} productos` : "Ningún producto cumple todo"),
-    el("p", { class: "nota cifra" }, `En ${numero.format(datos.milisegundos)} ms. Condiciones aplicadas: ${datos.condiciones_aplicadas.join("; ") || "ninguna"}.`),
+    el("p", { class: "nota cifra" }, `En ${numero.format(datos.milisegundos)} ms. Condiciones aplicadas: ${datos.condiciones_aplicadas.join("; ") || "ninguna"}. Orden: ${datos.orden}.`),
   ];
   if (datos.productos.length) {
     contenido.push(tabla(

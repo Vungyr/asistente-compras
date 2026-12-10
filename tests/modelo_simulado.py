@@ -122,7 +122,8 @@ def ultimo_resultado(mensajes: list[BaseMessage], herramienta: str) -> str:
     }
     for mensaje in reversed(mensajes):
         if isinstance(mensaje, ToolMessage) and ids.get(mensaje.tool_call_id) == herramienta:
-            return str(mensaje.content)
+            # `text` une los bloques: el último mensaje llega con la marca de caché.
+            return mensaje.text
     raise AssertionError(f"No hay resultados de {herramienta}")
 
 

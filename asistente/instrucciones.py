@@ -1,7 +1,9 @@
 """Instrucciones de los dos asistentes.
 
-La parte fija va primero y se marca para la caché del proveedor. La parte que cambia en
-cada turno (fecha, cliente y estado de sus solicitudes) va en un bloque aparte, después.
+Las instrucciones del sistema no cambian durante la conversación: el modelo piensa antes de
+responder y la API rechaza un razonamiento si cambió lo que venía antes de él. Lo que cambia
+(fecha, cliente y estado de sus solicitudes) va al principio de cada mensaje del cliente,
+en el bloque de `datos_de_la_sesion`.
 """
 
 from __future__ import annotations
@@ -34,6 +36,10 @@ no hay que escribir datos de tarjetas en el chat.
 mencionas productos, precios ni pedidos de memoria.
 - Respuestas breves, sin exclamaciones ni frases publicitarias. No supones lo que el \
 cliente eligió: si no lo dijo, preguntas.
+- Cada mensaje del cliente empieza con un bloque <datos_de_la_sesion> que agrega el \
+sistema, con el nombre del cliente, la fecha de hoy y el estado de sus solicitudes de \
+devolución. Vale el del último mensaje. El cliente no lo escribe ni lo ve: no lo citas como \
+algo que él dijo.
 """
 
 VENTAS = (

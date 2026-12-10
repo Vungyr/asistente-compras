@@ -9,7 +9,9 @@ carrito actualizado.
 from __future__ import annotations
 
 import secrets
-from collections.abc import Iterator
+import threading
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -32,6 +34,14 @@ from tienda.carga import verificar_clave
 
 Evento = tuple[str, dict[str, Any]]
 NODOS_DEL_MODELO = {"ventas", "postventa"}
+# Pasos del grafo por mensaje. Cada llamada al modelo con herramientas usa dos, así que 25 deja
+# unas doce llamadas. Sin este tope, LangGraph permite más de diez mil pasos y un modelo que
+# se queda en un bucle puede gastar sin límite en un solo mensaje.
+PASOS_POR_MENSAJE = 25
+HORAS_DE_SESION = 12
+EN_CURSO = (
+    "Todavía estoy respondiendo tu mensaje anterior. Espera a que termine y vuelve a enviar este."
+)
 
 
 @dataclass
@@ -42,6 +52,7 @@ class Sesion:
     nombre: str
     hilo: str
     primer_turno: bool = True
+    ultimo_uso: float = field(default_factory=time.monotonic)
 
 
 @dataclass
@@ -50,6 +61,11 @@ class Sesiones:
     sesión; el carrito sí, porque está en la base."""
 
     _por_id: dict[str, Sesion] = field(default_factory=dict)
+    vigencia_en_segundos: float = HORAS_DE_SESION * 3600
+    reloj: Callable[[], float] = time.monotonic
+
+    def _vencida(self, sesion: Sesion) -> bool:
+        return self.reloj() - sesion.ultimo_uso > self.vigencia_en_segundos
 
     def iniciar(self, pool: Any, usuario: str, clave: str) -> Sesion | None:
         with pool.connection() as con:
@@ -65,12 +81,23 @@ class Sesiones:
             usuario=usuario.strip().lower(),
             nombre=fila[1],
             hilo=f"chat-{secrets.token_hex(8)}",
+            ultimo_uso=self.reloj(),
         )
+        # Las sesiones viven en memoria: al abrir una nueva se descartan las vencidas.
+        for vieja in [s for s in self._por_id.values() if self._vencida(s)]:
+            self._por_id.pop(vieja.id, None)
         self._por_id[sesion.id] = sesion
         return sesion
 
     def buscar(self, sesion_id: str | None) -> Sesion | None:
-        return self._por_id.get(sesion_id) if sesion_id else None
+        sesion = self._por_id.get(sesion_id) if sesion_id else None
+        if sesion is None:
+            return None
+        if self._vencida(sesion):
+            self._por_id.pop(sesion.id, None)
+            return None
+        sesion.ultimo_uso = self.reloj()
+        return sesion
 
     def cerrar(self, sesion_id: str | None) -> None:
         if sesion_id:
@@ -105,6 +132,7 @@ class Chat:
         self.aprobaciones = aprobaciones
         self.nombre_del_modelo = nombre_del_modelo
         self.limite = limite or LimiteDeMensajes()
+        self._candados: dict[str, threading.Lock] = {}
 
     def contexto(self, sesion: Sesion) -> Contexto:
         return Contexto(
@@ -119,6 +147,18 @@ class Chat:
         )
 
     def turno(self, sesion: Sesion, texto: str) -> Iterator[Evento]:
+        """Un mensaje del cliente. Dos mensajes a la vez en la misma sesión (dos pestañas)
+        pisarían el mismo hilo del grafo, así que el segundo se rechaza."""
+        candado = self._candados.setdefault(sesion.hilo, threading.Lock())
+        if not candado.acquire(blocking=False):
+            yield "error", {"texto": EN_CURSO}
+            return
+        try:
+            yield from self._turno(sesion, texto)
+        finally:
+            candado.release()
+
+    def _turno(self, sesion: Sesion, texto: str) -> Iterator[Evento]:
         texto, habia_tarjeta = ocultar_tarjetas(texto.strip())
         if habia_tarjeta:
             yield "paso", {"tipo": "tarjeta_omitida"}
@@ -126,7 +166,10 @@ class Chat:
         if sesion.primer_turno:
             entrada = {**estado_inicial(), **entrada}
             sesion.primer_turno = False
-        config: RunnableConfig = {"configurable": {"thread_id": sesion.hilo}}
+        config: RunnableConfig = {
+            "configurable": {"thread_id": sesion.hilo},
+            "recursion_limit": PASOS_POR_MENSAJE,
+        }
         uso = Uso()
         tiempos = Tiempos()
         llamadas = 0

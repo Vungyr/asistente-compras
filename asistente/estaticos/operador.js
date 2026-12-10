@@ -66,7 +66,7 @@ function acciones(s) {
   aprobar.addEventListener("click", () => resolver(s.id, { decision: "aprobada" }, [aprobar, rechazar], mensaje));
   rechazar.addEventListener("click", () => {
     rechazoAbierto = s.id;
-    const motivo = el("input", { class: "entrada", name: "motivo", "aria-label": `Motivo del rechazo de ${s.producto}`, placeholder: "Por qué se rechaza", autocomplete: "off", "aria-describedby": `ayuda-${s.id}` });
+    const motivo = el("input", { class: "entrada", name: "motivo", "aria-label": `Motivo del rechazo de ${s.producto}`, placeholder: "Por qué se rechaza", maxlength: "500", autocomplete: "off", "aria-describedby": `ayuda-${s.id}` });
     const confirmar = el("button", { class: "btn btn--quieto", type: "submit" }, "Confirmar rechazo");
     const cancelar = el("button", { class: "btn btn--quieto", type: "button" }, "Cancelar");
     mensaje.id = `ayuda-${s.id}`;

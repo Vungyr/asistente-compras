@@ -73,7 +73,10 @@ def _cliente() -> TestClient:
         ({"json": {"texto": ""}}, "El mensaje está vacío."),
         ({"json": {"texto": "demasiado"}}, "El mensaje supera los 5 caracteres."),
         ({"json": {}}, "Falta el mensaje."),
-        ({"json": {"texto": "hola"}, "params": {"limite": "x"}}, "Límite tiene que ser un número."),
+        (
+            {"json": {"texto": "hola"}, "params": {"limite": "x"}},
+            "El límite tiene que ser un número.",
+        ),
         ({"content": "{", "headers": {"Content-Type": "application/json"}}, "JSON válido"),
     ],
 )

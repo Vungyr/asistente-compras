@@ -41,6 +41,13 @@
       <label class="campo"><span>Capacidad mínima</span><input class="entrada" name="capacidad_min" type="number" min="0" step="any" inputmode="decimal"></label>
       <label class="campo"><span>Pulgadas mínimas</span><input class="entrada" name="pulgadas_min" type="number" min="0" step="any" inputmode="decimal"></label>
       <label class="campo"><span>Características, separadas por coma</span><input class="entrada" name="etiquetas" placeholder="no_frost, inverter" autocomplete="off"></label>
+      <label class="campo"><span>Orden</span>
+        <select class="entrada" name="orden">
+          <option value="relevancia">Relevancia</option>
+          <option value="precio_menor">Del más barato al más caro</option>
+          <option value="precio_mayor">Del más caro al más barato</option>
+        </select>
+      </label>
       <label class="campo"><span>Listas</span>
         <select class="entrada" name="configuracion">
           <option value="hibrida">Híbrida</option>

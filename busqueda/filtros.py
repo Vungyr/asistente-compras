@@ -7,6 +7,7 @@ es un error del sistema, no un resultado: `verificar` lanza una excepción.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
@@ -147,7 +148,8 @@ _NOMBRES_DE_RANGOS = {
 }
 
 
-def _nombre(campo: str) -> str:
+def nombre_del_campo(campo: str) -> str:
+    """ "precio_max" pasa a "el precio máximo"; lo que no es un rango queda igual."""
     return _NOMBRES_DE_RANGOS.get(campo, campo)
 
 
@@ -187,16 +189,29 @@ def crear_filtros(datos: Mapping[str, Any], marcas: Sequence[str] = ()) -> Filtr
         valores["etiquetas"] = etiquetas
     for nombre in _RANGOS:
         if nombre in valores:
-            numero = float(valores[nombre])
+            try:
+                numero = float(valores[nombre])
+            except (TypeError, ValueError):
+                raise FiltroInvalido(
+                    f"{nombre_del_campo(nombre).capitalize()} tiene que ser un número."
+                ) from None
+            # NaN pasa todas las comparaciones de Python como falsas y en Postgres es mayor
+            # que cualquier número: el filtro no filtraría nada.
+            if not math.isfinite(numero):
+                raise FiltroInvalido(
+                    f"{nombre_del_campo(nombre).capitalize()} tiene que ser un número finito."
+                )
             if numero < 0:
-                raise FiltroInvalido(f"{_nombre(nombre).capitalize()} no puede ser negativo.")
+                raise FiltroInvalido(
+                    f"{nombre_del_campo(nombre).capitalize()} no puede ser negativo."
+                )
             valores[nombre] = int(numero) if nombre in ("precio_min", "precio_max") else numero
     for menor, mayor in (("precio_min", "precio_max"), ("capacidad_min", "capacidad_max"),
                          ("pulgadas_min", "pulgadas_max")):  # fmt: skip
         if menor in valores and mayor in valores and valores[menor] > valores[mayor]:
+            primero, segundo = nombre_del_campo(menor), nombre_del_campo(mayor)
             raise FiltroInvalido(
-                f"{_nombre(menor).capitalize()} es mayor que {_nombre(mayor)}; no puede haber "
-                "resultados."
+                f"{primero.capitalize()} es mayor que {segundo}; no puede haber resultados."
             )
     return Filtros(**valores)
 

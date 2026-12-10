@@ -35,6 +35,7 @@ class LineaDeCarrito:
     precio: int  # vigente
     precio_al_agregar: int
     subtotal: int
+    stock: int = 0  # vigente
 
     @property
     def precio_cambio(self) -> bool:
@@ -48,12 +49,22 @@ class Carrito:
 
     @property
     def avisos(self) -> list[str]:
-        return [
+        avisos = [
             f"El precio de {linea.nombre} cambió de {pesos(linea.precio_al_agregar)} a "
             f"{pesos(linea.precio)}. El total usa el precio vigente."
             for linea in self.lineas
             if linea.precio_cambio
         ]
+        # El carrito no reserva stock: otro cliente pudo comprar mientras tanto.
+        for linea in self.lineas:
+            if linea.stock == 0:
+                avisos.append(f"{linea.nombre} se quedó sin stock.")
+            elif linea.cantidad > linea.stock:
+                avisos.append(
+                    f"De {linea.nombre} quedan {linea.stock} unidades y en el carrito hay "
+                    f"{linea.cantidad}."
+                )
+        return avisos
 
 
 def pesos(monto: int) -> str:
@@ -130,13 +141,13 @@ def quitar(con: psycopg.Connection, cliente_id: int, sku: str) -> bool:
 
 def ver(con: psycopg.Connection, cliente_id: int) -> Carrito:
     filas = con.execute(
-        "SELECT p.sku, p.nombre, c.cantidad, p.precio, c.precio_al_agregar "
+        "SELECT p.sku, p.nombre, c.cantidad, p.precio, c.precio_al_agregar, p.stock "
         "FROM carritos c JOIN productos p ON p.id = c.producto_id "
         "WHERE c.cliente_id = %s ORDER BY p.sku",
         (cliente_id,),
     ).fetchall()
     lineas = [
-        LineaDeCarrito(sku, nombre, cantidad, precio, al_agregar, precio * cantidad)
-        for sku, nombre, cantidad, precio, al_agregar in filas
+        LineaDeCarrito(sku, nombre, cantidad, precio, al_agregar, precio * cantidad, stock)
+        for sku, nombre, cantidad, precio, al_agregar, stock in filas
     ]
     return Carrito(lineas, sum(linea.subtotal for linea in lineas))

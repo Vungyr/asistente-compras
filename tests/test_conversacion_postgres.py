@@ -222,11 +222,14 @@ def test_dialogo_4_devolucion_con_aprobacion(prueba: Prueba) -> None:  # (16, 17
         pedido = pedidos.pedido_del_cliente(con, lucia.cliente_id, "P-10388")
     assert pedido is not None and pedido.items[0].devolucion == "aprobada"
 
-    # El asistente se entera del estado en las instrucciones del turno siguiente.
+    # El asistente se entera del estado en los datos de la sesión del mensaje siguiente.
     prueba.turno(lucia, "Gracias", responder("De nada."))
-    sistema = prueba.modelo.vistos[-1][0]
-    assert isinstance(sistema, SystemMessage)
-    assert "pedido P-10388: aprobada" in sistema.content[1]["text"]  # type: ignore[index]
+    ultimo = prueba.modelo.vistos[-1][-1]
+    assert isinstance(ultimo, HumanMessage)
+    assert "pedido P-10388: aprobada" in ultimo.content[0]["text"]  # type: ignore[index]
+    # Las instrucciones del sistema no cambiaron en toda la conversación.
+    sistemas = {m[0].content[0]["text"] for m in prueba.modelo.vistos}  # type: ignore[index]
+    assert len(sistemas) == 2  # ventas y postventa, cada una siempre igual
 
 
 def test_dialogo_5_recomendacion_por_historial(prueba: Prueba) -> None:  # (14)
@@ -278,6 +281,7 @@ def test_dos_busquedas_en_el_mismo_mensaje(prueba: Prueba) -> None:
     ]
     skus = [p["sku"] for r in resultados for p in r["productos"]]
     assert {s.split("-")[1] for s in skus} == {"LAV", "TEL"}
+    assert {r["orden"] for r in resultados} == {"del más barato al más caro"}
     assert set(prueba.estado(tomas)["productos_mostrados"]) == set(skus)
     # La conversación sigue andando en el turno siguiente.
     assert texto(prueba.turno(tomas, "gracias", responder("De nada."))) == "De nada."
@@ -412,12 +416,13 @@ def test_el_texto_llega_por_partes_y_el_uso_trae_tiempos_y_costo(prueba: Prueba)
 def test_las_instrucciones_fijas_se_marcan_para_la_cache(prueba: Prueba) -> None:  # (45)
     tomas = prueba.sesion("tomas")
     prueba.turno(tomas, "hola", responder("Hola."))
-    sistema = prueba.modelo.vistos[-1][0]
+    sistema, mensaje = prueba.modelo.vistos[-1]
     assert isinstance(sistema, SystemMessage) and isinstance(sistema.content, list)
-    fijo, dinamico = sistema.content
+    [fijo] = sistema.content
     assert fijo["cache_control"] == {"type": "ephemeral"}  # type: ignore[index]
-    assert "cache_control" not in dinamico  # type: ignore[operator]
-    assert "Tomás" in dinamico["text"]  # type: ignore[index]
+    datos, texto_del_cliente = mensaje.content  # type: ignore[misc]
+    assert datos["text"].startswith("<datos_de_la_sesion>") and "Tomás" in datos["text"]
+    assert texto_del_cliente["text"] == "hola"
 
 
 def test_el_historial_se_recorta_desde_un_mensaje_del_cliente() -> None:

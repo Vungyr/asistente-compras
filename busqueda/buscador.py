@@ -15,7 +15,7 @@ import re
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import psycopg
@@ -38,6 +38,9 @@ from busqueda.texto import clave_tipeo, sin_tildes
 # Un índice aproximado (HNSW) trae los vecinos más cercanos y recién después filtra, así que
 # una búsqueda acotada a un producto o a ciertas condiciones puede perder resultados. Con
 # unos pocos miles de filas, la búsqueda exacta tarda pocos milisegundos.
+
+Orden = Literal["relevancia", "precio_menor", "precio_mayor"]
+ORDENES: tuple[Orden, ...] = ("relevancia", "precio_menor", "precio_mayor")
 
 K_RRF = 60
 LARGO_DE_LISTA = 50
@@ -285,6 +288,27 @@ def _ordenar(
     return ordenados
 
 
+def _por_precio(productos: list[ProductoEncontrado], orden: Orden) -> list[ProductoEncontrado]:
+    """Ordena por precio. Si hubo texto, primero lo que coincide con él y después el resto,
+    así "silenciosa" más barata no trae primero algo barato que no es silencioso."""
+    descendente = orden == "precio_mayor"
+
+    def clave(p: ProductoEncontrado) -> tuple[bool, float, int]:
+        precio = float(p.datos["precio"])
+        return (not p.posiciones, -precio if descendente else precio, p.datos["id"])
+
+    return sorted(productos, key=clave)
+
+
+def descripcion_del_orden(texto: str, orden: Orden) -> str:
+    """Cómo quedó ordenada la lista, en palabras, para que el modelo no tenga que verificarlo."""
+    if orden == "precio_menor" or (orden == "relevancia" and not texto.strip()):
+        return "del más barato al más caro"
+    if orden == "precio_mayor":
+        return "del más caro al más barato"
+    return "por relevancia para el texto"
+
+
 def _condiciones_sueltas(filtros: Filtros) -> list[tuple[str, Filtros]]:
     """Cada condición por separado, con los filtros que quedan al quitarla."""
     sueltas: list[tuple[str, Filtros]] = []
@@ -363,14 +387,24 @@ def buscar_productos(
     config: Configuracion = HIBRIDA,
     limite: int = 10,
     reordenador: Reordenador | None = None,
+    orden: Orden = "relevancia",
 ) -> ResultadoDeProductos:
-    """Busca productos. El reordenador se usa solo en consultas descriptivas."""
+    """Busca productos. El reordenador se usa solo en consultas descriptivas ordenadas por
+    relevancia: con un orden por precio, el precio decide."""
     inicio = time.perf_counter()
     filas = _filas(con, filtros)
     listas = _listas_de_productos(con, texto, filtros, modelo, config)
     ordenados = _ordenar(filas, listas, pesos_de_fusion(texto, config))
+    if orden != "relevancia":
+        ordenados = _por_precio(ordenados, orden)
     reordenamiento = 0.0
-    if config.reordenar and reordenador is not None and es_descriptiva(texto) and listas:
+    if (
+        orden == "relevancia"
+        and config.reordenar
+        and reordenador is not None
+        and es_descriptiva(texto)
+        and listas
+    ):
         inicio_reordenador = time.perf_counter()
         ordenados = _reordenar_productos(texto, ordenados, reordenador)
         reordenamiento = (time.perf_counter() - inicio_reordenador) * 1000
@@ -406,6 +440,10 @@ def consultar_documentos(
     candidatos: int = 20,
 ) -> ResultadoDeDocumentos:
     inicio = time.perf_counter()
+    if not clave_tipeo(texto):
+        # Sin palabras no hay nada que comparar: el vector de un texto vacío da distancias
+        # sin sentido y devolvería fragmentos cualquiera.
+        return ResultadoDeDocumentos([], (time.perf_counter() - inicio) * 1000)
     where, parametros = _alcance(sku, solo_politicas)
     listas: dict[str, list[int]] = {}
     consulta = consulta_de_texto(texto)

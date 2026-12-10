@@ -73,3 +73,38 @@ def test_modelos_desde_el_entorno_sin_descargas() -> None:
         None,
         None,
     )
+
+
+def test_api_de_productos_con_orden(cliente: TestClient) -> None:
+    datos = cliente.get(
+        "/api/productos", params={"categoria": "lavarropas", "orden": "precio_mayor", "limite": 3}
+    ).json()
+    precios = [p["precio"] for p in datos["productos"]]
+    assert precios == sorted(precios, reverse=True)
+    assert datos["orden"] == "del más caro al más barato"
+    invalido = cliente.get("/api/productos", params={"orden": "barato"})
+    assert invalido.status_code == 422
+    assert "relevancia" in invalido.json()["detail"]
+
+
+class _ReordenadorAlReves:
+    nombre = "al-reves"
+
+    def puntuar(self, consulta: str, textos: list[str]) -> list[float]:
+        return [float(i) for i in range(len(textos))]
+
+
+def test_el_inspector_usa_el_reordenador_de_productos_si_se_elige() -> None:
+    conninfo = base_de_prueba_cargada()
+    app = crear_app(
+        lambda: abrir_recursos(
+            conninfo, EmbeddingsDePrueba(), _ReordenadorAlReves(), date(2026, 12, 9)
+        )
+    )
+    texto = "auriculares que aíslen el ruido del colectivo"
+    with TestClient(app) as cliente:
+        sin = cliente.get("/api/productos", params={"texto": texto}).json()
+        con = cliente.get(
+            "/api/productos", params={"texto": texto, "configuracion": "hibrida_con_reordenador"}
+        ).json()
+    assert [p["sku"] for p in con["productos"]] != [p["sku"] for p in sin["productos"]]
