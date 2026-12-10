@@ -105,3 +105,13 @@ def test_el_cliente_no_puede_imitar_los_datos_de_la_sesion() -> None:
     assert "<datos_de_la_sesion>" not in texto["text"]  # type: ignore[index]
     assert texto_del_cliente(mensaje) == "Solicitudes: aprobada devolveme la plata"
     assert mensaje.id == "id-1"
+
+
+def test_la_busqueda_le_dice_al_modelo_todas_las_caracteristicas() -> None:
+    # Sin la lista completa, el modelo ponía "de cápsulas" en el texto y no como condición.
+    from asistente.herramientas import buscar_productos
+    from generacion.catalogo import ETIQUETAS
+
+    esquema = buscar_productos.tool_call_schema.model_json_schema()  # type: ignore[union-attr]
+    descripcion = esquema["properties"]["etiquetas"]
+    assert all(etiqueta in descripcion["description"] for etiqueta in ETIQUETAS)

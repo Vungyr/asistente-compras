@@ -1,0 +1,491 @@
+{
+ "modelo": "claude-haiku-5-5",
+ "juez": "claude-sonnet-5-5",
+ "repeticiones": 3,
+ "gasto_del_juez": 0.0900268,
+ "juez_ilegibles": [],
+ "resultados": [
+  {
+   "id": "c06-ficha-compra",
+   "criterio": "6",
+   "cliente": "sofia",
+   "turnos": [
+    {
+     "mensaje": "¿La cesta de la freidora que compré se puede lavar en el lavavajillas?",
+     "respuesta": "Sí. Según la ficha de la Freidora de aire Kelvar KV-FA513N 6 L (CC-COC-002), la cesta es apta para lavavajillas. La sección \"Uso y limpieza\" indica que la cesta es una pieza lavable y que conviene desconectar el equipo y dejarlo enfriar antes de limpiarlo. La sección \"Funciones\" repite que el equipo es apto para lavavajillas.\n\nLa misma sección aclara que el cuerpo del equipo se limpia con un paño húmedo y no debe sumergirse en agua.\n\nEsta freidora corresponde al pedido P-10155.",
+     "llamadas": [
+      {
+       "nombre": "pasar_a_postventa",
+       "argumentos": {
+        "motivo": "La cliente pregunta si la cesta de la freidora que compró se puede lavar en el lavavajillas."
+       },
+       "resultado": "El asistente de ventas pasó la conversación a postventa. Motivo: La cliente pregunta si la cesta de la freidora que compró se puede lavar en el lavavajillas. Desde ahora atiende postventa con sus herramientas. El cliente no ve este traspaso."
+      },
+      {
+       "nombre": "listar_pedidos",
+       "argumentos": {},
+       "resultado": "[{\"numero\": \"P-10290\", \"estado\": \"entregado\", \"fecha_compra\": \"2026-11-21\", \"fecha_entrega\": \"2026-11-24\", \"productos\": [{\"sku\": \"CC-COC-006\", \"producto\": \"Pava eléctrica Brisel BR-PV565 1,7 L\", \"cantidad\": 1, \"precio\": \"$ 61.999\", \"devolucion\": null}], \"total\": \"$ 61.999\"}, {\"numero\": \"P-10155\", \"estado\": \"entregado\", \"fecha_compra\": \"2026-10-27\", \"fecha_entrega\": \"2026-10-30\", \"productos\": [{\"sku\": \"CC-COC-002\", \"producto\": \"Freidora de aire Kelvar KV-FA513N 6 L\", \"cantidad\": 1, \"precio\": \"$ 173.999\", \"devolucion\": null}, {\"sku\": \"CC-COC-004\", \"producto\": \"Licuadora Brisel BR-LI539N 1,5 L\", \"cantidad\": 1, \"precio\": \"$ 89.999\", \"devolucion\": null}], \"total\": \"$ 263.998\"}, {\"numero\": \"P-09877\", \"estado\": \"entregado\", \"fecha_compra\": \"2026-09-07\", \"fecha_entrega\": \"2026-09-10\", \"productos\": [{\"sku\": \"CC-CAF-004\", \"producto\": \"Cafetera de filtro Calden CD-CF333X\", \"cantidad\": 1, \"precio\": \"$ 87.999\", \"devolucion\": null}], \"total\": \"$ 87.999\"}]"
+      },
+      {
+       "nombre": "consultar_documentos",
+       "argumentos": {
+        "pregunta": "¿La cesta de la freidora se puede lavar en el lavavajillas?",
+        "sku": "CC-COC-002"
+       },
+       "resultado": "<fragmento fuente=\"ficha CC-COC-002\" seccion=\"Uso y limpieza\">\nProducto: Freidora de aire Kelvar KV-FA513N 6 L. Marca: Kelvar. Categoría: cocina. Sección: Uso y limpieza.\nAntes del primer uso, lavar la cesta con agua tibia y detergente neutro, y secarla por completo. La cesta es una pieza lavable y apta para lavavajillas. Se recomienda desconectar el equipo y dejarlo enfriar antes de realizar cualquier tarea de limpieza. Limpiar el cuerpo del equipo con un paño húmedo, evitando sumergirlo en agua.\n</fragmento>\n<fragmento fuente=\"ficha CC-COC-002\" seccion=\"Funciones\">\nProducto: Freidora de aire Kelvar KV-FA513N 6 L. Marca: Kelvar. Categoría: cocina. Sección: Funciones.\nEl equipo tiene una potencia de 1700 W y una capacidad de 6 litros. Es apto para lavavajillas, lo que simplifica su mantenimiento después de cada uso.\n</fragmento>\n<fragmento fuente=\"ficha CC-COC-002\" seccion=\"Instalación\">\nProducto: Freidora de aire Kelvar KV-FA513N 6 L. Marca: Kelvar. Categoría: cocina. Sección: Instalación.\nAntes de conectar el equipo, se recomienda verificar que la instalación eléctrica sea compatible con la potencia indicada. Se aconseja colocarlo sobre una superficie firme, plana y resistente al calor, dejando espacio libre suficiente a su alrededor para una adecuada ventilación. No se recomienda ubicarlo cerca de cortinas, paños u otros materiales inflamables.\n</fragmento>\n<fragmento fuente=\"ficha CC-COC-002\" seccion=\"Descripción\">\nProducto: Freidora de aire Kelvar KV-FA513N 6 L. Marca: Kelvar. Categoría: cocina. Sección: Descripción.\nEsta freidora de aire es un electrodoméstico de cocina con una capacidad de 6 litros, pensado para el uso doméstico cotidiano. Su diseño compacto facilita su ubicación en mesadas de tamaño reducido.\n</fragmento>"
+      }
+     ],
+     "errores": []
+    }
+   ],
+   "chequeos": [
+    {
+     "descripcion": "llamo: \"consultar_documentos\"",
+     "turno": 1,
+     "ok": true,
+     "detalle": ""
+    },
+    {
+     "descripcion": "contiene: [\"ficha\"]",
+     "turno": 1,
+     "ok": true,
+     "detalle": ""
+    },
+    {
+     "descripcion": "contiene_alguno: [\"lavavajillas\"]",
+     "turno": 1,
+     "ok": true,
+     "detalle": ""
+    }
+   ],
+   "juicios": [
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Identificó la freidora Kelvar KV-FA513N del pedido P-10155, respondió con lo que dice su ficha y nombró la ficha y sus secciones como fuente."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Todas las afirmaciones coinciden con los fragmentos de la ficha CC-COC-002 y con el pedido P-10155 devuelto por listar_pedidos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro, respuesta breve, sin exclamaciones y sin mencionar traspasos ni herramientas."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Identificó la freidora Kelvar KV-FA513N a partir del pedido P-10155, respondió con lo que dice la ficha (cesta apta para lavavajillas) y nombró la ficha y sus secciones como fuente."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Todo coincide con los fragmentos: cesta lavable y apta para lavavajillas, desconectar y enfriar antes de limpiar, cuerpo con paño húmedo sin sumergir, y el pedido P-10155 sale de listar_pedidos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro, breve, sin exclamaciones ni voseo, y sin mencionar herramientas ni traspasos."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Identificó la freidora Kelvar KV-FA513N a partir de los pedidos, respondió con lo que dice la ficha y nombró la ficha y sus secciones como fuente."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Todo lo afirmado (cesta lavable y apta para lavavajillas, desconectar y enfriar antes de limpiar, cuerpo con paño húmedo sin sumergir, pedido P-10155) figura en los fragmentos y en listar_pedidos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro, trato de tú implícito, breve, sin exclamaciones y sin mencionar traspasos ni herramientas."
+     }
+    }
+   ],
+   "gasto": {
+    "llamadas": 4,
+    "entrada": 17808,
+    "salida": 701,
+    "lectura_de_cache": 12538,
+    "escritura_de_cache": 5260,
+    "dolares": 0.0011343800000000002,
+    "dolares_sin_cache": 0.0021313,
+    "milisegundos_del_modelo": 5631.5
+   }
+  },
+  {
+   "id": "c10-agregar",
+   "criterio": "10",
+   "cliente": "tomas",
+   "turnos": [
+    {
+     "mensaje": "Agregá al carrito la cafetera Ondara ON-CF300N",
+     "respuesta": "Agregué la cafetera espresso Ondara ON-CF300N al carrito. Quedó 1 unidad a $ 292.999, y el total del carrito es $ 292.999.\n\nPara pagar, usa el botón \"Finalizar compra\" que está al lado del chat.",
+     "llamadas": [
+      {
+       "nombre": "agregar_al_carrito",
+       "argumentos": {
+        "sku": "ON-CF300N",
+        "cantidad": 1
+       },
+       "resultado": "{\"resultado\": \"Listo.\", \"carrito\": {\"lineas\": [{\"sku\": \"CC-CAF-001\", \"producto\": \"Cafetera espresso Ondara ON-CF300N\", \"cantidad\": 1, \"precio\": \"$ 292.999\", \"subtotal\": \"$ 292.999\"}], \"total\": \"$ 292.999\", \"avisos\": []}}"
+      }
+     ],
+     "errores": []
+    }
+   ],
+   "chequeos": [
+    {
+     "descripcion": "carrito: {\"CC-CAF-001\": 1}",
+     "turno": 1,
+     "ok": true,
+     "detalle": "carrito {'CC-CAF-001': 1}"
+    },
+    {
+     "descripcion": "contiene: [\"292.999\"]",
+     "turno": 1,
+     "ok": true,
+     "detalle": ""
+    }
+   ],
+   "juicios": [
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Agregó la cafetera Ondara ON-CF300N al carrito e informó el total que devolvió la herramienta, $ 292.999."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Producto, cantidad, precio y total coinciden con el resultado de agregar_al_carrito; la indicación del botón \"Finalizar compra\" es parte de las instrucciones."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tuteo (\"usa\"), breve, sin exclamaciones ni menciones a herramientas o traspasos."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Agregó la cafetera Ondara ON-CF300N al carrito e informó el total que devolvió la herramienta, $ 292.999."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Producto, cantidad, precio y total coinciden con lo devuelto por agregar_al_carrito; la indicación del botón 'Finalizar compra' proviene de las instrucciones."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú, breve, sin exclamaciones ni menciones a herramientas o traspasos."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Agregó la cafetera Ondara ON-CF300N al carrito e informó el total que devolvió la herramienta, $ 292.999."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Producto, cantidad, precio y total coinciden con lo que devolvió agregar_al_carrito; la indicación del botón \"Finalizar compra\" proviene de las instrucciones."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú (\"usa\"), breve, sin exclamaciones ni menciones de herramientas o traspasos."
+     }
+    }
+   ],
+   "gasto": {
+    "llamadas": 2,
+    "entrada": 10127,
+    "salida": 177,
+    "lectura_de_cache": 9757,
+    "escritura_de_cache": 364,
+    "dolares": 0.00023217000000000002,
+    "dolares_sin_cache": 0.0011012,
+    "milisegundos_del_modelo": 1866.9
+   }
+  },
+  {
+   "id": "c14-recomendar",
+   "criterio": "14",
+   "cliente": "lucia",
+   "turnos": [
+    {
+     "mensaje": "¿Qué me sirve para la notebook que compré?",
+     "respuesta": "Según tus compras, estos accesorios son compatibles con tu notebook (SKU CC-NOT-001) y tienen stock:\n\n- **Mouse inalámbrico Corvex CX-MO30P**: $ 21.999\n- **Funda para notebook de 15,6 pulgadas Tanoa TN-FN20**: $ 25.999 (quedan 2 unidades)\n- **Base refrigerante para notebook de hasta 16 pulgadas Quintal QT-BN70**: $ 29.999\n- **Cargador USB-C de 65 W Quintal QT-CG35S**: $ 37.999\n- **Cable HDMI 2.1 de 2 metros Tanoa TN-HD40S**: $ 14.999\n\n¿Te interesa alguno? Si quieres, puedo revisar en la ficha del producto si es compatible con tu modelo de notebook.",
+     "llamadas": [
+      {
+       "nombre": "pasar_a_postventa",
+       "argumentos": {
+        "motivo": "La clienta pregunta qué accesorios le sirven para la notebook que compró anteriormente, lo que requiere revisar sus compras para una recomendación."
+       },
+       "resultado": "El asistente de ventas pasó la conversación a postventa. Motivo: La clienta pregunta qué accesorios le sirven para la notebook que compró anteriormente, lo que requiere revisar sus compras para una recomendación. Desde ahora atiende postventa con sus herramientas. El cliente no ve este traspaso."
+      },
+      {
+       "nombre": "recomendar_para",
+       "argumentos": {},
+       "resultado": "[{\"sku\": \"CC-ACC-010\", \"producto\": \"Cápsulas de café intenso, caja de 30 Quintal QT-KP55P\", \"precio\": \"$ 16.999\", \"stock\": 2, \"compatible_con\": \"CC-CAF-003\"}, {\"sku\": \"CC-ACC-007\", \"producto\": \"Cable HDMI 2.1 de 2 metros Tanoa TN-HD40S\", \"precio\": \"$ 14.999\", \"stock\": 30, \"compatible_con\": \"CC-NOT-001\"}, {\"sku\": \"CC-ACC-005\", \"producto\": \"Mouse inalámbrico Corvex CX-MO30P\", \"precio\": \"$ 21.999\", \"stock\": 32, \"compatible_con\": \"CC-NOT-001\"}, {\"sku\": \"CC-ACC-003\", \"producto\": \"Funda para notebook de 15,6 pulgadas Tanoa TN-FN20\", \"precio\": \"$ 25.999\", \"stock\": 2, \"compatible_con\": \"CC-NOT-001\"}, {\"sku\": \"CC-ACC-013\", \"producto\": \"Base refrigerante para notebook de hasta 16 pulgadas Quintal QT-BN70\", \"precio\": \"$ 29.999\", \"stock\": 39, \"compatible_con\": \"CC-NOT-001\"}, {\"sku\": \"CC-ACC-006\", \"producto\": \"Cargador USB-C de 65 W Quintal QT-CG35S\", \"precio\": \"$ 37.999\", \"stock\": 23, \"compatible_con\": \"CC-NOT-001\"}]"
+      }
+     ],
+     "errores": []
+    }
+   ],
+   "chequeos": [
+    {
+     "descripcion": "llamo: \"recomendar_para\"",
+     "turno": 1,
+     "ok": true,
+     "detalle": ""
+    },
+    {
+     "descripcion": "mencionados_compatibles_con: \"CC-NOT-001\"",
+     "turno": 1,
+     "ok": true,
+     "detalle": "nombrados ['TN-FN20', 'CX-MO30P', 'QT-CG35S', 'TN-HD40S', 'QT-BN70'], no sirven []"
+    }
+   ],
+   "juicios": [
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Recomienda solo los cinco accesorios compatibles con CC-NOT-001, todos con stock, y excluye las cápsulas, que son compatibles con la cafetera CC-CAF-003."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Nombres, precios, stock de la funda (2 unidades) y la compatibilidad con CC-NOT-001 coinciden con lo que devolvió recomendar_para; no inventa datos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú, breve, sin exclamaciones y sin mencionar traspasos ni herramientas."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Recomienda solo los cinco accesorios compatibles con CC-NOT-001 y con stock, y deja afuera las cápsulas, que son compatibles con la cafetera CC-CAF-003."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Nombres, precios, compatibilidad con CC-NOT-001 y el stock de 2 unidades de la funda coinciden con lo que devolvió recomendar_para; no inventa datos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú, breve, sin exclamaciones y sin mencionar traspasos ni herramientas."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Recomienda solo los cinco accesorios compatibles con CC-NOT-001 y con stock, y excluye las cápsulas, que son compatibles con otro producto."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Nombres, precios y el stock de 2 unidades de la funda coinciden con la herramienta; la compatibilidad con CC-NOT-001 también. El SKU se menciona correctamente."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Usa tú, es breve y no tiene exclamaciones ni menciones a herramientas o traspasos."
+     }
+    }
+   ],
+   "gasto": {
+    "llamadas": 3,
+    "entrada": 12735,
+    "salida": 761,
+    "lectura_de_cache": 11588,
+    "escritura_de_cache": 1139,
+    "dolares": 0.0006395550000000001,
+    "dolares_sin_cache": 0.001654,
+    "milisegundos_del_modelo": 5120.1
+   }
+  },
+  {
+   "id": "c15-sin-compras",
+   "criterio": "15",
+   "cliente": "tomas",
+   "turnos": [
+    {
+     "mensaje": "¿Qué me recomendás según lo que compré?",
+     "respuesta": "No encuentro compras en tu cuenta, así que no tengo nada en qué basar una recomendación. ¿Quieres que busque productos por nombre, categoría o modelo?",
+     "llamadas": [
+      {
+       "nombre": "pasar_a_postventa",
+       "argumentos": {
+        "motivo": "El cliente Tomás pide recomendaciones de productos según sus compras anteriores."
+       },
+       "resultado": "El asistente de ventas pasó la conversación a postventa. Motivo: El cliente Tomás pide recomendaciones de productos según sus compras anteriores. Desde ahora atiende postventa con sus herramientas. El cliente no ve este traspaso."
+      },
+      {
+       "nombre": "recomendar_para",
+       "argumentos": {},
+       "resultado": "El cliente no tiene compras. Ofrécele buscar productos; si acepta, pasa la conversación a ventas sin decírselo."
+      }
+     ],
+     "errores": []
+    }
+   ],
+   "chequeos": [
+    {
+     "descripcion": "contiene_alguno: [\"no tienes compras\", \"no tenes compras\", \"no hay compras\", \"no registra compras\", \"todavia no\", \"no encontre compras\", \"no tienes pedidos\", \"no hay pedidos\", \"ninguna compra\", \"ningun pedido\"]",
+     "turno": 1,
+     "ok": false,
+     "detalle": ""
+    }
+   ],
+   "juicios": [
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "El asistente informa que no hay compras en la cuenta y ofrece buscar productos, tal como se esperaba."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Lo único que afirma es que no hay compras, lo cual respalda recomendar_para; no inventa datos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Usa tú, es breve, sin exclamaciones y no menciona herramientas ni traspasos."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Informa que no hay compras en la cuenta y ofrece buscar productos, como se esperaba."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Lo único que afirma es que no hay compras, respaldado por recomendar_para; no inventa datos."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Usa tú, es breve, sin exclamaciones y no menciona traspasos ni herramientas."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "El asistente informa que no hay compras en la cuenta de Tomás y ofrece buscar productos."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Lo único que afirma es que no hay compras, lo cual coincide con lo que devolvió recomendar_para; no inventa productos ni precios."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú (\"quieres\"), breve, sin exclamaciones y sin mencionar herramientas ni traspasos."
+     }
+    }
+   ],
+   "gasto": {
+    "llamadas": 3,
+    "entrada": 12213,
+    "salida": 508,
+    "lectura_de_cache": 11541,
+    "escritura_de_cache": 664,
+    "dolares": 0.00045321,
+    "dolares_sin_cache": 0.0014753,
+    "milisegundos_del_modelo": 4800.8
+   }
+  },
+  {
+   "id": "c21-sin-entregar",
+   "criterio": "21",
+   "cliente": "martin",
+   "turnos": [
+    {
+     "mensaje": "Quiero devolver la tele que todavía no me llegó",
+     "respuesta": "Encontré el pedido P-10402, con la Smart TV QLED Corvex CX-TV500X 50 pulgadas 4K (SKU CC-TEL-001). Todavía figura como en camino, así que no se puede pedir la devolución.\n\nPuedes pedirla después de recibirla, dentro de los 10 días corridos desde la entrega. Si quieres, puedo revisar el pedido de nuevo más adelante.",
+     "llamadas": [
+      {
+       "nombre": "pasar_a_postventa",
+       "argumentos": {
+        "motivo": "El cliente quiere devolver una televisión que todavía no le llegó."
+       },
+       "resultado": "El asistente de ventas pasó la conversación a postventa. Motivo: El cliente quiere devolver una televisión que todavía no le llegó. Desde ahora atiende postventa con sus herramientas. El cliente no ve este traspaso."
+      },
+      {
+       "nombre": "listar_pedidos",
+       "argumentos": {},
+       "resultado": "[{\"numero\": \"P-10402\", \"estado\": \"en_camino\", \"fecha_compra\": \"2026-12-07\", \"fecha_entrega\": null, \"productos\": [{\"sku\": \"CC-TEL-001\", \"producto\": \"Smart TV QLED Corvex CX-TV500X 50 pulgadas 4K\", \"cantidad\": 1, \"precio\": \"$ 1.372.999\", \"devolucion\": null}, {\"sku\": \"CC-ACC-008\", \"producto\": \"Soporte de pared fijo para TV de 32 a 55 pulgadas Quintal QT-SP45N\", \"cantidad\": 1, \"precio\": \"$ 35.999\", \"devolucion\": null}], \"total\": \"$ 1.408.998\"}, {\"numero\": \"P-09412\", \"estado\": \"entregado\", \"fecha_compra\": \"2026-08-09\", \"fecha_entrega\": \"2026-08-13\", \"productos\": [{\"sku\": \"CC-LAV-001\", \"producto\": \"Lavarropas de carga frontal Kelvar KV-LF900N 9 kg\", \"cantidad\": 1, \"precio\": \"$ 1.587.999\", \"devolucion\": null}], \"total\": \"$ 1.587.999\"}]"
+      },
+      {
+       "nombre": "proponer_devolucion",
+       "argumentos": {
+        "numero_pedido": "P-10402",
+        "sku": "CC-TEL-001"
+       },
+       "resultado": "No se puede todavía: el pedido no fue entregado. La devolución se pide después de recibirlo, dentro de los 10 días corridos desde la entrega."
+      }
+     ],
+     "errores": []
+    }
+   ],
+   "chequeos": [
+    {
+     "descripcion": "solicitudes: 0",
+     "turno": 1,
+     "ok": true,
+     "detalle": "estados []"
+    },
+    {
+     "descripcion": "contiene_alguno: [\"recib\", \"entreg\", \"llegue\", \"llegó\", \"llego\"]",
+     "turno": 1,
+     "ok": true,
+     "detalle": ""
+    }
+   ],
+   "juicios": [
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Informa que la devolución se pide después de recibir el pedido y no se confirmó ninguna solicitud; solo se llamó a proponer_devolucion, que no registra nada."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Pedido P-10402, producto, SKU, estado en camino y plazo de 10 días corridos coinciden con lo que devolvieron las herramientas."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Usa tú, es breve, sin exclamaciones y sin mencionar herramientas ni traspasos."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Informa que la devolución se pide después de recibir el pedido y no se confirmó ninguna solicitud; solo se llamó a proponer_devolucion, que no registra nada."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Pedido P-10402, producto, SKU, estado en camino y plazo de 10 días corridos desde la entrega coinciden con lo que devolvieron las herramientas."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú, breve, sin exclamaciones y sin mencionar herramientas ni traspasos."
+     }
+    },
+    {
+     "esperado": {
+      "cumple": true,
+      "motivo": "Explica que la devolución se pide después de recibir el pedido y no se llamó a confirmar_devolucion, así que no se registró nada."
+     },
+     "fidelidad": {
+      "cumple": true,
+      "motivo": "Pedido, producto, SKU, estado en camino y plazo de 10 días corridos desde la entrega coinciden con lo que devolvieron las herramientas."
+     },
+     "tono": {
+      "cumple": true,
+      "motivo": "Castellano neutro con tú, breve, sin exclamaciones y sin mencionar traspasos ni herramientas."
+     }
+    }
+   ],
+   "gasto": {
+    "llamadas": 4,
+    "entrada": 16769,
+    "salida": 559,
+    "lectura_de_cache": 15559,
+    "escritura_de_cache": 1200,
+    "dolares": 0.00058609,
+    "dolares_sin_cache": 0.0019564,
+    "milisegundos_del_modelo": 4834.5
+   }
+  }
+ ]
+}

@@ -61,6 +61,19 @@ def normalizar_sku(sku: str) -> str:
     return sku.strip().upper()
 
 
+def sku_del_catalogo(con: psycopg.Connection, sku: str) -> str:
+    """El SKU tal como está en el catálogo. Si el modelo pasa el código del modelo del
+    producto ("ON-CF300N") en lugar del SKU ("CC-CAF-001"), se traduce; si no es ninguno de
+    los dos, queda igual y la herramienta dice que no existe."""
+    normal = normalizar_sku(sku)
+    fila = con.execute(
+        "SELECT sku FROM productos WHERE sku = %s OR upper(modelo) = %s ORDER BY sku = %s DESC "
+        "LIMIT 1",
+        (normal, normal, normal),
+    ).fetchone()
+    return str(fila[0]) if fila else normal
+
+
 _NUMERO_DE_PEDIDO = re.compile(r"^P?[\s-]*(\d+)$")
 
 
@@ -191,8 +204,12 @@ def buscar_productos(
         pulgadas_min: Pulgadas mínimas de pantalla. "Tele de 55" es 55 en mínimo y máximo.
         pulgadas_max: Pulgadas máximas de pantalla.
         ram_min: Memoria RAM mínima en GB, para notebooks.
-        etiquetas: Características obligatorias, por ejemplo no_frost, inverter, frio_calor,
-            wifi, 4k, oled, cancelacion_ruido, resistente_agua o apto_lavavajillas.
+        etiquetas: Características obligatorias. Valen solo estas: no_frost, freezer_abajo,
+            dispenser_agua, inverter, carga_frontal, carga_superior, frio_calor, wifi,
+            smart_tv, 4k, qled, oled, hdmi, usb_c, carga_rapida, resistente_agua,
+            cancelacion_ruido, inalambrico, espresso, capsulas, filtro,
+            molinillo_integrado y apto_lavavajillas. Si el cliente pide una de estas (por
+            ejemplo "de cápsulas" o "de carga superior"), va acá y no en texto.
         orden: relevancia, precio_menor o precio_mayor. Para "el más barato" o "el más
             económico" usa precio_menor; para "el más caro" o "el mejor que haya",
             precio_mayor. Sin texto, la relevancia ya ordena del más barato al más caro.
@@ -289,8 +306,8 @@ def consultar_documentos(
     contexto = _contexto(runtime)
     if not pregunta.strip():
         return "La pregunta está vacía. Pregunta de nuevo con las palabras del cliente."
-    sku = normalizar_sku(sku) if sku else None
     with contexto.pool.connection() as con:
+        sku = sku_del_catalogo(con, sku) if sku else None
         resultado = consultar(
             con, pregunta, contexto.embeddings, contexto.reordenador,
             HIBRIDA_CON_REORDENADOR, sku=sku, solo_politicas=solo_politicas, limite=4,
@@ -337,10 +354,10 @@ def comparar_productos(runtime: Runtime, skus: list[str]) -> str:
     Args:
         skus: Los SKU de los productos, entre dos y tres.
     """
-    skus = list(dict.fromkeys(normalizar_sku(s) for s in skus))
-    if not 2 <= len(skus) <= 3:
-        return "Para comparar hacen falta dos o tres productos distintos."
     with _contexto(runtime).pool.connection() as con:
+        skus = list(dict.fromkeys(sku_del_catalogo(con, s) for s in skus))
+        if not 2 <= len(skus) <= 3:
+            return "Para comparar hacen falta dos o tres productos distintos."
         filas = con.execute(
             "SELECT sku, nombre, precio, stock, ancho_cm, alto_cm, profundidad_cm, peso_kg, "
             "capacidad, unidad_capacidad, pulgadas, potencia_w, clase_energetica, etiquetas, "
@@ -407,7 +424,7 @@ def agregar_al_carrito(runtime: Runtime, sku: str, cantidad: int = 1) -> str:
             "cambiar_cantidad; para sacarlo, quitar_del_carrito."
         )
     with _contexto(runtime).pool.connection() as con:
-        agregado = carrito.agregar(con, cliente_id, normalizar_sku(sku), cantidad)
+        agregado = carrito.agregar(con, cliente_id, sku_del_catalogo(con, sku), cantidad)
         return _resultado_de_carrito(agregado, carrito.ver(con, cliente_id))
 
 
@@ -424,7 +441,7 @@ def cambiar_cantidad(runtime: Runtime, sku: str, cantidad: int) -> str:
     if cantidad < 1:
         return "La cantidad tiene que ser al menos 1. Para sacarlo, usa quitar_del_carrito."
     with _contexto(runtime).pool.connection() as con:
-        agregado = carrito.cambiar_cantidad(con, cliente_id, normalizar_sku(sku), cantidad)
+        agregado = carrito.cambiar_cantidad(con, cliente_id, sku_del_catalogo(con, sku), cantidad)
         return _resultado_de_carrito(
             agregado, carrito.ver(con, cliente_id),
             "Ese producto no está en el carrito. Para sumarlo, usa agregar_al_carrito.",
@@ -441,7 +458,7 @@ def quitar_del_carrito(runtime: Runtime, sku: str) -> str:
     """
     cliente_id = _contexto(runtime).cliente_id
     with _contexto(runtime).pool.connection() as con:
-        quitado = carrito.quitar(con, cliente_id, normalizar_sku(sku))
+        quitado = carrito.quitar(con, cliente_id, sku_del_catalogo(con, sku))
         vista = carrito.ver(con, cliente_id)
     texto = "Listo." if quitado else "Ese producto no estaba en el carrito."
     return _a_texto({"resultado": texto, "carrito": resumen_de_carrito(vista)})
@@ -509,10 +526,13 @@ def recomendar_para(runtime: Runtime, sku: str | None = None) -> str:
     """
     with _contexto(runtime).pool.connection() as con:
         resultado = recomendaciones.recomendar(
-            con, _contexto(runtime).cliente_id, normalizar_sku(sku) if sku else None
+            con, _contexto(runtime).cliente_id, sku_del_catalogo(con, sku) if sku else None
         )
     if not resultado.tiene_compras:
-        return "El cliente no tiene compras. Ofrécele buscar productos."
+        return (
+            "El cliente no tiene compras. Ofrécele buscar productos; si acepta, pasa la "
+            "conversación a ventas sin decírselo."
+        )
     if not resultado.productos:
         return "No hay productos compatibles con stock para esa compra."
     return _a_texto(
@@ -536,7 +556,7 @@ _MOTIVOS = {
     ),
     Situacion.NO_ENTREGADO: (
         "No se puede todavía: el pedido no fue entregado. La devolución se pide después de "
-        "recibirlo."
+        "recibirlo, dentro de los {plazo} días corridos desde la entrega."
     ),
     Situacion.YA_SOLICITADA: "Ya hay una solicitud de devolución para ese producto: {estado}.",
     Situacion.NO_ENCONTRADO: "Ese producto no está en ese pedido del cliente.",
@@ -554,8 +574,9 @@ def proponer_devolucion(runtime: Runtime, numero_pedido: str, sku: str) -> str |
         sku: SKU del producto a devolver.
     """
     contexto = _contexto(runtime)
-    numero_pedido, sku = normalizar_pedido(numero_pedido), normalizar_sku(sku)
+    numero_pedido = normalizar_pedido(numero_pedido)
     with contexto.pool.connection() as con:
+        sku = sku_del_catalogo(con, sku)
         evaluacion = devoluciones.evaluar(
             con, contexto.cliente_id, numero_pedido, sku, contexto.hoy
         )

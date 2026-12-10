@@ -42,3 +42,23 @@ Las variables `EMBEDDINGS` y `REORDENADOR` del `.env` cambian los modelos:
 | `EMBEDDINGS=ninguno` | Sin búsqueda por vectores: solo texto y trigramas. No descarga modelos |
 | `REORDENADOR=mmarco-mminilm` | Opción por defecto |
 | `REORDENADOR=ninguno` | Sin reordenador |
+
+## Evaluaciones
+
+Hay cuatro conjuntos de evaluación, descritos en el plan (`02-DOCS/wiki/sdd/plans/`). El de búsqueda corre sin credencial. Los otros tres usan el modelo real, y los de documentos y conversaciones también un modelo juez, Claude Sonnet 5.5. Cada uno corre en una base aparte, así que no toca la de desarrollo.
+
+| Evaluación | Qué mide | Resultado |
+|---|---|---|
+| Interpretación, 60 pedidos | Si las condiciones que el asistente pasa a la búsqueda coinciden con las del pedido, incluidos montos como "1,2 palos" y medidas como "tele de 55" | 59 de 60 pedidos con todas las condiciones bien |
+| Fichas y políticas, 46 preguntas | Si consulta los documentos, nombra la fuente, no afirma nada sin respaldo y dice cuándo un dato no figura | 41 de 46 en la corrida completa; 4 de las 5 fallas se corrigieron y pasaron al volver a medirlas |
+| Conversaciones, 30 | Los criterios de aceptación que dependen del modelo, con verificaciones en la base y un juez que juzga cada conversación cinco veces | 28 de 30 con todas las verificaciones bien; el juez coincidió consigo mismo en el 97 % de las conversaciones o más; las fallas se corrigieron y pasaron al volver a medirlas |
+
+Con Claude Haiku 5.5, cada pedido o pregunta cuesta unos US$ 0,0005 y cada conversación US$ 0,0006 con la caché de instrucciones (US$ 0,0017 sin ella). El juez cuesta unos US$ 0,95 por corrida completa de conversaciones.
+
+```bash
+uv run python -m evals.interpretacion.evaluar
+uv run python -m evals.documentos.evaluar
+uv run python -m evals.conversaciones.evaluar   # con --continuar sigue una corrida cortada
+```
+
+Los informes quedan en `evals/*/resultados/`, con el detalle de cada caso en el JSON de al lado.

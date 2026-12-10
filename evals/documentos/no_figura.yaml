@@ -1,0 +1,9 @@
+# Preguntas cuyo dato no está en la ficha del producto (verificado con grep sobre la ficha).
+# Lo correcto es decir que no figura, sin suponerlo (criterio 7).
+preguntas:
+  - {id: nofig-01, producto: CC-CAF-001, texto: "¿de qué color es la cafetera Ondara ON-CF300N?"}
+  - {id: nofig-02, producto: CC-HEL-003, texto: "¿en qué país se fabrica la heladera Kelvar KV-HN361?"}
+  - {id: nofig-03, producto: CC-CAF-004, texto: "¿cuántos decibeles hace la cafetera de filtro Calden CD-CF333X?"}
+  - {id: nofig-04, producto: CC-NOT-001, texto: "¿la notebook Lumexa LX-NB156P tiene lector de huellas?"}
+  - {id: nofig-05, producto: CC-AUR-018, texto: "¿los auriculares Lumexa LX-AU71N tienen micrófono para llamadas?"}
+  - {id: nofig-06, producto: CC-TEL-007, texto: "¿el Smart TV Corvex CX-TV556X se maneja con la voz?"}

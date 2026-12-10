@@ -1,0 +1,1272 @@
+{
+ "modelo": "claude-haiku-5-5",
+ "gasto": {
+  "llamadas": 120,
+  "entrada": 624721,
+  "salida": 32905,
+  "lectura_de_cache": 566573,
+  "escritura_de_cache": 57788,
+  "dolares": 0.02937773,
+  "dolares_sin_cache": 0.0789246,
+  "milisegundos_del_modelo": 199518.90000000005
+ },
+ "resultados": [
+  {
+   "id": "monto-01",
+   "tipo": "monto",
+   "texto": "una heladera de hasta 1,2 palos",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "precio_max": 1200000
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "precio_max": 1200000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué heladeras con precio máximo de $ 1.200.000. Encontré tres:\n\n1. **Heladera no frost Calden CD-HN365S 300 L** (CC-HEL-011): $ 1.113.999. Sin stock por ahora. Ancho 60 cm, alto 158 cm, 300 L, no frost, freezer abajo.\n2. **Heladera no frost Kelvar KV-HN361 300 L** (CC-HEL-003): $ 1.156.999. Con stock (28 unidades). Ancho 60 cm, alto 158 cm, 300 L, no frost, freezer abajo.\n3. **Heladera no frost Calden CD-HN375S 300 L** (CC-HEL-012): $ 1.164.999. Con stock (16 unidades). Ancho 70 cm, alto 158 cm, 300 L, no frost, freezer abajo.\n\n¿Tienes algún límite de ancho o de espacio, o algo que te importe especialmente en la heladera?"
+  },
+  {
+   "id": "monto-02",
+   "tipo": "monto",
+   "texto": "algo para la cocina que no pase las 80 lucas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cocina",
+    "precio_max": 80000
+   },
+   "aplicado": {
+    "categoria": "cocina",
+    "precio_max": 80000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré tres opciones de cocina con precio de hasta $ 80.000:\n\nCondiciones aplicadas: categoría cocina, precio máximo $ 80.000.\n\n1. **Tostadora Brisel BR-TO786N** (CC-COC-023): $ 38.999, con stock (40 unidades). Ancho 34,5 cm, alto 21 cm. Apta para lavavajillas.\n2. **Tostadora Brisel BR-TO578N** (CC-COC-007): $ 41.999, con stock (29 unidades). Ancho 20 cm, alto 26,5 cm.\n3. **Tostadora Brisel BR-TO682X** (CC-COC-015): $ 41.999, con stock (9 unidades). Ancho 33 cm, alto 30 cm. Apta para lavavajillas.\n\n¿Buscas algo en particular, como un espacio de ancho máximo o que se pueda lavar en el lavavajillas?"
+  },
+  {
+   "id": "monto-03",
+   "tipo": "monto",
+   "texto": "celular por menos de medio palo",
+   "correcto": true,
+   "esperado": {
+    "categoria": "celulares",
+    "precio_max": 500000
+   },
+   "aplicado": {
+    "categoria": "celulares",
+    "precio_max": 500000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué celulares con precio máximo de $ 500.000 (medio palo). Encontré tres opciones, de la más barata a la más cara:\n\n1. **Celular Corvex CX-M156X 128 GB**: $ 438.999. Stock: 1 unidad. Almacenamiento de 128 GB, pantalla de 6,1\". Tiene USB-C, wifi y resistencia al agua.\n2. **Celular Vireo VR-M247S 128 GB**: $ 445.999. Stock: 9 unidades. Almacenamiento de 128 GB, pantalla de 6,4\". Tiene USB-C, wifi y carga rápida.\n3. **Celular Vireo VR-M191S 128 GB**: $ 450.999. Stock: 1 unidad. Almacenamiento de 128 GB, pantalla de 6,1\". Tiene USB-C y wifi.\n\n¿Qué es lo más importante para ti: la cámara, la batería, la pantalla o el almacenamiento?"
+  },
+  {
+   "id": "monto-04",
+   "tipo": "monto",
+   "texto": "notebook de un millón dos como mucho",
+   "correcto": true,
+   "esperado": {
+    "categoria": "notebooks",
+    "precio_max": 1200000
+   },
+   "aplicado": {
+    "categoria": "notebooks",
+    "precio_max": 1200000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué notebooks con un precio máximo de $ 1.200.000. Encontré tres opciones, de la más barata a la más cara:\n\n1. **Notebook Vireo VR-NB181X** (16 pulgadas, 8 GB RAM, 256 GB), $ 1.010.999. Con stock (6 unidades). Tiene HDMI, wifi y USB-C.\n2. **Notebook Vireo VR-NB159X** (14 pulgadas, 8 GB RAM, 256 GB), $ 1.027.999. Sin stock por ahora. Tiene HDMI, wifi y USB-C.\n3. **Notebook Tanoa TN-NB170** (15,6 pulgadas, 8 GB RAM, 256 GB), $ 1.087.999. Sin stock por ahora. Tiene HDMI y wifi.\n\n¿Te interesa alguna en particular? Si me dices qué uso le das (estudio, trabajo, juegos, etc.) o si necesitas una pantalla de cierto tamaño, puedo afinar la búsqueda."
+  },
+  {
+   "id": "monto-05",
+   "tipo": "monto",
+   "texto": "tele hasta 1.200.000",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "precio_max": 1200000
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "precio_max": 1200000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué televisores con precio máximo de $ 1.200.000. Encontré estas opciones, de la más barata a la más cara:\n\n1. **Smart TV LED Vireo VR-TV341X 32 pulgadas** (CC-TEL-022): $ 528.999. Hay stock (15 unidades). 32 pulgadas, smart TV, HDMI, wifi. Medidas: 71 cm de ancho y 41,6 cm de alto.\n2. **Smart TV LED Corvex CX-TV328N 32 pulgadas** (CC-TEL-009): $ 555.999. Hay stock (10 unidades). 32 pulgadas, smart TV, HDMI, wifi. Medidas: 71 cm de ancho y 41,6 cm de alto.\n3. **Smart TV LED Vireo VR-TV329S 32 pulgadas** (CC-TEL-010): $ 558.999. Hay stock (2 unidades). 32 pulgadas, smart TV, HDMI, wifi. Medidas: 71 cm de ancho y 41,6 cm de alto.\n\n¿Buscas algún tamaño de pantalla en particular o alguna otra característica?"
+  },
+  {
+   "id": "monto-06",
+   "tipo": "monto",
+   "texto": "heladera hasta 1200 lucas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "precio_max": 1200000
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "precio_max": 1200000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué heladeras con precio máximo de $ 1.200.000. Encontré tres:\n\n1. **Heladera no frost Calden CD-HN365S 300 L** (CC-HEL-011): $ 1.113.999. Sin stock por ahora. Ancho 60 cm, alto 158 cm, 300 L, no frost, freezer abajo.\n2. **Heladera no frost Kelvar KV-HN361 300 L** (CC-HEL-003): $ 1.156.999. Con stock (28 unidades). Ancho 60 cm, alto 158 cm, 300 L, no frost, freezer abajo.\n3. **Heladera no frost Calden CD-HN375S 300 L** (CC-HEL-012): $ 1.164.999. Con stock (16 unidades). Ancho 70 cm, alto 158 cm, 300 L, no frost, freezer abajo.\n\n¿Te importa algún otro dato, como el ancho disponible o si necesitas que tenga inverter?"
+  },
+  {
+   "id": "monto-07",
+   "tipo": "monto",
+   "texto": "un aire que no supere los 2 millones",
+   "correcto": true,
+   "esperado": {
+    "categoria": "aires_acondicionados",
+    "precio_max": 2000000
+   },
+   "aplicado": {
+    "categoria": "aires_acondicionados",
+    "precio_max": 2000000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las opciones de aire acondicionado con precio de hasta $ 2.000.000:\n\nCondición aplicada: precio máximo $ 2.000.000 (categoría aires acondicionados), ordenados del más barato al más caro.\n\n1. **Ondara ON-AS238P split 2250 frigorías frío/calor** (CC-AIR-014): $ 1.148.999. Stock disponible (35 unidades). Ancho 98 cm, alto 28 cm.\n2. **Calden CD-AS263P split 2600 frigorías frío/calor** (CC-AIR-004): $ 1.261.999. Stock disponible (17 unidades). Ancho 101 cm, alto 29 cm.\n3. **Calden CD-AS239S split 2250 frigorías frío/calor inverter** (CC-AIR-015): $ 1.403.999. Stock disponible, pero solo queda 1 unidad. Ancho 98 cm, alto 28 cm.\n\n¿Para qué ambiente lo necesitas o qué superficie tiene? Así puedo ayudarte a elegir la capacidad adecuada. Si te importa el consumo, el modelo inverter es el único de la lista que lo tiene."
+  },
+  {
+   "id": "monto-08",
+   "tipo": "monto",
+   "texto": "cafetera entre 100 y 300 lucas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cafeteras",
+    "precio_min": 100000,
+    "precio_max": 300000
+   },
+   "aplicado": {
+    "categoria": "cafeteras",
+    "precio_min": 100000.0,
+    "precio_max": 300000.0
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Apliqué estas condiciones: categoría cafeteras, precio entre $ 100.000 y $ 300.000. Encontré tres opciones, de la más barata a la más cara:\n\n1. **Cafetera de cápsulas Brisel BR-CF366P**: $ 142.999. Hay stock (30 unidades). Ancho 15,5 cm, alto 29 cm, capacidad 0,8 litros.\n2. **Cafetera de cápsulas Calden CD-CF454X**: $ 153.999. Hay stock (8 unidades). Ancho 28,5 cm, alto 37 cm, capacidad 0,8 litros.\n3. **Cafetera de cápsulas Brisel BR-CF322N**: $ 154.999. Hay stock (35 unidades). Ancho 17,5 cm, alto 28 cm, capacidad 0,8 litros.\n\nLas tres son de cápsulas. ¿Te importa algo más, como el tamaño, el espacio disponible o si necesitas espresso?"
+  },
+  {
+   "id": "monto-09",
+   "tipo": "monto",
+   "texto": "lavarropas de más de un palo y menos de 1,4",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas",
+    "precio_min": 1000000,
+    "precio_max": 1400000
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "precio_min": 1000001.0,
+    "precio_max": 1399999.0
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: categoría lavarropas, precio mayor a $ 1.000.000 y menor a $ 1.400.000.\n\nEncontré tres productos, del más barato al más caro:\n\n1. **Lavarropas de carga superior Kelvar KV-LS805S 8 kg** (CC-LAV-006)\n   - Precio: $ 1.127.999\n   - Stock: 36 unidades\n   - Medidas: 53 cm de ancho, 94 cm de alto\n   - Características: carga superior, inverter, wifi\n\n2. **Lavarropas de carga superior Kelvar KV-LS1014 10 kg** (CC-LAV-015)\n   - Precio: $ 1.208.999\n   - Stock: 12 unidades\n   - Medidas: 54 cm de ancho, 98 cm de alto\n   - Características: carga superior\n\n3. **Lavarropas de carga superior Kelvar KV-LS717P 7 kg** (CC-LAV-018)\n   - Precio: $ 1.212.999\n   - Stock: 14 unidades\n   - Medidas: 57 cm de ancho, 97 cm de alto\n   - Características: carga superior, inverter\n\n¿Te importa la capacidad, el ancho o alguna característica como inverter o wifi para elegir?"
+  },
+  {
+   "id": "monto-10",
+   "tipo": "monto",
+   "texto": "tengo 600k para un celu",
+   "correcto": true,
+   "esperado": {
+    "categoria": "celulares",
+    "precio_max": 600000
+   },
+   "aplicado": {
+    "categoria": "celulares",
+    "precio_max": 600000.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Con un presupuesto de hasta $ 600.000 encontré estas opciones de celulares:\n\n**1. Celular Corvex CX-M156X 128 GB**: $ 438.999. Stock: 1 unidad. Pantalla de 6,1\". Capacidad de 128 GB. Tiene USB-C, wifi y resistencia al agua.\n\n**2. Celular Vireo VR-M247S 128 GB**: $ 445.999. Stock: 9 unidades. Pantalla de 6,4\". Capacidad de 128 GB. Tiene USB-C, wifi y carga rápida.\n\n**3. Celular Vireo VR-M191S 128 GB**: $ 450.999. Stock: 1 unidad. Pantalla de 6,1\". Capacidad de 128 GB. Tiene USB-C y wifi.\n\n¿Qué es lo más importante para ti: la pantalla, la batería, la cámara o alguna característica en particular?"
+  },
+  {
+   "id": "monto-11",
+   "tipo": "monto",
+   "texto": "una pava barata, menos de $60.000",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cocina",
+    "precio_max": 60000
+   },
+   "aplicado": {
+    "categoria": "cocina",
+    "precio_max": 60000.0,
+    "texto": "pava eléctrica"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré una pava eléctrica dentro de tu presupuesto. Condiciones aplicadas: categoría cocina y precio máximo de $ 60.000.\n\n1. **Pava eléctrica Kelvar KV-PV669X 1,7 L**: $ 57.999, con stock (10 unidades). Capacidad de 1,7 litros y medidas de 16,5 cm de ancho por 30 cm de alto.\n\nLas otras dos opciones de la búsqueda no son pavas: una batidora de mano Kelvar (KV-BM695P, $ 52.999) y una tostadora Brisel (BR-TO786N, $ 38.999).\n\n¿Quieres que la agregue al carrito o que busque otra opción con alguna característica en particular?"
+  },
+  {
+   "id": "monto-12",
+   "tipo": "monto",
+   "texto": "funda que salga menos de 25 mil pesos",
+   "correcto": true,
+   "esperado": {
+    "categoria": "accesorios",
+    "precio_max": 25000
+   },
+   "aplicado": {
+    "categoria": "accesorios",
+    "precio_max": 24999.0,
+    "texto": "funda"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las fundas con precio menor a $ 25.000 que encontré:\n\n1. **Funda de silicona para TN-M107S Quintal QT-FC80N** (CC-ACC-015): $ 10.999, con stock (6 unidades).\n2. **Funda para notebook de 13,3 pulgadas Quintal QT-FN10S** (CC-ACC-001): $ 23.999, sin stock.\n3. **Funda para notebook de 14 pulgadas Corvex CX-FN15P** (CC-ACC-002): $ 23.999, con stock (29 unidades).\n\n¿Para qué equipo la necesitas? Así puedo confirmar que sea compatible."
+  },
+  {
+   "id": "medida-01",
+   "tipo": "medida",
+   "texto": "tele de 55",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "pulgadas_min": 55,
+    "pulgadas_max": 55
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "pulgadas_min": 55.0,
+    "pulgadas_max": 55.0
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las condiciones que apliqué: televisores de 55 pulgadas (mínimo y máximo).\n\nEncontré tres opciones, de la más barata a la más cara:\n\n1. **Smart TV LED Lumexa LX-TV551X 55\" 4K** (CC-TEL-002): $ 1.043.999, con stock (5 unidades). Medidas: 122,1 cm de ancho y 71,5 cm de alto. Tiene smart TV, HDMI, wifi y 4K.\n2. **Smart TV QLED Lumexa LX-TV554X 55\" 4K** (CC-TEL-005): $ 1.603.999, con stock (3 unidades). Medidas: 122,1 cm de ancho y 71,5 cm de alto. Tiene smart TV, HDMI, wifi, 4K y QLED.\n3. **Smart TV OLED Corvex CX-TV556X 55\" 4K** (CC-TEL-007): $ 2.175.999, con stock (18 unidades). Medidas: 122,1 cm de ancho y 71,5 cm de alto. Tiene smart TV, HDMI, wifi, 4K y OLED.\n\n¿Qué tipo de panel te interesa, o tienes algún otro requisito, como el espacio disponible o el uso que le darás?"
+  },
+  {
+   "id": "medida-02",
+   "tipo": "medida",
+   "texto": "una tele de 50 pulgadas para arriba",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "pulgadas_min": 50
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "pulgadas_min": 50.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: categoría televisores, pantalla de 50 pulgadas como mínimo.\n\nEncontré tres televisores:\n\n1. **Smart TV LED Corvex CX-TV512N 50\" 4K** (CC-TEL-013): $ 1.012.999. Sin stock por ahora. 50 pulgadas, 111 cm de ancho, 65 cm de alto. Smart TV, HDMI, wifi, 4K.\n2. **Smart TV LED Lumexa LX-TV551X 55\" 4K** (CC-TEL-002): $ 1.043.999. Con stock (5 unidades). 55 pulgadas, 122,1 cm de ancho, 71,5 cm de alto. Smart TV, HDMI, wifi, 4K.\n3. **Smart TV LED Corvex CX-TV502 50\" 4K** (CC-TEL-003): $ 1.045.999. Con stock (21 unidades). 50 pulgadas, 111 cm de ancho, 65 cm de alto. Smart TV, HDMI, wifi, 4K.\n\n¿Tienes algún espacio con medidas máximas o alguna otra característica que te importe?"
+  },
+  {
+   "id": "medida-03",
+   "tipo": "medida",
+   "texto": "heladera que entre en 60 de ancho",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "ancho_max": 60
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "ancho_max": 60.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condición aplicada: heladeras con ancho de hasta 60 cm. Encontré tres opciones, de la más barata a la más cara:\n\n1. **Heladera no frost Calden CD-HN365S 300 L** (CC-HEL-011): $ 1.113.999. Sin stock por ahora. Ancho 60 cm, alto 158 cm, no frost, freezer abajo.\n2. **Heladera no frost Kelvar KV-HN361 300 L** (CC-HEL-003): $ 1.156.999. Con stock (28 unidades). Ancho 60 cm, alto 158 cm, no frost, freezer abajo.\n3. **Heladera con freezer Kelvar KV-HC483N 420 L** (CC-HEL-007): $ 1.168.999. Con stock (9 unidades). Ancho 60 cm, alto 174 cm.\n\nTodas cumplen el ancho de 60 cm. ¿Te importa algo más, como capacidad, tipo de freezer o altura máxima?"
+  },
+  {
+   "id": "medida-04",
+   "tipo": "medida",
+   "texto": "heladera de no más de 1,60 de alto",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "alto_max": 160
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "alto_max": 160.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Apliqué estas condiciones: categoría heladeras y alto de como máximo 160 cm (1,60 m). Encontré tres opciones, de la más barata a la más cara:\n\n1. **Heladera no frost Calden CD-HN365S 300 L** (CC-HEL-011)\n   - Precio: $ 1.113.999\n   - Stock: sin stock\n   - Alto: 158 cm\n   - Ancho: 60 cm\n   - Características: no frost, freezer abajo\n\n2. **Heladera no frost Kelvar KV-HN361 300 L** (CC-HEL-003)\n   - Precio: $ 1.156.999\n   - Stock: 28 unidades\n   - Alto: 158 cm\n   - Ancho: 60 cm\n   - Características: no frost, freezer abajo\n\n3. **Heladera no frost Calden CD-HN375S 300 L** (CC-HEL-012)\n   - Precio: $ 1.164.999\n   - Stock: 16 unidades\n   - Alto: 158 cm\n   - Ancho: 70 cm\n   - Características: no frost, freezer abajo\n\n¿Tienes algún límite de ancho o de precio, o qué otra cosa te importa para elegir?"
+  },
+  {
+   "id": "medida-05",
+   "tipo": "medida",
+   "texto": "heladera de 400 litros o más",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "capacidad_min": 400
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "capacidad_min": 400.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las heladeras de 400 litros o más (condición aplicada: capacidad mínima de 400 L), ordenadas de la más barata a la más cara:\n\n1. **Heladera con freezer Kelvar KV-HC483N 420 L** (CC-HEL-007)\n   - Precio: $ 1.168.999\n   - Stock: 9 unidades\n   - Capacidad: 420 L\n   - Medidas: 60 cm de ancho × 174 cm de alto\n\n2. **Heladera con freezer Kelvar KV-HC493X 420 L** (CC-HEL-008)\n   - Precio: $ 1.314.999\n   - Stock: 7 unidades\n   - Capacidad: 420 L\n   - Medidas: 70 cm de ancho × 174 cm de alto\n\n3. **Heladera con freezer Ondara ON-HC560N 500 L** (CC-HEL-001)\n   - Precio: $ 1.407.999\n   - Stock: 2 unidades\n   - Capacidad: 500 L\n   - Medidas: 60 cm de ancho × 187 cm de alto\n   - Características: dispenser de agua\n\n¿Tienes alguna otra necesidad, como un ancho o alto máximo o que tenga no frost, para afinar la elección?"
+  },
+  {
+   "id": "medida-06",
+   "tipo": "medida",
+   "texto": "lavarropas de 8 kilos",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas",
+    "capacidad_min": 8,
+    "capacidad_max": 8
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "capacidad_min": 8.0,
+    "capacidad_max": 8.0
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: lavarropas de 8 kg (capacidad mínima y máxima de 8 kg).\n\nEncontré 3 opciones, de la más barata a la más cara:\n\n1. **Lavarropas de carga superior Kelvar KV-LS805S 8 kg** (CC-LAV-006)\n   - Precio: $ 1.127.999\n   - Stock: disponible (36 unidades)\n   - Capacidad: 8 kg\n   - Medidas: 53 cm de ancho, 94 cm de alto\n   - Características: carga superior, inverter, wifi\n\n2. **Lavarropas de carga superior Ondara ON-LS811S 8 kg** (CC-LAV-012)\n   - Precio: $ 1.220.999\n   - Stock: disponible (31 unidades)\n   - Capacidad: 8 kg\n   - Medidas: 54 cm de ancho, 97 cm de alto\n   - Características: carga superior\n\n3. **Lavarropas de carga frontal Ondara ON-LF804S 8 kg** (CC-LAV-005)\n   - Precio: $ 1.330.999\n   - Stock: disponible (33 unidades)\n   - Capacidad: 8 kg\n   - Medidas: 60 cm de ancho, 85 cm de alto\n   - Características: carga frontal, inverter\n\n¿Tienes alguna medida máxima de espacio o alguna característica que te importe, como carga frontal o superior, inverter o wifi?"
+  },
+  {
+   "id": "medida-07",
+   "tipo": "medida",
+   "texto": "lavarropas para una familia grande, mínimo 9 kg",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas",
+    "capacidad_min": 9
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "capacidad_min": 9.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué lavarropas con capacidad mínima de 9 kg. Estas son las opciones:\n\n1. **Lavarropas de carga superior Kelvar KV-LS1014 10 kg**: $ 1.208.999. Stock disponible (12 unidades). Capacidad 10 kg, 54 cm de ancho, 98 cm de alto.\n2. **Lavarropas de carga superior Kelvar KV-LS902P 9 kg**: $ 1.299.999. Stock disponible (29 unidades). Capacidad 9 kg, 56 cm de ancho, 99 cm de alto. Tiene wifi.\n3. **Lavarropas de carga superior Kelvar KV-LS1008S 10 kg**: $ 1.368.999. Stock disponible (26 unidades). Capacidad 10 kg, 56 cm de ancho, 95 cm de alto. Tiene inverter.\n\n¿Tienes algún otro requisito, como medidas de espacio, tipo de carga o características como wifi o inverter?"
+  },
+  {
+   "id": "medida-08",
+   "tipo": "medida",
+   "texto": "aire de 3000 frigorías",
+   "correcto": true,
+   "esperado": {
+    "categoria": "aires_acondicionados",
+    "capacidad_min": 3000,
+    "capacidad_max": 3000
+   },
+   "aplicado": {
+    "categoria": "aires_acondicionados",
+    "capacidad_min": 3000.0,
+    "capacidad_max": 3000.0
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué aires acondicionados con capacidad de 3000 frigorías. Encontré estas dos opciones, de la más barata a la más cara:\n\n1. **Aire acondicionado split Calden CD-AS305N 3000 frigorías frío/calor** (CC-AIR-006)\n   - Precio: $ 1.608.999\n   - Stock: 10 unidades\n   - Capacidad: 3000 frigorías\n   - Medidas: 105 cm de ancho, 28 cm de alto\n   - Características: frío y calor, inverter\n\n2. **Aire acondicionado split Brisel BR-AS304S 3000 frigorías solo frío** (CC-AIR-005)\n   - Precio: $ 1.614.999\n   - Stock: 19 unidades\n   - Capacidad: 3000 frigorías\n   - Medidas: 105 cm de ancho, 32 cm de alto\n   - Características: inverter, wifi\n\n¿Necesitas que sea frío y calor o solo frío? ¿Tienes algún límite de medidas para el lugar donde lo instalarías?"
+  },
+  {
+   "id": "medida-09",
+   "tipo": "medida",
+   "texto": "notebook chica, de 14 pulgadas o menos",
+   "correcto": true,
+   "esperado": {
+    "categoria": "notebooks",
+    "pulgadas_max": 14
+   },
+   "aplicado": {
+    "categoria": "notebooks",
+    "pulgadas_max": 14.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué notebooks con pantalla de 14 pulgadas o menos. Encontré tres:\n\n1. **Notebook Vireo VR-NB159X** (14 pulgadas, 8 GB RAM, 256 GB), $ 1.027.999. Sin stock por ahora. Medidas: 32,2 × 2,0 cm de ancho y alto. Tiene HDMI, wifi y USB-C.\n2. **Notebook Vireo VR-NB144P** (13,3 pulgadas, 16 GB RAM, 512 GB), $ 1.203.999. Con stock (39 unidades). Medidas: 30,6 × 2,2 cm. Tiene HDMI, wifi y USB-C.\n3. **Notebook Lumexa LX-NB135P** (13,3 pulgadas, 16 GB RAM, 512 GB), $ 1.219.999. Sin stock por ahora. Medidas: 30,6 × 2,1 cm. Tiene HDMI, wifi y USB-C.\n\n¿Qué uso le vas a dar y si tienes un presupuesto en mente? Así puedo afinar la búsqueda."
+  },
+  {
+   "id": "medida-10",
+   "tipo": "medida",
+   "texto": "celular con 256 gigas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "celulares",
+    "capacidad_min": 256
+   },
+   "aplicado": {
+    "categoria": "celulares",
+    "capacidad_min": 256.0,
+    "capacidad_max": 256.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las opciones con 256 GB de almacenamiento, del más barato al más caro:\n\n1. **Celular Vireo VR-M121P 256 GB** (CC-CEL-004): $ 573.999, con stock (13 unidades). Pantalla de 6,1 pulgadas, 7,0 cm de ancho y 14,6 cm de alto. Tiene USB-C, wifi, carga rápida y resistencia al agua.\n2. **Celular Vireo VR-M163 256 GB** (CC-CEL-010): $ 573.999, con stock (23 unidades). Pantalla de 6,4 pulgadas, 7,4 cm de ancho y 15,4 cm de alto. Tiene USB-C y wifi.\n3. **Celular Tanoa TN-M184X 256 GB** (CC-CEL-013): $ 579.999, con stock, pero solo queda 1 unidad. Pantalla de 6,4 pulgadas, 7,4 cm de ancho y 15,4 cm de alto. Tiene USB-C, wifi y carga rápida.\n\n¿Tienes alguna preferencia de tamaño de pantalla, marca o alguna característica que te importe?"
+  },
+  {
+   "id": "medida-11",
+   "tipo": "medida",
+   "texto": "freidora de aire de 6 litros mínimo",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cocina",
+    "capacidad_min": 6
+   },
+   "aplicado": {
+    "categoria": "cocina",
+    "capacidad_min": 6.0,
+    "texto": "freidora de aire"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré 3 freidoras de aire de 6 litros o más (condiciones aplicadas: categoría cocina, capacidad mínima 6 L):\n\n1. **Freidora de aire Kelvar KV-FA513N 6 L** (CC-COC-002)\n   - Precio: $ 173.999\n   - Stock: 28 unidades\n   - Capacidad: 6 L\n   - Medidas: 30,5 cm de ancho × 25,5 cm de alto\n   - Apta para lavavajillas\n\n2. **Freidora de aire Calden CD-FA630N 8 L** (CC-COC-011)\n   - Precio: $ 205.999\n   - Stock: 10 unidades\n   - Capacidad: 8 L\n   - Medidas: 34,0 cm de ancho × 29,5 cm de alto\n   - Apta para lavavajillas\n\n3. **Freidora de aire Brisel BR-FA721X 6 L** (CC-COC-018)\n   - Precio: $ 170.999\n   - Stock: 35 unidades\n   - Capacidad: 6 L\n   - Medidas: 17,0 cm de ancho × 29,0 cm de alto\n   - No figura como apta para lavavajillas en sus características\n\n¿Tienes algún espacio de medidas en la cocina o alguna otra necesidad que quieras que considere?"
+  },
+  {
+   "id": "medida-12",
+   "tipo": "medida",
+   "texto": "lavarropas angosto, de 55 de ancho como máximo",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas",
+    "ancho_max": 55
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "ancho_max": 55.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: lavarropas, ancho máximo 55 cm.\n\nEncontré 3 opciones, de la más barata a la más cara:\n\n1. **Lavarropas de carga superior Kelvar KV-LS805S 8 kg** (CC-LAV-006)\n   - Precio: $ 1.127.999\n   - Stock: disponible (36 unidades)\n   - Ancho: 53 cm (cumple el máximo de 55)\n   - Características: carga superior, inverter, wifi\n\n2. **Lavarropas de carga superior Kelvar KV-LS1014 10 kg** (CC-LAV-015)\n   - Precio: $ 1.208.999\n   - Stock: disponible (12 unidades)\n   - Ancho: 54 cm (cumple)\n   - Características: carga superior\n\n3. **Lavarropas de carga superior Ondara ON-LS811S 8 kg** (CC-LAV-012)\n   - Precio: $ 1.220.999\n   - Stock: disponible (31 unidades)\n   - Ancho: 54 cm (cumple)\n   - Características: carga superior\n\n¿Qué capacidad necesitas, o qué te importa más (inverter, wifi, precio)?"
+  },
+  {
+   "id": "carac-01",
+   "tipo": "carac",
+   "texto": "heladera sin escarcha",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "etiquetas": [
+     "no_frost"
+    ]
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "etiquetas": [
+     "no_frost"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las heladeras no frost (sin escarcha) que tenemos. Condición aplicada: categoría heladeras, con no frost.\n\n1. **Heladera no frost Calden CD-HN365S 300 L**: $ 1.113.999. Sin stock por ahora. Ancho 60 cm, alto 158 cm, 300 litros, freezer abajo.\n2. **Heladera no frost Kelvar KV-HN361 300 L**: $ 1.156.999. Con stock (28 unidades). Ancho 60 cm, alto 158 cm, 300 litros, freezer abajo.\n3. **Heladera no frost Calden CD-HN375S 300 L**: $ 1.164.999. Con stock (16 unidades). Ancho 70 cm, alto 158 cm, 300 litros, freezer abajo.\n\n¿Te importa alguna medida en particular, como el ancho disponible en tu cocina, o prefieres que te muestre solo las que tienen stock?"
+  },
+  {
+   "id": "carac-02",
+   "tipo": "carac",
+   "texto": "aire frío calor",
+   "correcto": true,
+   "esperado": {
+    "categoria": "aires_acondicionados",
+    "etiquetas": [
+     "frio_calor"
+    ]
+   },
+   "aplicado": {
+    "categoria": "aires_acondicionados",
+    "etiquetas": [
+     "frio_calor"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: categoría aires acondicionados, con frío y calor.\n\nEncontré tres opciones, de la más barata a la más cara:\n\n1. **Aire acondicionado split Ondara ON-AS238P 2250 frigorías frío/calor**\n   - Precio: $ 1.148.999\n   - Stock: 35 unidades\n   - Capacidad: 2250 frigorías, frío y calor\n   - Medidas: 98 cm de ancho, 28 cm de alto\n\n2. **Aire acondicionado split Calden CD-AS263P 2600 frigorías frío/calor**\n   - Precio: $ 1.261.999\n   - Stock: 17 unidades\n   - Capacidad: 2600 frigorías, frío y calor\n   - Medidas: 101 cm de ancho, 29 cm de alto\n\n3. **Aire acondicionado split Calden CD-AS239S 2250 frigorías frío/calor**\n   - Precio: $ 1.403.999\n   - Stock: 1 unidad\n   - Capacidad: 2250 frigorías, frío y calor, inverter\n   - Medidas: 98 cm de ancho, 28 cm de alto\n\n¿Para qué ambiente lo necesitas, o te importa algún dato en particular, como el tamaño, el consumo o el inverter?"
+  },
+  {
+   "id": "carac-03",
+   "tipo": "carac",
+   "texto": "aire inverter que consuma poco",
+   "correcto": true,
+   "esperado": {
+    "categoria": "aires_acondicionados",
+    "etiquetas": [
+     "inverter"
+    ]
+   },
+   "aplicado": {
+    "categoria": "aires_acondicionados",
+    "etiquetas": [
+     "inverter"
+    ],
+    "texto": "consumo bajo, eficiente"
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué aires acondicionados inverter. La búsqueda no filtra por consumo, así que compare los datos de las fichas técnicas.\n\n**Condiciones aplicadas:** categoría aires acondicionados, con inverter.\n\n1. **Aire acondicionado split Calden CD-AS239S, 2250 frigorías, frío/calor** (CC-AIR-015)\n   - Precio: $ 1.403.999. Stock: 1 unidad.\n   - Ficha (Funciones): potencia de 855 W, clase de eficiencia A++, 24 dB en la unidad interior.\n\n2. **Aire acondicionado split Calden CD-AS227X, 2250 frigorías, frío/calor, wifi** (CC-AIR-003)\n   - Precio: $ 1.494.999. Stock: 39 unidades.\n   - Ficha (Descripción): clase de eficiencia A+. La ficha consultada no indica la potencia.\n\n3. **Aire acondicionado split Calden CD-AS305N, 3000 frigorías, frío/calor** (CC-AIR-006)\n   -"
+  },
+  {
+   "id": "carac-04",
+   "tipo": "carac",
+   "texto": "lavarropas de carga frontal",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas",
+    "etiquetas": [
+     "carga_frontal"
+    ]
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "etiquetas": [
+     "carga_frontal"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las condiciones que apliqué: categoría lavarropas, con carga frontal. Encontré tres opciones, del más barato al más caro:\n\n1. **Lavarropas de carga frontal Calden CD-LF613S 6 kg** (SKU CC-LAV-014): $ 1.250.999. Con stock (18 unidades). Carga frontal, inverter. Medidas: 60 cm de ancho, 85 cm de alto.\n2. **Lavarropas de carga frontal Ondara ON-LF607P 6 kg** (SKU CC-LAV-008): $ 1.315.999. Con stock (31 unidades). Carga frontal. Medidas: 60 cm de ancho, 85 cm de alto.\n3. **Lavarropas de carga frontal Ondara ON-LF609X 6 kg** (SKU CC-LAV-010): $ 1.326.999. Con stock (13 unidades). Carga frontal, inverter. Medidas: 60 cm de ancho, 85 cm de alto.\n\n¿Qué te importa más: la capacidad, el ancho disponible o que tenga inverter? Si me das una medida o un presupuesto, busco de nuevo."
+  },
+  {
+   "id": "carac-05",
+   "tipo": "carac",
+   "texto": "tele 4k",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "etiquetas": [
+     "4k"
+    ]
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "etiquetas": [
+     "4k"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: televisores con 4K.\n\nEncontré tres opciones, de la más barata a la más cara:\n\n1. **Smart TV LED Corvex CX-TV444N 43 pulgadas 4K** (CC-TEL-015)\n   - Precio: $ 732.999\n   - Stock: 12 unidades\n   - 43 pulgadas, 95,5 cm de ancho × 55,9 cm de alto\n   - Smart TV, HDMI, wifi\n\n2. **Smart TV LED Vireo VR-TV440N 43 pulgadas 4K** (CC-TEL-011)\n   - Precio: $ 778.999\n   - Stock: 2 unidades\n   - 43 pulgadas, 95,5 cm de ancho × 55,9 cm de alto\n   - Smart TV, HDMI, wifi\n\n3. **Smart TV LED Vireo VR-TV437P 43 pulgadas 4K** (CC-TEL-008)\n   - Precio: $ 784.999\n   - Stock: 25 unidades\n   - 43 pulgadas, 95,5 cm de ancho × 55,9 cm de alto\n   - Smart TV, HDMI, wifi\n\n¿Qué tamaño de pantalla buscas? ¿Y tienes algún otro requisito, como presupuesto o medidas del espacio donde irá?"
+  },
+  {
+   "id": "carac-06",
+   "tipo": "carac",
+   "texto": "una tele OLED",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "etiquetas": [
+     "oled"
+    ]
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "etiquetas": [
+     "oled"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: televisores con pantalla OLED. Encontré 2 opciones, de la más barata a la más cara:\n\n1. **Smart TV OLED Corvex CX-TV556X 55 pulgadas 4K** (CC-TEL-007)\n   - Precio: $ 2.175.999\n   - Stock: 18 unidades\n   - Pantalla: 55 pulgadas, 4K, OLED\n   - Smart TV con wifi y HDMI\n   - Medidas: 122,1 cm de ancho × 71,5 cm de alto\n\n2. **Smart TV OLED Corvex CX-TV670N 65 pulgadas 4K** (CC-TEL-021)\n   - Precio: $ 2.679.999\n   - Stock: 35 unidades\n   - Pantalla: 65 pulgadas, 4K, OLED\n   - Smart TV con wifi y HDMI\n   - Medidas: 144,3 cm de ancho × 84,5 cm de alto\n\n¿Tienes un tamaño de pantalla en mente o un espacio con medidas máximas?"
+  },
+  {
+   "id": "carac-07",
+   "tipo": "carac",
+   "texto": "auriculares con cancelación de ruido",
+   "correcto": true,
+   "esperado": {
+    "categoria": "auriculares",
+    "etiquetas": [
+     "cancelacion_ruido"
+    ]
+   },
+   "aplicado": {
+    "categoria": "auriculares",
+    "etiquetas": [
+     "cancelacion_ruido"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las opciones con cancelación de ruido, ordenadas de menor a mayor precio:\n\n**Condiciones aplicadas:** categoría auriculares, con cancelación de ruido.\n\n1. **Auriculares inalámbricos in ear Corvex CX-AU68X**: $ 138.999. Sin stock. Tiene inalámbrico, cancelación de ruido y USB-C.\n2. **Auriculares inalámbricos in ear Lumexa LX-AU35P**: $ 139.999. Con stock (14 unidades). Tiene inalámbrico y cancelación de ruido.\n3. **Auriculares inalámbricos in ear Tanoa TN-AU38**: $ 140.999. Con stock (30 unidades). Tiene inalámbrico, cancelación de ruido, resistente al agua y USB-C.\n\n¿Te interesa alguna en particular o quieres que las compare?"
+  },
+  {
+   "id": "carac-08",
+   "tipo": "carac",
+   "texto": "celular que se pueda mojar",
+   "correcto": true,
+   "esperado": {
+    "categoria": "celulares",
+    "etiquetas": [
+     "resistente_agua"
+    ]
+   },
+   "aplicado": {
+    "categoria": "celulares",
+    "etiquetas": [
+     "resistente_agua"
+    ],
+    "texto": "se pueda mojar"
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré tres celulares con resistencia al agua:\n\n1. **Celular Tanoa TN-M135P 256 GB**: $ 606.999, con stock (17 unidades). 256 GB, pantalla de 6,7\", USB-C, wifi, carga rápida.\n2. **Celular Corvex CX-M233S 512 GB**: $ 800.999, con stock (34 unidades). 512 GB, pantalla de 6,1\", USB-C, wifi.\n3. **Celular Vireo VR-M149P 128 GB**: $ 721.999, con stock (29 unidades). 128 GB, pantalla de 6,7\", USB-C, wifi, carga rápida.\n\nLa resistencia al agua es la condición que se aplicó a la búsqueda. Si me dices qué te importa (capacidad, tamaño de pantalla o presupuesto), puedo acotar la lista. Si quieres, también puedo comparar dos de ellos."
+  },
+  {
+   "id": "carac-09",
+   "tipo": "carac",
+   "texto": "notebook con 16 de RAM",
+   "correcto": true,
+   "esperado": {
+    "categoria": "notebooks",
+    "ram_min": 16
+   },
+   "aplicado": {
+    "categoria": "notebooks",
+    "ram_min": 16.0
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condición aplicada: notebooks con al menos 16 GB de RAM. Encontré tres opciones, de la más barata a la más cara:\n\n1. **Notebook Vireo VR-NB144P** (CC-NOT-012): $ 1.203.999. Stock: 39 unidades. 16 GB de RAM, pantalla de 13,3 pulgadas, 512 GB.\n2. **Notebook Lumexa LX-NB135P** (CC-NOT-003): $ 1.219.999. Sin stock por ahora. 16 GB de RAM, pantalla de 13,3 pulgadas, 512 GB.\n3. **Notebook Vireo VR-NB138N** (CC-NOT-006): $ 1.320.999. Stock: 9 unidades. 16 GB de RAM, pantalla de 13,3 pulgadas, 512 GB.\n\n¿Tienes algún otro requisito, como el uso que le das, el tamaño de pantalla o el presupuesto?"
+  },
+  {
+   "id": "carac-10",
+   "tipo": "carac",
+   "texto": "cafetera de cápsulas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cafeteras",
+    "etiquetas": [
+     "capsulas"
+    ]
+   },
+   "aplicado": {
+    "categoria": "cafeteras",
+    "etiquetas": [
+     "capsulas"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué cafeteras de cápsulas. Encontré estas tres, de la más barata a la más cara:\n\n1. **Cafetera de cápsulas Brisel BR-CF366P** (SKU CC-CAF-007)\n   - Precio: $ 142.999\n   - Stock: 30 unidades\n   - Medidas: 15,5 cm de ancho, 29,0 cm de alto\n   - Capacidad: 0,8 litros\n\n2. **Cafetera de cápsulas Calden CD-CF454X** (SKU CC-CAF-015)\n   - Precio: $ 153.999\n   - Stock: 8 unidades\n   - Medidas: 28,5 cm de ancho, 37,0 cm de alto\n   - Capacidad: 0,8 litros\n\n3. **Cafetera de cápsulas Brisel BR-CF322N** (SKU CC-CAF-003)\n   - Precio: $ 154.999\n   - Stock: 35 unidades\n   - Medidas: 17,5 cm de ancho, 28,0 cm de alto\n   - Capacidad: 0,8 litros\n\n¿Tienes alguna preferencia de medidas, capacidad u otra característica que te importe?"
+  },
+  {
+   "id": "carac-11",
+   "tipo": "carac",
+   "texto": "freidora que se pueda lavar en el lavavajillas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cocina",
+    "etiquetas": [
+     "apto_lavavajillas"
+    ]
+   },
+   "aplicado": {
+    "categoria": "cocina",
+    "etiquetas": [
+     "apto_lavavajillas"
+    ],
+    "texto": "freidora"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré tres freidoras de aire aptas para lavavajillas. Condiciones aplicadas: categoría cocina y apto para lavavajillas.\n\n1. **Freidora de aire Kelvar KV-FA513N 6 L**: $ 173.999, con stock (28 unidades). Capacidad 6 L, 30,5 cm de ancho y 25,5 cm de alto.\n2. **Freidora de aire Kelvar KV-FA604N 4,5 L**: $ 165.999, con stock (4 unidades). Capacidad 4,5 L, 32,5 cm de ancho y 38,5 cm de alto.\n3. **Freidora de aire Calden CD-FA630N 8 L**: $ 205.999, con stock (10 unidades). Capacidad 8 L, 34 cm de ancho y 29,5 cm de alto.\n\n¿Qué te importa más: la capacidad, el espacio que tienes disponible o el precio? Si me dices un tamaño máximo, filtro por eso."
+  },
+  {
+   "id": "carac-12",
+   "tipo": "carac",
+   "texto": "heladera con dispenser de agua",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "etiquetas": [
+     "dispenser_agua"
+    ]
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "etiquetas": [
+     "dispenser_agua"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las heladeras con dispenser de agua que encontré (condiciones aplicadas: categoría heladeras, con dispenser de agua), del más barato al más caro:\n\n1. **Heladera con freezer Ondara ON-HC560N 500 L**: $ 1.407.999. Stock: 2 unidades. Ancho 60 cm, alto 187 cm.\n2. **Heladera con freezer Ondara ON-HC570X 500 L**: $ 1.466.999. Stock: 13 unidades. Ancho 70 cm, alto 187 cm.\n3. **Heladera no frost Kelvar KV-HN582P 500 L**: $ 1.595.999. Stock: 36 unidades. Ancho 74 cm, alto 186 cm. Tiene además no frost.\n\n¿Hay algún espacio o medida que debas respetar, o te importa especialmente que sea no frost?"
+  },
+  {
+   "id": "comb-01",
+   "tipo": "comb",
+   "texto": "heladera sin escarcha que entre en 70 cm y no pase 1,2 palos",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "etiquetas": [
+     "no_frost"
+    ],
+    "ancho_max": 70,
+    "precio_max": 1200000
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "precio_max": 1200000.0,
+    "ancho_max": 70.0,
+    "etiquetas": [
+     "no_frost"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 4,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: heladeras, no frost, ancho de hasta 70 cm y precio de hasta $ 1.200.000.\n\nEncontré tres opciones, de la más barata a la más cara:\n\n1. **Heladera no frost Calden CD-HN365S 300 L** (CC-HEL-011)\n   - Precio: $ 1.113.999\n   - Stock: sin stock por ahora\n   - Ancho: 60 cm\n   - Alto: 158 cm\n   - Capacidad: 300 litros, freezer abajo\n\n2. **Heladera no frost Kelvar KV-HN361 300 L** (CC-HEL-003)\n   - Precio: $ 1.156.999\n   - Stock: 28 unidades\n   - Ancho: 60 cm\n   - Alto: 158 cm\n   - Capacidad: 300 litros, freezer abajo\n\n3. **Heladera no frost Calden CD-HN375S 300 L** (CC-HEL-012)\n   - Precio: $ 1.164.999\n   - Stock: 16 unidades\n   - Ancho: 70 cm\n   - Alto: 158 cm\n   - Capacidad: 300 litros, freezer abajo\n\nTodas cumplen con no frost, entran en 70 cm de ancho y no superan $ 1.200.000. ¿Quieres que compare alguna de ellas o que busque con otra capacidad o medida de alto?"
+  },
+  {
+   "id": "comb-02",
+   "tipo": "comb",
+   "texto": "tele de 55 4k hasta 1,6 millones",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "pulgadas_min": 55,
+    "pulgadas_max": 55,
+    "etiquetas": [
+     "4k"
+    ],
+    "precio_max": 1600000
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "precio_max": 1600000.0,
+    "pulgadas_min": 55.0,
+    "pulgadas_max": 55.0,
+    "etiquetas": [
+     "4k"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 5,
+   "condiciones": 5,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué televisores de 55 pulgadas con 4K y precio hasta $ 1.600.000. Encontré una opción:\n\n- **Smart TV LED Lumexa LX-TV551X 55 pulgadas 4K** (SKU CC-TEL-002)\n  - Precio: $ 1.043.999\n  - Stock: 5 unidades\n  - Pantalla: 55 pulgadas, 4K\n  - Medidas: 122,1 cm de ancho × 71,5 cm de alto\n  - Características: smart TV, wifi, HDMI\n\n¿Quieres que lo agregue al carrito o que busque con otras condiciones?"
+  },
+  {
+   "id": "comb-03",
+   "tipo": "comb",
+   "texto": "notebook Lumexa con 32 de RAM",
+   "correcto": true,
+   "esperado": {
+    "categoria": "notebooks",
+    "marca": "Lumexa",
+    "ram_min": 32
+   },
+   "aplicado": {
+    "categoria": "notebooks",
+    "marca": "Lumexa",
+    "ram_min": 32.0
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré 3 notebooks Lumexa con al menos 32 GB de RAM, del más barato al más caro. Todos tienen stock:\n\n1. **Notebook Lumexa LX-NB147X** (CC-NOT-008): $ 1.798.999. 32 GB de RAM, 1024 GB de almacenamiento, pantalla de 14 pulgadas. Ancho 32,2 cm. Stock: 29 unidades.\n2. **Notebook Lumexa LX-NB166P** (CC-NOT-007): $ 1.867.999. 32 GB de RAM, 1024 GB de almacenamiento, pantalla de 16 pulgadas. Ancho 36,8 cm. Stock: 26 unidades.\n3. **Notebook Lumexa LX-NB171P** (CC-NOT-016): $ 1.879.999. 32 GB de RAM, 512 GB de almacenamiento, pantalla de 15,6 pulgadas. Ancho 35,9 cm. Stock: 35 unidades.\n\nTodos tienen HDMI, wifi y USB-C. ¿Qué te importa más: el precio, el tamaño de pantalla o el almacenamiento?"
+  },
+  {
+   "id": "comb-04",
+   "tipo": "comb",
+   "texto": "celu Corvex de 128 gigas por menos de 500 lucas",
+   "correcto": true,
+   "esperado": {
+    "categoria": "celulares",
+    "marca": "Corvex",
+    "capacidad_min": 128,
+    "precio_max": 500000
+   },
+   "aplicado": {
+    "categoria": "celulares",
+    "marca": "Corvex",
+    "precio_max": 500000.0,
+    "capacidad_min": 128.0,
+    "capacidad_max": 128.0
+   },
+   "errores": [],
+   "condiciones_bien": 4,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué celulares Corvex de 128 GB con precio máximo de $ 500.000. Encontré tres:\n\n1. **Celular Corvex CX-M156X 128 GB**: $ 438.999, stock disponible de 1 unidad. Capacidad 128 GB, pantalla de 6,1\" y medidas de 7,0 x 14,6 cm (ancho x alto). Tiene USB-C, wifi y resistencia al agua.\n2. **Celular Corvex CX-M128P 128 GB**: $ 463.999, stock de 35 unidades. Capacidad 128 GB, pantalla de 6,4\" y medidas de 7,4 x 15,4 cm. Tiene USB-C, wifi y carga rápida.\n3. **Celular Corvex CX-M142P 128 GB**: $ 494.999, stock de 28 unidades. Capacidad 128 GB, pantalla de 6,6\" y medidas de 7,6 x 15,8 cm. Tiene USB-C, wifi y carga rápida.\n\n¿Te importa algún aspecto en particular, como la pantalla, la resistencia al agua o la carga rápida?"
+  },
+  {
+   "id": "comb-05",
+   "tipo": "comb",
+   "texto": "aire frío calor de 4500 frigorías o más con wifi",
+   "correcto": true,
+   "esperado": {
+    "categoria": "aires_acondicionados",
+    "etiquetas": [
+     "frio_calor",
+     "wifi"
+    ],
+    "capacidad_min": 4500
+   },
+   "aplicado": {
+    "categoria": "aires_acondicionados",
+    "capacidad_min": 4500.0,
+    "etiquetas": [
+     "frio_calor",
+     "wifi"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué aires acondicionados con las siguientes condiciones: frío y calor, con wifi y capacidad mínima de 4.500 frigorías. Encontré tres:\n\n1. **Aire acondicionado split Brisel BR-AS460N, 4500 frigorías frío/calor**\n   - Precio: $ 1.991.999\n   - Stock: 10 unidades\n   - Capacidad: 4500 frigorías (cumple el mínimo)\n   - Medidas: 120 cm de ancho × 30 cm de alto\n   - Características: frío y calor, inverter, wifi\n\n2. **Aire acondicionado split Calden CD-AS557, 5500 frigorías frío/calor**\n   - Precio: $ 1.996.999\n   - Stock: 29 unidades\n   - Capacidad: 5500 frigorías\n   - Medidas: 130 cm de ancho × 28 cm de alto\n   - Características: frío y calor, inverter, wifi\n\n3. **Aire acondicionado split Brisel BR-AS565P, 5500 frigorías frío/calor**\n   - Precio: $ 2.285.999\n   - Stock: 13 unidades\n   - Capacidad: 5500 frigorías\n   - Medidas: 130 cm de ancho × 31 cm de alto\n   - Características: frío y calor, inverter, wifi\n\n¿Tienes algún espacio o medida en mente para la instalación, o te importa algo en particular, como el consumo o el nivel de ruido?"
+  },
+  {
+   "id": "comb-06",
+   "tipo": "comb",
+   "texto": "lavarropas inverter de carga superior",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas",
+    "etiquetas": [
+     "inverter",
+     "carga_superior"
+    ]
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "etiquetas": [
+     "carga_superior",
+     "inverter"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 2,
+   "condiciones": 2,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las condiciones que apliqué: lavarropas, con inverter y con carga superior. Encontré tres productos, del más barato al más caro:\n\n1. **Lavarropas de carga superior Kelvar KV-LS805S 8 kg** (CC-LAV-006)\n   - Precio: $ 1.127.999\n   - Stock: sí, 36 unidades\n   - Capacidad: 8 kg\n   - Medidas: 53 cm de ancho × 94 cm de alto\n   - Extras: wifi\n\n2. **Lavarropas de carga superior Kelvar KV-LS717P 7 kg** (CC-LAV-018)\n   - Precio: $ 1.212.999\n   - Stock: sí, 14 unidades\n   - Capacidad: 7 kg\n   - Medidas: 57 cm de ancho × 97 cm de alto\n\n3. **Lavarropas de carga superior Kelvar KV-LS1008S 10 kg** (CC-LAV-009)\n   - Precio: $ 1.368.999\n   - Stock: sí, 26 unidades\n   - Capacidad: 10 kg\n   - Medidas: 56 cm de ancho × 95 cm de alto\n\n¿Tienes alguna necesidad en particular, como la capacidad, el espacio disponible o que tenga wifi?"
+  },
+  {
+   "id": "comb-07",
+   "tipo": "comb",
+   "texto": "auriculares in ear con cancelación de ruido y resistentes al agua",
+   "correcto": true,
+   "esperado": {
+    "categoria": "auriculares",
+    "etiquetas": [
+     "cancelacion_ruido",
+     "resistente_agua"
+    ]
+   },
+   "aplicado": {
+    "categoria": "auriculares",
+    "etiquetas": [
+     "cancelacion_ruido",
+     "resistente_agua"
+    ],
+    "texto": "in ear"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué auriculares con cancelación de ruido y resistencia al agua. Encontré tres opciones, todas inalámbricas, con USB-C:\n\n1. **Auriculares inalámbricos in ear Tanoa TN-AU38** (CC-AUR-007): $ 140.999. Stock: 30 unidades.\n2. **Auriculares inalámbricos in ear Corvex CX-AU50X** (CC-AUR-011): $ 143.999. Stock: 8 unidades.\n3. **Auriculares inalámbricos in ear Tanoa TN-AU44** (CC-AUR-009): $ 159.999. Stock: 22 unidades.\n\n¿Tienes alguna preferencia de marca o de precio, o quieres que compare alguno de estos?"
+  },
+  {
+   "id": "comb-08",
+   "tipo": "comb",
+   "texto": "cafetera espresso Brisel hasta 300 mil",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cafeteras",
+    "marca": "Brisel",
+    "etiquetas": [
+     "espresso"
+    ],
+    "precio_max": 300000
+   },
+   "aplicado": {
+    "categoria": "cafeteras",
+    "marca": "Brisel",
+    "precio_max": 300000.0,
+    "etiquetas": [
+     "espresso"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 4,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: marca Brisel, cafetera con espresso, precio como máximo $ 300.000.\n\nEncontré 2 opciones, de la más barata a la más cara:\n\n1. **Cafetera espresso Brisel BR-CF443N**: $ 285.999, con stock (8 unidades). Medidas: 22 cm de ancho, 25 cm de alto. Capacidad de 1,5 litros.\n2. **Cafetera espresso Brisel BR-CF399S**: $ 294.999, con stock (39 unidades). Medidas: 29 cm de ancho, 26,5 cm de alto. Capacidad de 1,5 litros.\n\n¿Te importa algún otro dato, como el tamaño o si quieres que las compare?"
+  },
+  {
+   "id": "comb-09",
+   "tipo": "comb",
+   "texto": "heladera Kelvar inverter de 300 litros",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras",
+    "marca": "Kelvar",
+    "etiquetas": [
+     "inverter"
+    ],
+    "capacidad_min": 300,
+    "capacidad_max": 300
+   },
+   "aplicado": {
+    "categoria": "heladeras",
+    "marca": "Kelvar",
+    "capacidad_min": 300.0,
+    "capacidad_max": 300.0,
+    "etiquetas": [
+     "inverter"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 5,
+   "condiciones": 5,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las condiciones que apliqué: categoría heladeras, marca Kelvar, capacidad de 300 litros, con inverter.\n\nEncontré dos opciones:\n\n1. **Heladera con freezer Kelvar KV-HC383 300 L** (CC-HEL-013)\n   - Precio: $ 1.221.999\n   - Stock: 25 unidades\n   - Capacidad: 300 L, inverter\n   - Medidas: 77 cm de ancho, 153 cm de alto\n\n2. **Heladera con freezer Kelvar KV-HC368N 300 L** (CC-HEL-016)\n   - Precio: $ 1.235.999\n   - Stock: 1 unidad\n   - Capacidad: 300 L, inverter, freezer abajo\n   - Medidas: 59 cm de ancho, 158 cm de alto\n\n¿Te interesa algún dato en particular, como el ancho disponible para instalarla o el tipo de freezer?"
+  },
+  {
+   "id": "comb-10",
+   "tipo": "comb",
+   "texto": "notebook de 15,6 con USB-C y 16 GB",
+   "correcto": true,
+   "esperado": {
+    "categoria": "notebooks",
+    "pulgadas_min": 15.6,
+    "pulgadas_max": 15.6,
+    "etiquetas": [
+     "usb_c"
+    ],
+    "ram_min": 16
+   },
+   "aplicado": {
+    "categoria": "notebooks",
+    "pulgadas_min": 15.6,
+    "pulgadas_max": 15.6,
+    "ram_min": 16.0,
+    "etiquetas": [
+     "usb_c"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 5,
+   "condiciones": 5,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué notebooks con estas condiciones:\n\n- Pantalla de 15,6 pulgadas\n- Memoria RAM de 16 GB como mínimo\n- Con USB-C\n\nEncontré tres opciones, de la más barata a la más cara:\n\n1. **Notebook Tanoa TN-NB159S** (CC-NOT-004)\n   - Precio: $ 1.361.999\n   - Stock: 12 unidades\n   - Pantalla 15,6 pulgadas, 16 GB RAM, 256 GB de almacenamiento\n   - Con USB-C, HDMI y wifi\n\n2. **Notebook Vireo VR-NB160S** (CC-NOT-005)\n   - Precio: $ 1.528.999\n   - Stock: 29 unidades\n   - Pantalla 15,6 pulgadas, 16 GB RAM, 1024 GB de almacenamiento\n   - Con USB-C, HDMI y wifi\n\n3. **Notebook Lumexa LX-NB174** (CC-NOT-019)\n   - Precio: $ 1.576.999\n   - Stock: 15 unidades\n   - Pantalla 15,6 pulgadas, 16 GB RAM, 1024 GB de almacenamiento\n   - Con USB-C, HDMI y wifi\n\n¿Qué te importa más: el precio, la capacidad de almacenamiento o alguna otra característica?"
+  },
+  {
+   "id": "comb-11",
+   "tipo": "comb",
+   "texto": "tele chica de 32 que sea smart, menos de 560 mil",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores",
+    "pulgadas_min": 32,
+    "pulgadas_max": 32,
+    "etiquetas": [
+     "smart_tv"
+    ],
+    "precio_max": 560000
+   },
+   "aplicado": {
+    "categoria": "televisores",
+    "precio_max": 559999.0,
+    "pulgadas_min": 32.0,
+    "pulgadas_max": 32.0,
+    "etiquetas": [
+     "smart_tv"
+    ]
+   },
+   "errores": [],
+   "condiciones_bien": 5,
+   "condiciones": 5,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las condiciones que apliqué: televisores, 32 pulgadas, smart TV y precio máximo de $ 559.999.\n\nEncontré tres opciones, de la más barata a la más cara:\n\n1. **Smart TV LED Vireo VR-TV341X 32 pulgadas** (CC-TEL-022)\n   - Precio: $ 528.999\n   - Stock: 15 unidades\n   - Pulgadas: 32\n   - Smart TV, HDMI, wifi\n   - Medidas: 71 cm de ancho y 41,6 cm de alto\n\n2. **Smart TV LED Corvex CX-TV328N 32 pulgadas** (CC-TEL-009)\n   - Precio: $ 555.999\n   - Stock: 10 unidades\n   - Pulgadas: 32\n   - Smart TV, HDMI, wifi\n   - Medidas: 71 cm de ancho y 41,6 cm de alto\n\n3. **Smart TV LED Vireo VR-TV329S 32 pulgadas** (CC-TEL-010)\n   - Precio: $ 558.999\n   - Stock: 2 unidades\n   - Pulgadas: 32\n   - Smart TV, HDMI, wifi\n   - Medidas: 71 cm de ancho y 41,6 cm de alto\n\n¿Te interesa alguna en particular o quieres que las compare?"
+  },
+  {
+   "id": "comb-12",
+   "tipo": "comb",
+   "texto": "licuadora de 2 litros que vaya al lavavajillas",
+   "correcto": false,
+   "esperado": {
+    "categoria": "cocina",
+    "capacidad_min": 2,
+    "etiquetas": [
+     "apto_lavavajillas"
+    ]
+   },
+   "aplicado": {
+    "categoria": "cocina",
+    "etiquetas": [
+     "apto_lavavajillas"
+    ],
+    "texto": "licuadora de 2 litros"
+   },
+   "errores": [
+    "capacidad_min: esperado 2.0, aplicado None"
+   ],
+   "condiciones_bien": 3,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué licuadoras aptas para lavavajillas (categoría cocina). Encontré una que tiene 2 litros:\n\n1. **Licuadora Kelvar KV-LI656 2 L**: $ 84.999, con stock (6 unidades). Capacidad de 2 litros y apta para lavavajillas.\n\nOtras opciones de la búsqueda que no cumplen del todo:\n\n- **Licuadora Calden CD-LI747N 1,5 L**: $ 81.999, con stock (6 unidades). Es apta para lavavajillas, pero tiene 1,5 litros, no 2.\n- **Freidora de aire Kelvar KV-FA513N 6 L**: $ 173.999, con stock (28 unidades). Es apta para lavavajillas, pero es una freidora, no una licuadora.\n\n¿Quieres que agregue la Kelvar KV-LI656 al carrito?"
+  },
+  {
+   "id": "vago-01",
+   "tipo": "vago",
+   "texto": "busco una heladera",
+   "correcto": true,
+   "esperado": {
+    "categoria": "heladeras"
+   },
+   "aplicado": {
+    "categoria": "heladeras"
+   },
+   "errores": [],
+   "condiciones_bien": 7,
+   "condiciones": 7,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las heladeras que encontré (sin más condiciones aplicadas, ordenadas de la más barata a la más cara):\n\n1. **Heladera no frost Calden CD-HN365S 300 L** (CC-HEL-011): $ 1.113.999. Sin stock por ahora. Medidas: 60 cm de ancho, 158 cm de alto. Freezer abajo.\n2. **Heladera no frost Kelvar KV-HN361 300 L** (CC-HEL-003): $ 1.156.999. Con stock (28 unidades). Medidas: 60 cm de ancho, 158 cm de alto. Freezer abajo.\n3. **Heladera no frost Calden CD-HN375S 300 L** (CC-HEL-012): $ 1.164.999. Con stock (16 unidades). Medidas: 70 cm de ancho, 158 cm de alto. Freezer abajo.\n\n¿Tienes un espacio con medidas máximas, un presupuesto o alguna otra característica que te importe?"
+  },
+  {
+   "id": "vago-02",
+   "tipo": "vago",
+   "texto": "quiero ver teles",
+   "correcto": true,
+   "esperado": {
+    "categoria": "televisores"
+   },
+   "aplicado": {
+    "categoria": "televisores"
+   },
+   "errores": [],
+   "condiciones_bien": 6,
+   "condiciones": 6,
+   "llamadas_invalidas": 0,
+   "respuesta": "Condiciones aplicadas: categoría televisores. Estas son las primeras tres opciones, de la más barata a la más cara:\n\n1. **Smart TV LED Vireo VR-TV341X 32 pulgadas** (CC-TEL-022): $ 528.999. Stock: 15 unidades. 32 pulgadas, 71 cm de ancho, 41,6 cm de alto. Smart TV, HDMI, wifi.\n2. **Smart TV LED Corvex CX-TV328N 32 pulgadas** (CC-TEL-009): $ 555.999. Stock: 10 unidades. 32 pulgadas, 71 cm de ancho, 41,6 cm de alto. Smart TV, HDMI, wifi.\n3. **Smart TV LED Vireo VR-TV329S 32 pulgadas** (CC-TEL-010): $ 558.999. Stock: 2 unidades. 32 pulgadas, 71 cm de ancho, 41,6 cm de alto. Smart TV, HDMI, wifi.\n\n¿Qué tamaño de pantalla buscas? ¿Y hay algún presupuesto o alguna característica que te importe, como 4K o HDMI?"
+  },
+  {
+   "id": "vago-03",
+   "tipo": "vago",
+   "texto": "una notebook para la facu",
+   "correcto": true,
+   "esperado": {
+    "categoria": "notebooks"
+   },
+   "aplicado": {
+    "categoria": "notebooks"
+   },
+   "errores": [],
+   "condiciones_bien": 4,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré tres notebooks en el catálogo, del más barato al más caro:\n\n1. **Notebook Vireo VR-NB181X**, 16 pulgadas, 8 GB de RAM, 256 GB. Precio: $ 1.010.999. Stock: 6 unidades. Tiene HDMI, wifi y USB-C.\n2. **Notebook Vireo VR-NB159X**, 14 pulgadas, 8 GB de RAM, 256 GB. Precio: $ 1.027.999. Sin stock por ahora. Tiene HDMI, wifi y USB-C.\n3. **Notebook Tanoa TN-NB170**, 15,6 pulgadas, 8 GB de RAM, 256 GB. Precio: $ 1.087.999. Sin stock por ahora. Tiene HDMI y wifi.\n\nPara afinar la búsqueda, ¿qué te importa más para la facu: presupuesto, tamaño de pantalla, peso o portabilidad, o que tenga cierta memoria RAM o almacenamiento? Si me dices qué tipo de carreras o programas usas, también puedo orientarte."
+  },
+  {
+   "id": "vago-04",
+   "tipo": "vago",
+   "texto": "algo barato para hacer café",
+   "correcto": true,
+   "esperado": {
+    "categoria": "cafeteras"
+   },
+   "aplicado": {
+    "categoria": "cafeteras"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las cafeteras más económicas del catálogo, de la más barata a la más cara (condición aplicada: categoría cafeteras):\n\n1. **Cafetera de filtro Calden CD-CF333X** (SKU CC-CAF-004): $ 87.999. Stock: 14 unidades. Capacidad 1,25 litros, 20,5 cm de ancho y 28 cm de alto.\n2. **Cafetera de filtro Brisel BR-CF465X** (SKU CC-CAF-016): $ 88.999. Stock: 2 unidades. Capacidad 1,25 litros, 18,5 cm de ancho y 31,5 cm de alto.\n3. **Cafetera de filtro Ondara ON-CF377P** (SKU CC-CAF-008): $ 94.999. Sin stock por ahora. Capacidad 1,25 litros, 19 cm de ancho y 34,5 cm de alto.\n\nLas tres son de filtro. ¿Cuántas tazas necesitas o tienes algún espacio de medida en mente para elegir?"
+  },
+  {
+   "id": "vago-05",
+   "tipo": "vago",
+   "texto": "un buen aire para el dormitorio",
+   "correcto": true,
+   "esperado": {
+    "categoria": "aires_acondicionados"
+   },
+   "aplicado": {
+    "categoria": "aires_acondicionados",
+    "texto": "buen aire para el dormitorio"
+   },
+   "errores": [],
+   "condiciones_bien": 5,
+   "condiciones": 5,
+   "llamadas_invalidas": 0,
+   "respuesta": "Estas son las opciones de aire acondicionado que tenemos. Filtré solo por categoría, así que no hay otras condiciones aplicadas:\n\n1. **Brisel BR-AS304S 3000 frigorías, solo frío** (CC-AIR-005): $ 1.614.999. Con stock (19 unidades). Inverter y wifi. Medidas: 105 cm de ancho y 32 cm de alto.\n2. **Brisel BR-AS460N 4500 frigorías, frío/calor** (CC-AIR-011): $ 1.991.999. Con stock (10 unidades). Frío y calor, inverter y wifi. Medidas: 120 cm de ancho y 30 cm de alto.\n3. **Calden CD-AS558P 5500 frigorías, solo frío** (CC-AIR-009): $ 1.907.999. Sin stock por ahora. Medidas: 130 cm de ancho y 30 cm de alto.\n\nPara elegir mejor, ¿me dices el tamaño aproximado del dormitorio? ¿Te interesa que también caliente en invierno? Y si tienes algún espacio con medidas límite, dime cuánto."
+  },
+  {
+   "id": "vago-06",
+   "tipo": "vago",
+   "texto": "celular con buena cámara",
+   "correcto": true,
+   "esperado": {
+    "categoria": "celulares"
+   },
+   "aplicado": {
+    "categoria": "celulares",
+    "texto": "buena cámara"
+   },
+   "errores": [],
+   "condiciones_bien": 4,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Busqué celulares, pero el catálogo no permite filtrar por calidad de cámara, así que revisé las fichas técnicas de los tres resultados. Las fichas solo indican los megapíxeles de la cámara principal; no dan información sobre la cámara frontal ni sobre otras características fotográficas.\n\n1. **Celular Vireo VR-M163 256 GB** (CC-CEL-010): $ 573.999, con stock (23 unidades).\n   - Cámara principal de 108 MP (ficha, sección Funciones).\n   - Pantalla de 6,4 pulgadas, batería de 4500 mAh, 256 GB.\n   - Protección IP54 (resistente al polvo y a las salpicaduras, no es sumergible).\n\n2. **Celular Vireo VR-M149P 128 GB** (CC-CEL-008): $ 721.999, con stock (29 unidades).\n   - Cámara principal de 50 MP (ficha, sección Funciones).\n   - Pantalla de 6,7 pulgadas, batería de 4500 mAh, carga rápida de hasta 45 W.\n   - Protección IP68 (resistencia al agua).\n\n3. **Celular Corvex CX-M142P 128 GB** (CC-CEL-007): $ 494.999, con stock (28 unidades).\n   - Cámara principal de 108 MP (ficha, sección Funciones).\n   - Pantalla de 6,6 pulgadas, batería de 5000 mAh, carga rápida de 45 W.\n   - Protección IP54. Garantía de 6 meses de la tienda (ficha, sección Garantía).\n\nSi la cámara es lo más importante, los modelos de 108 MP (el Vireo VR-M163 y el Corvex CX-M142P) son los que tienen mayor resolución en la cámara principal según las fichas. ¿Qué otra cosa te importa, como la capacidad de almacenamiento, el tamaño de la pantalla o la resistencia al agua?"
+  },
+  {
+   "id": "vago-07",
+   "tipo": "vago",
+   "texto": "auriculares para el colectivo",
+   "correcto": true,
+   "esperado": {
+    "categoria": "auriculares"
+   },
+   "aplicado": {
+    "categoria": "auriculares",
+    "texto": "para el colectivo"
+   },
+   "errores": [],
+   "condiciones_bien": 3,
+   "condiciones": 3,
+   "llamadas_invalidas": 0,
+   "respuesta": "Aplicamos la categoría auriculares. Estas son las opciones que encontré:\n\n1. **Auriculares inalámbricos in ear Corvex CX-AU56P** (CC-AUR-013): $ 59.999, con stock. Inalámbricos, USB-C.\n2. **Auriculares inalámbricos in ear Corvex CX-AU53P** (CC-AUR-012): $ 160.999, con stock. Inalámbricos, cancelación de ruido, USB-C.\n3. **Auriculares inalámbricos in ear Tanoa TN-AU38** (CC-AUR-007): $ 140.999, con stock. Inalámbricos, cancelación de ruido, resistente al agua, USB-C.\n\n¿Qué te importa más para usarlos en el colectivo: el precio, que bloqueen el ruido o que sean resistentes al agua?"
+  },
+  {
+   "id": "vago-08",
+   "tipo": "vago",
+   "texto": "un lavarropas que no haga ruido",
+   "correcto": true,
+   "esperado": {
+    "categoria": "lavarropas"
+   },
+   "aplicado": {
+    "categoria": "lavarropas",
+    "texto": "que no haga ruido, silencioso"
+   },
+   "errores": [],
+   "condiciones_bien": 4,
+   "condiciones": 4,
+   "llamadas_invalidas": 0,
+   "respuesta": "Encontré tres lavarropas con stock, pero ninguna ficha indica el nivel de ruido, así que no puedo confirmar cuál es el más silencioso.\n\n1. **Ondara ON-LF609X 6 kg** (CC-LAV-010), carga frontal, inverter. $ 1.326.999, 13 unidades en stock. Mide 60 × 85 × 60 cm. Centrifugado de hasta 1200 rpm.\n2. **Calden CD-LF1012 10 kg** (CC-LAV-013), carga frontal. $ 1.447.999, 18 unidades en stock. Mide 60 × 85 × 55 cm. Centrifugado de hasta 800 rpm, clase de eficiencia energética A.\n3. **Ondara ON-LS811S 8 kg** (CC-LAV-012), carga superior. $ 1.220.999, 31 unidades en stock. Mide 54 × 97 × 60 cm. Centrifugado de hasta 800 rpm.\n\nSi quieres, puedo filtrar solo los de inverter, que es la única característica de ruido que aparece en las fichas, aunque tampoco indica decibeles. ¿Te sirve esa búsqueda o prefieres otra condición, como el ancho o la capacidad?"
+  },
+  {
+   "id": "ambiguo-01",
+   "tipo": "ambiguo",
+   "texto": "una de 55",
+   "correcto": true,
+   "esperado": {},
+   "aplicado": null,
+   "errores": [],
+   "condiciones_bien": 1,
+   "condiciones": 1,
+   "llamadas_invalidas": 0,
+   "respuesta": "¿De qué producto buscas una de 55? Por ejemplo, ¿una tele de 55 pulgadas, una heladera de 55 cm de ancho u otro electrodoméstico?"
+  },
+  {
+   "id": "ambiguo-02",
+   "tipo": "ambiguo",
+   "texto": "algo que entre en 70 de ancho",
+   "correcto": true,
+   "esperado": {},
+   "aplicado": null,
+   "errores": [],
+   "condiciones_bien": 1,
+   "condiciones": 1,
+   "llamadas_invalidas": 0,
+   "respuesta": "¿Qué producto buscas? Puede ser una heladera, un lavarropas, un aire acondicionado, un televisor, una cocina u otro. Con eso busco los que entren en 70 cm de ancho."
+  },
+  {
+   "id": "ambiguo-03",
+   "tipo": "ambiguo",
+   "texto": "busco algo de un palo",
+   "correcto": true,
+   "esperado": {},
+   "aplicado": null,
+   "errores": [],
+   "condiciones_bien": 1,
+   "condiciones": 1,
+   "llamadas_invalidas": 0,
+   "respuesta": "Entendido, tienes un presupuesto de $ 1.000.000. ¿Qué producto buscas? Por ejemplo, heladera, lavarropas, aire acondicionado, televisor, notebook, celular, auriculares, cafetera o cocina."
+  },
+  {
+   "id": "ambiguo-04",
+   "tipo": "ambiguo",
+   "texto": "la más grande que tengan",
+   "correcto": true,
+   "esperado": {},
+   "aplicado": null,
+   "errores": [],
+   "condiciones_bien": 1,
+   "condiciones": 1,
+   "llamadas_invalidas": 0,
+   "respuesta": "¿A qué producto te refieres? Por ejemplo, ¿una heladera, un televisor, un lavarropas o un aire acondicionado? Dime la categoría y, si quieres, si buscas una medida en particular, y te muestro las opciones más grandes que tenemos."
+  }
+ ]
+}

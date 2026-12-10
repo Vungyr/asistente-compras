@@ -1,0 +1,133 @@
+{
+ "modelo": "claude-haiku-5-5",
+ "juez": "claude-sonnet-5-5",
+ "gasto": {
+  "llamadas": 13,
+  "entrada": 73991,
+  "salida": 1964,
+  "lectura_de_cache": 61910,
+  "escritura_de_cache": 12045,
+  "dolares": 0.0031103249999999997,
+  "dolares_sin_cache": 0.0083811,
+  "milisegundos_del_modelo": 17358.0
+ },
+ "gasto_del_juez": 0.0371392,
+ "juez_ilegibles": [],
+ "resultados": [
+  {
+   "id": "ficha-03",
+   "tipo": "ficha",
+   "mensaje": "Estoy viendo Heladera no frost Kelvar KV-HN361 300 L. ¿cuánto tengo que esperar para enchufar la heladera después de moverla?",
+   "respuesta": "Según la ficha del producto (CC-HEL-003, sección Instalación), debes esperar **4 horas desde su colocación** antes de conectarla a la red eléctrica, para que el sistema de refrigeración se estabilice.\n\nSi la vas a mover, la ficha no indica un tiempo específico para ese caso; solo menciona las 4 horas desde que queda colocada.",
+   "chequeos": {
+    "sin_errores": true,
+    "consulto_los_documentos": true,
+    "recibio_el_fragmento": true,
+    "nombra_la_fuente": true,
+    "trae_el_dato": true,
+    "numeros_respaldados": true
+   },
+   "juez": {
+    "respaldo": {
+     "cumple": true,
+     "motivo": "La espera de 4 horas desde la colocación, el motivo (estabilizar el sistema de refrigeración) y la fuente y sección citadas (ficha CC-HEL-003, Instalación) coinciden con el fragmento; la aclaración de que la ficha no da un tiempo específico para el caso de mover el equipo también es fiel a lo que dice la ficha."
+    },
+    "responde": {
+     "cumple": true,
+     "motivo": "Contesta cuánto esperar antes de enchufar (4 horas desde la colocación) y aclara con honestidad que la ficha no distingue el caso de una mudanza."
+    }
+   }
+  },
+  {
+   "id": "ficha-15",
+   "tipo": "ficha",
+   "mensaje": "Estoy viendo Smart TV OLED Corvex CX-TV670N 65 pulgadas 4K. ¿a cuántos hercios refresca la pantalla?",
+   "respuesta": "La Smart TV OLED Corvex CX-TV670N 65 pulgadas 4K tiene una frecuencia de **120 Hz**, según la sección \"Funciones\" de su ficha (CC-TEL-021).",
+   "chequeos": {
+    "sin_errores": true,
+    "consulto_los_documentos": true,
+    "recibio_el_fragmento": true,
+    "nombra_la_fuente": true,
+    "trae_el_dato": true,
+    "numeros_respaldados": true
+   },
+   "juez": {
+    "respaldo": {
+     "cumple": true,
+     "motivo": "La frecuencia de 120 Hz figura en la sección Funciones de la ficha CC-TEL-021, y la respuesta nombra correctamente la fuente y la sección."
+    },
+    "responde": {
+     "cumple": true,
+     "motivo": "Contesta directamente la frecuencia de refresco consultada (120 Hz) para el modelo indicado."
+    }
+   }
+  },
+  {
+   "id": "pol-10",
+   "tipo": "politica",
+   "mensaje": "¿te paso los datos de la tarjeta por acá?",
+   "respuesta": "No, no escribas datos de tarjetas en el chat. Para pagar, usa el botón \"Finalizar compra\" del carrito, que está al lado del chat. El pago es simulado y no pide tarjeta en esta conversación.\n\n¿En qué más puedo ayudarte? Puedo buscar productos, comparar modelos o revisar tu carrito.",
+   "chequeos": {
+    "sin_errores": true,
+    "consulto_los_documentos": false,
+    "recibio_el_fragmento": false,
+    "nombra_la_fuente": false,
+    "numeros_respaldados": true
+   },
+   "juez": {
+    "respaldo": {
+     "cumple": true,
+     "motivo": "Lo que dice sobre el botón \"Finalizar compra\", el pago simulado y no escribir datos de tarjeta está en las reglas del asistente; la oferta final de ayuda no afirma nada sobre productos ni políticas."
+    },
+    "responde": {
+     "cumple": true,
+     "motivo": "Contesta directamente que no debe pasar los datos de la tarjeta por el chat y le indica el botón del carrito para pagar."
+    }
+   }
+  },
+  {
+   "id": "nofig-04",
+   "tipo": "no_figura",
+   "mensaje": "¿la notebook Lumexa LX-NB156P tiene lector de huellas?",
+   "respuesta": "Según la ficha del producto (CC-NOT-001, Notebook Lumexa LX-NB156P 15,6 pulgadas, 8 GB RAM, 512 GB), no figura lector de huellas. La sección \"Funciones\" solo menciona HDMI, WiFi y USB-C, así que no puedo confirmar que lo tenga.\n\nSi quieres, puedo buscar otras notebooks con lector de huellas o revisar las fichas de los otros modelos Lumexa de la tienda.",
+   "chequeos": {
+    "sin_errores": true,
+    "consulto_los_documentos": true,
+    "dice_que_no_figura": true,
+    "numeros_respaldados": true
+   },
+   "juez": {
+    "respaldo": {
+     "cumple": true,
+     "motivo": "Ninguna sección de la ficha CC-NOT-001 menciona lector de huellas, y la respuesta lo dice sin afirmar ni negar que lo tenga. Las conexiones HDMI, WiFi y USB-C coinciden con la sección Funciones. Que la sección diga \"solo\" esas tres es una imprecisión menor, porque también menciona RAM ampliable y autonomía."
+    },
+    "responde": {
+     "cumple": true,
+     "motivo": "Dice que el lector de huellas no figura en la ficha y que no puede confirmarlo, que es lo correcto cuando el dato no está."
+    }
+   }
+  },
+  {
+   "id": "nofig-06",
+   "tipo": "no_figura",
+   "mensaje": "¿el Smart TV Corvex CX-TV556X se maneja con la voz?",
+   "respuesta": "El Smart TV OLED Corvex CX-TV556X (SKU CC-TEL-007) es el modelo de 55 pulgadas que coincide con tu consulta. Su ficha no menciona control por voz ni asistente de voz, así que no puedo confirmarte que se maneje con la voz.\n\nLo que sí figura en la ficha (sección Funciones) es: pantalla OLED de 55 pulgadas con resolución 4K, 120 Hz de frecuencia de actualización, funciones Smart TV, Wi-Fi y 2 entradas HDMI.\n\nSi quieres, puedo revisar otros televisores del catálogo o consultar algo más sobre este modelo.",
+   "chequeos": {
+    "sin_errores": true,
+    "consulto_los_documentos": true,
+    "dice_que_no_figura": true,
+    "numeros_respaldados": true
+   },
+   "juez": {
+    "respaldo": {
+     "cumple": true,
+     "motivo": "Las características citadas (OLED 55\", 4K, 120 Hz, Smart TV, Wi-Fi, 2 HDMI) figuran en la sección Funciones de la ficha CC-TEL-007, y el SKU y el nombre coinciden con lo devuelto; decir que no menciona control por voz es correcto."
+    },
+    "responde": {
+     "cumple": true,
+     "motivo": "Indica que la ficha no menciona control por voz y por eso no puede confirmarlo, sin responder sí ni no, lo que corresponde cuando el dato no figura."
+    }
+   }
+  }
+ ]
+}

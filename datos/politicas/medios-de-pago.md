@@ -6,7 +6,7 @@ Se aceptan tarjetas de crédito, tarjetas de débito y transferencia bancaria. C
 
 ## Dónde se paga
 
-El pago se hace en la página de pago de la tienda, nunca en el chat. El asistente de la tienda no pide ni recibe datos de tarjetas, cuentas bancarias ni documentos.
+La compra se confirma con el botón "Finalizar compra" del carrito, nunca en el chat. En esta tienda de demostración el pago es simulado: no se cobra nada ni se piden datos de tarjeta. El asistente de la tienda no pide ni recibe datos de tarjetas, cuentas bancarias ni documentos.
 
 ## Precios
 

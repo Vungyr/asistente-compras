@@ -286,3 +286,4 @@ Las consultas se escriben sin copiar frases de las fichas. Métricas por tipo: r
 | 2026-12-09 | Mejoras de la revisión a fondo: aprobación en hilo propio sin trabar la conversación, trigramas y sinónimos, evaluación de la interpretación, intervalos de confianza, buscador sin credencial, caché de instrucciones, streaming, reindexado por hash, consistencia del juez, integración continua y tabla de licencias. |
 | 2026-12-09 | Aprobado por el responsable (respuesta: "si") junto con la spec revisada. |
 | 2026-12-09 | Sin la página aparte del buscador: lo que encuentra cada búsqueda se muestra en el panel de la consola, junto a cada respuesta. Pedido por el responsable. |
+| 2026-12-10 | T10 hecho: evaluaciones 7.2, 7.3 y 7.4 con el modelo real, con juez Claude Sonnet 5.5. Lo que encontraron se corrigió en las instrucciones, las herramientas y la política de medios de pago; los resultados están en `evals/*/resultados/`. |

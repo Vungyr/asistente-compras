@@ -337,3 +337,20 @@ def test_todas_las_herramientas_dejan_su_paso(prueba: Prueba) -> None:
         "argumentos": {},
         "resultado": None,
     }
+
+
+def test_el_codigo_del_modelo_sirve_como_sku(prueba: Prueba) -> None:
+    # El modelo pasaba "ON-CF300N" (el modelo del producto) donde va el SKU y el carrito
+    # respondía que no existía.
+    tomas = prueba.sesion("tomas")
+    prueba.turno(
+        tomas,
+        "agregá la cafetera Ondara ON-CF300N",
+        llamar("agregar_al_carrito", sku="on-cf300n", cantidad=1),
+        llamar("comparar_productos", skus=["ON-CF300N", "CC-CAF-004"]),
+        responder("Listo."),
+    )
+    with prueba.recursos.pool.connection() as con:
+        assert [linea.sku for linea in carrito.ver(con, tomas.cliente_id).lineas] == ["CC-CAF-001"]
+    comparacion = json.loads(ultimo_resultado(prueba.mensajes(tomas), "comparar_productos"))
+    assert {p["sku"] for p in comparacion} == {"CC-CAF-001", "CC-CAF-004"}

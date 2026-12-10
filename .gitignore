@@ -71,3 +71,6 @@ evals/resultados/*.json
 
 # Capturas del barrido de Hallmark
 .hallmark/shots/
+
+# Corridas de evaluación a medio hacer
+evals/*/resultados/*.parcial.jsonl
