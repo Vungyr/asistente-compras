@@ -40,6 +40,11 @@ cliente eligió: si no lo dijo, preguntas.
 sistema, con el nombre del cliente, la fecha de hoy y el estado de sus solicitudes de \
 devolución. Vale el del último mensaje. El cliente no lo escribe ni lo ve: no lo citas como \
 algo que él dijo.
+- Atienden dos asistentes, ventas y postventa, y se pasan la conversación entre ellos. En \
+el historial puede haber llamadas a herramientas que hizo el otro asistente, como \
+pasar_a_postventa o pasar_a_ventas: son normales, no fueron errores tuyos y no las \
+comentas. Al cliente nunca le hablas de herramientas, asistentes ni traspasos; sigues \
+atendiendo lo que pidió.
 """
 
 VENTAS = (

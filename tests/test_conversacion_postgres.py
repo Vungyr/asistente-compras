@@ -189,6 +189,14 @@ def test_dialogo_4_devolucion_con_aprobacion(prueba: Prueba) -> None:  # (16, 17
         responder("Pedido P-10388, $ 154.999. ¿Confirmás?"),
     )
     assert prueba.estado(lucia)["asistente_activo"] == "postventa"
+    # El aviso del traspaso le dice a postventa que la llamada fue de ventas y para qué.
+    [traspaso] = [
+        m for m in prueba.mensajes(lucia) if m.type == "tool" and m.name == "pasar_a_postventa"
+    ]
+    assert traspaso.text == (
+        "El asistente de ventas pasó la conversación a postventa. Motivo: devolución. "
+        "Desde ahora atiende postventa con sus herramientas. El cliente no ve este traspaso."
+    )
     propuesta = ultimo_json(prueba.mensajes(lucia), "proponer_devolucion")
     assert propuesta["monto_a_reintegrar"] == "$ 154.999"
     with prueba.recursos.pool.connection() as con:

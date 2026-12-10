@@ -631,6 +631,15 @@ def confirmar_devolucion(runtime: Runtime, propuesta_id: str) -> str | Command[A
 # --- Traspasos ----------------------------------------------------------------------------
 
 
+def aviso_de_traspaso(de: str, a: str, motivo: str) -> str:
+    """El resultado del traspaso, escrito para el asistente que sigue: le dice que la llamada
+    la hizo el otro asistente y qué necesita el cliente."""
+    return (
+        f"El asistente de {de} pasó la conversación a {a}. Motivo: {motivo.strip().rstrip('.')}. "
+        f"Desde ahora atiende {a} con sus herramientas. El cliente no ve este traspaso."
+    )
+
+
 @tool(parse_docstring=True)
 def pasar_a_postventa(runtime: Runtime, motivo: str) -> Command[Any]:
     """Pasa la conversación al asistente de postventa (pedidos, devoluciones y
@@ -640,7 +649,9 @@ def pasar_a_postventa(runtime: Runtime, motivo: str) -> Command[Any]:
         motivo: Qué necesita el cliente, en una frase.
     """
     _escribir(runtime, nombre="pasar_a_postventa", motivo=motivo)
-    return _con_mensaje(runtime, "Conversación pasada a postventa.", asistente_activo="postventa")
+    return _con_mensaje(
+        runtime, aviso_de_traspaso("ventas", "postventa", motivo), asistente_activo="postventa"
+    )
 
 
 @tool(parse_docstring=True)
@@ -651,7 +662,9 @@ def pasar_a_ventas(runtime: Runtime, motivo: str) -> Command[Any]:
         motivo: Qué necesita el cliente, en una frase.
     """
     _escribir(runtime, nombre="pasar_a_ventas", motivo=motivo)
-    return _con_mensaje(runtime, "Conversación pasada a ventas.", asistente_activo="ventas")
+    return _con_mensaje(
+        runtime, aviso_de_traspaso("postventa", "ventas", motivo), asistente_activo="ventas"
+    )
 
 
 HERRAMIENTAS_DE_VENTAS: list[BaseTool] = [
