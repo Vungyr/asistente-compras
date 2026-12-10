@@ -463,17 +463,77 @@ async function actualizarCarrito(carrito) {
   pintarCarrito(carrito, datos);
 }
 
-function pintarCarrito(carrito, datos) {
-  const contenido = [el("h2", { id: "titulo-carrito" }, "Carrito")];
+// `aviso` es un mensaje sobre lo último que pasó (una compra confirmada o un error), arriba
+// de las líneas.
+function pintarCarrito(carrito, datos, aviso = null) {
+  const titulo = el("h2", { id: "titulo-carrito", tabindex: "-1" }, "Carrito");
+  const contenido = [titulo];
+  if (aviso) contenido.push(aviso);
   if (!datos.lineas.length) {
-    contenido.push(el("p", { class: "nota" }, "Vacío. Pide al asistente que agregue un producto."));
-  } else {
-    contenido.push(el("ul", {}, datos.lineas.map((l) =>
-      el("li", {}, el("span", {}, `${l.cantidad} × ${l.producto}`), el("span", { class: "cifra" }, l.subtotal)))));
-    for (const aviso of datos.avisos || []) contenido.push(el("p", { class: "nota" }, aviso));
-    contenido.push(el("div", { class: "carrito__total" }, el("span", {}, "Total"), el("strong", {}, datos.total)));
+    if (!aviso) contenido.push(el("p", { class: "nota" }, "Vacío. Pide al asistente que agregue un producto."));
+    carrito.replaceChildren(...contenido);
+    return;
   }
+  contenido.push(el("ul", {}, datos.lineas.map((l) =>
+    el("li", {},
+      el("span", {}, `${l.cantidad} × ${l.producto}`),
+      el("span", { class: "cifra" }, l.subtotal),
+      el("button", { class: "carrito__quitar", type: "button", "aria-label": `Quitar ${l.producto} del carrito`,
+        onclick: (evento) => quitarDelCarrito(carrito, l.sku, evento.currentTarget) }, "Quitar")))));
+  for (const texto of datos.avisos || []) contenido.push(el("p", { class: "nota" }, texto));
+  contenido.push(el("div", { class: "carrito__total" }, el("span", {}, "Total"), el("strong", {}, datos.total)));
+  const finalizar = el("button", { class: "btn carrito__accion", type: "button", onclick: () => pedirConfirmacion(carrito, datos, finalizar) }, "Finalizar compra");
+  contenido.push(finalizar);
   carrito.replaceChildren(...contenido);
+}
+
+async function quitarDelCarrito(carrito, sku, boton) {
+  boton.disabled = true;
+  const { ok, estado, datos } = await pedir(`/carrito/${encodeURIComponent(sku)}`, { method: "DELETE" });
+  if (estado === 401) { mostrarIngreso(detalle(datos)); return; }
+  if (!ok) {
+    boton.disabled = false;
+    carrito.querySelector(".carrito__error")?.remove();
+    boton.closest("ul").after(el("p", { class: "error carrito__error", role: "alert" }, `No se pudo quitar. ${detalle(datos)}`));
+    return;
+  }
+  pintarCarrito(carrito, datos);
+  carrito.querySelector("#titulo-carrito").focus();
+}
+
+// Antes de comprar, el carrito muestra qué se compra y por cuánto. La compra la confirma
+// el cliente con este botón; el asistente no puede comprar.
+function pedirConfirmacion(carrito, datos, finalizar) {
+  const unidades = datos.lineas.reduce((suma, l) => suma + l.cantidad, 0);
+  const confirmar = el("button", { class: "btn", type: "button" }, "Confirmar compra");
+  const volver = el("button", { class: "btn btn--quieto", type: "button" }, "Volver");
+  const caja = el("div", { class: "carrito__confirmar", role: "group", "aria-label": "Confirmar la compra" },
+    el("p", {}, `Vas a comprar ${unidades === 1 ? "1 unidad" : `${numero.format(unidades)} unidades`} por ${datos.total}.`),
+    el("p", { class: "nota" }, "El pago es simulado: no se cobra nada ni se pide una tarjeta. El pedido queda en preparación."),
+    el("div", { class: "carrito__botones" }, confirmar, volver));
+  volver.addEventListener("click", () => { caja.replaceWith(finalizar); finalizar.focus(); });
+  confirmar.addEventListener("click", async () => {
+    confirmar.disabled = volver.disabled = true;
+    confirmar.textContent = "Confirmando";
+    const respuesta = await pedir("/compras", { method: "POST", body: JSON.stringify({ total: datos.importe }) });
+    if (respuesta.estado === 401) { mostrarIngreso(detalle(respuesta.datos)); return; }
+    if (respuesta.ok) {
+      const { numero: pedido, total } = respuesta.datos;
+      pintarCarrito(carrito, respuesta.datos.carrito, el("p", { class: "carrito__hecho", role: "status" },
+        el("strong", {}, "Compra confirmada. "), `Pedido ${pedido} por ${total}, en preparación. Puedes preguntarle al asistente por él.`));
+    } else if (respuesta.datos?.carrito) {
+      pintarCarrito(carrito, respuesta.datos.carrito, el("p", { class: "error", role: "alert" }, detalle(respuesta.datos)));
+    } else {
+      confirmar.disabled = volver.disabled = false;
+      confirmar.textContent = "Confirmar compra";
+      caja.querySelector(".error")?.remove();
+      caja.append(el("p", { class: "error", role: "alert" }, `No se pudo confirmar la compra. ${detalle(respuesta.datos)}`));
+      return;
+    }
+    carrito.querySelector("#titulo-carrito").focus();
+  });
+  finalizar.replaceWith(caja);
+  confirmar.focus();
 }
 
 // --- Avisos -----------------------------------------------------------------------------

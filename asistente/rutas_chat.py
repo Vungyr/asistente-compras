@@ -9,16 +9,17 @@ from importlib import resources
 from typing import Any, Literal
 
 from fastapi import APIRouter, Cookie, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel, Field
 
-from asistente.conversacion import Chat, Sesion, Sesiones
+from asistente.conversacion import Chat, Sesion, Sesiones, carrito_para_el_panel
 from asistente.errores import mensaje_para_el_chat, registro
 from asistente.grafo import texto_del_cliente
-from asistente.herramientas import resumen_de_carrito
+from asistente.herramientas import normalizar_sku
 from asistente.recursos import Recursos
-from tienda import carrito, devoluciones
+from tienda import carrito, compras, devoluciones
+from tienda.carrito import pesos
 from tienda.devoluciones import SolicitudInvalida
 
 rutas = APIRouter()
@@ -62,6 +63,10 @@ def _pagina(nombre: str) -> str:
 class Credenciales(BaseModel):
     usuario: str = Field(max_length=100)
     clave: str = Field(max_length=200)
+
+
+class Confirmacion(BaseModel):
+    total: int = Field(ge=0, le=10**12)  # en pesos, el importe que mostró el carrito
 
 
 class Mensaje(BaseModel):
@@ -181,7 +186,7 @@ def enviar_mensaje(
         raise HTTPException(
             503,
             "El chat está apagado porque falta ANTHROPIC_API_KEY u OPENAI_API_KEY en el archivo "
-            ".env. El Inspector RAG funciona igual.",
+            ".env. El carrito y el panel del operador funcionan igual.",
         )
     if not chat.limite.permitir(actual.cliente_id):
         raise HTTPException(
@@ -226,7 +231,43 @@ def avisos(request: Request, sesion: str | None = Cookie(None)) -> list[dict]:
 def ver_carrito(request: Request, sesion: str | None = Cookie(None)) -> dict:
     actual = _sesion(request, sesion)
     with _recursos(request).pool.connection() as con:
-        return resumen_de_carrito(carrito.ver(con, actual.cliente_id))
+        return carrito_para_el_panel(carrito.ver(con, actual.cliente_id))
+
+
+@rutas.delete("/carrito/{sku}")
+def quitar_del_carrito(sku: str, request: Request, sesion: str | None = Cookie(None)) -> dict:
+    """Quita un producto desde el panel del carrito, sin pasar por el chat."""
+    actual = _sesion(request, sesion)
+    with _recursos(request).pool.connection() as con:
+        if not carrito.quitar(con, actual.cliente_id, normalizar_sku(sku)):
+            raise HTTPException(404, "Ese producto ya no estaba en el carrito.")
+        return carrito_para_el_panel(carrito.ver(con, actual.cliente_id))
+
+
+@rutas.post("/compras", response_model=None)
+def finalizar_compra(
+    confirmacion: Confirmacion, request: Request, sesion: str | None = Cookie(None)
+) -> dict | JSONResponse:
+    """Pago simulado: el carrito pasa a ser un pedido nuevo si el total sigue siendo el que vio
+    el cliente. Si no se puede, responde 409 con el motivo y el carrito actual."""
+    actual = _sesion(request, sesion)
+    with _recursos(request).pool.connection() as con:
+        try:
+            compra = compras.finalizar(con, actual.cliente_id, confirmacion.total, _hoy(request))
+        except compras.CompraInvalida as error:
+            return JSONResponse(
+                status_code=409,
+                content={
+                    "detail": str(error),
+                    "carrito": carrito_para_el_panel(carrito.ver(con, actual.cliente_id)),
+                },
+            )
+        return {
+            "numero": compra.numero,
+            "total": pesos(compra.total),
+            "unidades": compra.unidades,
+            "carrito": carrito_para_el_panel(carrito.ver(con, actual.cliente_id)),
+        }
 
 
 @rutas.get("/operador/solicitudes")

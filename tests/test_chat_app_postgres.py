@@ -14,6 +14,7 @@ from asistente.modelo import ModeloDelChat
 from asistente.recursos import abrir_recursos
 from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada, conninfo_de_prueba
 from tests.modelo_simulado import ModeloGuionado, llamar, responder, ultimo_json
+from tienda import carrito
 
 pytestmark = pytest.mark.postgres
 
@@ -59,7 +60,12 @@ def test_sesion_y_rutas_que_la_piden(cliente: TestClient) -> None:
     malo = cliente.post("/sesion", json={"usuario": "tomas", "clave": "otra"})
     assert malo.status_code == 401
     entrar(cliente, "tomas")
-    assert cliente.get("/carrito").json() == {"lineas": [], "total": "$ 0", "avisos": []}
+    assert cliente.get("/carrito").json() == {
+        "lineas": [],
+        "total": "$ 0",
+        "avisos": [],
+        "importe": 0,
+    }
     assert cliente.delete("/sesion").status_code == 204
     assert cliente.get("/carrito").status_code == 401
 
@@ -230,3 +236,39 @@ def test_la_conversacion_se_recupera_al_volver(cliente: TestClient, modelo: Mode
         {"rol": "cliente", "texto": "¿Qué tengo en el carrito?"},
         {"rol": "asistente", "texto": "Tu carrito está vacío."},
     ]
+
+
+def test_quitar_desde_el_panel_y_finalizar_la_compra(cliente: TestClient) -> None:
+    assert cliente.delete("/carrito/CC-ACC-003").status_code == 401
+    assert cliente.post("/compras", json={"total": 0}).status_code == 401
+    entrar(cliente, "tomas")
+    vacio = cliente.post("/compras", json={"total": 0})
+    assert vacio.status_code == 409
+    assert vacio.json()["detail"] == "El carrito está vacío. No hay nada para comprar."
+
+    with cliente.app.state.recursos.pool.connection() as con:  # type: ignore[attr-defined]
+        tomas = con.execute("SELECT id FROM clientes WHERE usuario = 'tomas'").fetchone()[0]
+        carrito.agregar(con, tomas, "CC-ACC-003", 2)
+        carrito.agregar(con, tomas, "CC-COC-007")
+
+    sin_el_cable = cliente.delete("/carrito/cc-acc-003")
+    assert sin_el_cable.status_code == 200
+    assert [linea["sku"] for linea in sin_el_cable.json()["lineas"]] == ["CC-COC-007"]
+    otra_vez = cliente.delete("/carrito/CC-ACC-003")
+    assert otra_vez.status_code == 404
+    assert otra_vez.json()["detail"] == "Ese producto ya no estaba en el carrito."
+
+    importe = sin_el_cable.json()["importe"]
+    distinto = cliente.post("/compras", json={"total": importe - 1})
+    assert distinto.status_code == 409
+    assert distinto.json()["detail"].startswith("El total cambió de")
+    assert distinto.json()["carrito"]["importe"] == importe
+
+    compra = cliente.post("/compras", json={"total": importe})
+    assert compra.status_code == 200
+    datos = compra.json()
+    assert datos["numero"] == "P-10403" and datos["unidades"] == 1
+    assert datos["carrito"]["lineas"] == [] and cliente.get("/carrito").json()["importe"] == 0
+
+    negativo = cliente.post("/compras", json={"total": -5})
+    assert negativo.status_code == 422

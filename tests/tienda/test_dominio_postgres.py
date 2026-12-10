@@ -10,7 +10,7 @@ import psycopg
 import pytest
 
 from tests.apoyo import base_de_prueba_cargada
-from tienda import carrito, devoluciones, pedidos, precios, recomendaciones
+from tienda import carrito, compras, devoluciones, pedidos, precios, recomendaciones
 from tienda.carrito import ResultadoDeAgregar
 from tienda.devoluciones import Situacion, SolicitudInvalida
 
@@ -122,6 +122,71 @@ def test_un_cambio_de_precio_se_muestra_con_aviso(con: psycopg.Connection) -> No
 def test_los_carritos_son_de_cada_cliente(con: psycopg.Connection) -> None:  # (24)
     carrito.agregar(con, cliente(con, "tomas"), "CC-COC-007")
     assert carrito.ver(con, cliente(con, "lucia")).lineas == []
+
+
+# --- Compra (pago simulado) ---
+
+
+def test_finalizar_la_compra_crea_el_pedido_descuenta_stock_y_vacia_el_carrito(
+    con: psycopg.Connection,
+) -> None:
+    tomas = cliente(con, "tomas")
+    carrito.agregar(con, tomas, "CC-ACC-003", 2)
+    carrito.agregar(con, tomas, "CC-COC-007")
+    vista = carrito.ver(con, tomas)
+    antes = {linea.sku: stock(con, linea.sku) for linea in vista.lineas}
+
+    compra = compras.finalizar(con, tomas, vista.total, HOY)
+
+    # El número sigue al último pedido de los datos de prueba (P-10402).
+    assert compra == compras.Compra("P-10403", vista.total, 3)
+    [pedido] = pedidos.pedidos_del_cliente(con, tomas)
+    assert (pedido.numero, pedido.estado, pedido.fecha_compra) == ("P-10403", "preparando", HOY)
+    assert pedido.fecha_entrega is None and pedido.total == vista.total
+    assert {(i.sku, i.cantidad, i.precio_unitario) for i in pedido.items} == {
+        (linea.sku, linea.cantidad, linea.precio) for linea in vista.lineas
+    }
+    assert {sku: stock(con, sku) for sku in antes} == {
+        "CC-ACC-003": antes["CC-ACC-003"] - 2,
+        "CC-COC-007": antes["CC-COC-007"] - 1,
+    }
+    assert carrito.ver(con, tomas).lineas == []
+
+    assert carrito.agregar(con, tomas, "CC-ACC-007").resultado is ResultadoDeAgregar.AGREGADO
+    segunda = compras.finalizar(con, tomas, carrito.ver(con, tomas).total, HOY)
+    assert segunda.numero == "P-10404"
+
+
+def test_sin_carrito_no_hay_compra(con: psycopg.Connection) -> None:
+    with pytest.raises(compras.CarritoVacio):
+        compras.finalizar(con, cliente(con, "tomas"), 0, HOY)
+
+
+def test_si_el_total_cambio_la_compra_no_se_hace(con: psycopg.Connection) -> None:
+    tomas = cliente(con, "tomas")
+    carrito.agregar(con, tomas, "CC-ACC-003")
+    vista = carrito.ver(con, tomas)
+    con.execute("UPDATE productos SET precio = precio + 1000 WHERE sku = 'CC-ACC-003'")
+    with pytest.raises(compras.TotalDistinto, match="El total cambió de"):
+        compras.finalizar(con, tomas, vista.total, HOY)
+    assert pedidos.pedidos_del_cliente(con, tomas) == []
+    assert [linea.sku for linea in carrito.ver(con, tomas).lineas] == ["CC-ACC-003"]
+
+
+def test_si_no_alcanza_el_stock_no_cambia_nada(con: psycopg.Connection) -> None:
+    tomas = cliente(con, "tomas")
+    carrito.agregar(con, tomas, "CC-ACC-003", 2)
+    carrito.agregar(con, tomas, "CC-COC-007")
+    # Otro cliente compró mientras tanto: el carrito no reserva stock.
+    con.execute("UPDATE productos SET stock = 1 WHERE sku = 'CC-ACC-003'")
+    con.execute("UPDATE productos SET stock = 0 WHERE sku = 'CC-COC-007'")
+    vista = carrito.ver(con, tomas)
+    with pytest.raises(compras.StockInsuficiente) as error:
+        compras.finalizar(con, tomas, vista.total, HOY)
+    assert "quedan 1" in str(error.value) and "se quedó sin stock" in str(error.value)
+    assert pedidos.pedidos_del_cliente(con, tomas) == []
+    assert stock(con, "CC-ACC-003") == 1
+    assert len(carrito.ver(con, tomas).lineas) == 2
 
 
 # --- Pedidos y recomendaciones ---

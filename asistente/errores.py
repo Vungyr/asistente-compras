@@ -80,6 +80,7 @@ _CAMPOS = {
     "clave": "la clave",
     "motivo": "el motivo",
     "limite": "el límite",
+    "total": "el total",
 }
 
 

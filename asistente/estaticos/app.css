@@ -82,10 +82,21 @@ td.num, th.num { text-align: right; font-variant-numeric: lining-nums tabular-nu
 .lateral { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-lg); min-height: 0; padding-block: var(--space-xl) var(--space-lg); }
 .lateral h2 { font-size: var(--text-md); }
 .carrito { display: grid; gap: var(--space-sm); padding: var(--space-md); }
-.carrito ul { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
-.carrito li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); }
+.carrito ul { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.carrito li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3xs) var(--space-sm); }
 .carrito__total { display: flex; justify-content: space-between; align-items: baseline; padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
 .carrito__total strong { font-size: var(--text-xl); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.carrito__quitar { justify-self: start; min-height: var(--space-lg); padding: 0; border: 0; background: none; color: var(--color-muted); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.carrito__quitar:focus-visible, #titulo-carrito:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-well); }
+#titulo-carrito:focus:not(:focus-visible) { outline: none; }
+@media (hover: hover) { .carrito__quitar:hover { color: var(--color-ink); } }
+.carrito__quitar:disabled { opacity: 0.55; cursor: not-allowed; }
+.carrito__accion { width: 100%; }
+.carrito__confirmar { display: grid; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); }
+.carrito__botones { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-2xs); }
+.carrito__botones .btn { flex: 1; }
+.carrito__hecho { padding: var(--space-sm); border-radius: var(--radius-well); background: var(--color-paper-3); font-size: var(--text-sm); }
+.carrito__hecho strong { color: var(--color-success); font-weight: 500; }
 .registro-seccion { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-sm); min-height: 0; }
 .registro { display: grid; align-content: start; gap: var(--space-md); min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
 .registro__cabeza { display: grid; gap: var(--space-2xs); }

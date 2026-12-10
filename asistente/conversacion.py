@@ -34,9 +34,17 @@ from tienda.carga import verificar_clave
 
 Evento = tuple[str, dict[str, Any]]
 NODOS_DEL_MODELO = {"ventas", "postventa"}
+
+
 # Pasos del grafo por mensaje. Cada llamada al modelo con herramientas usa dos, así que 25 deja
 # unas doce llamadas. Sin este tope, LangGraph permite más de diez mil pasos y un modelo que
 # se queda en un bucle puede gastar sin límite en un solo mensaje.
+def carrito_para_el_panel(vista: carrito.Carrito) -> dict[str, Any]:
+    """El carrito como lo muestra la consola: lo mismo que ve el asistente, más el importe en
+    números, que la consola manda de vuelta al confirmar la compra."""
+    return {**resumen_de_carrito(vista), "importe": vista.total}
+
+
 PASOS_POR_MENSAJE = 25
 HORAS_DE_SESION = 12
 EN_CURSO = (
@@ -216,6 +224,6 @@ class Chat:
         )
         try:
             with self.recursos.pool.connection() as con:
-                yield "carrito", resumen_de_carrito(carrito.ver(con, sesion.cliente_id))
+                yield "carrito", carrito_para_el_panel(carrito.ver(con, sesion.cliente_id))
         except (psycopg.OperationalError, PoolTimeout):
             pass
