@@ -75,15 +75,46 @@ def _a_texto(datos: Any) -> str:
     return json.dumps(datos, ensure_ascii=False, default=str)
 
 
+# Estas herramientas mandan su propio paso, con lo que encontraron o registraron.
+_CON_PASO_PROPIO = {"buscar_productos", "consultar_documentos", "confirmar_devolucion"}
+
+
+def _resumen_del_resultado(resultado: Any) -> str | None:
+    """Una frase con lo que pasó, para el panel; None si el resultado es una tabla de datos."""
+    if isinstance(resultado, Command):
+        return None
+    texto = str(resultado)
+    if texto == SIN_BASE:
+        return "La base de datos no respondió."
+    try:
+        datos = json.loads(texto)
+    except ValueError:
+        primera = texto.split(". ")[0].rstrip(".")
+        return f"{primera[:160]}."
+    if isinstance(datos, dict) and isinstance(datos.get("resultado"), str):
+        return str(datos["resultado"])
+    return None
+
+
 def _base_caida[**P, R](funcion: Callable[P, R]) -> Callable[P, R | str]:
-    """Si la base no responde, la herramienta devuelve un aviso en lugar de fallar."""
+    """Si la base no responde, la herramienta devuelve un aviso en lugar de fallar. Además
+    deja un paso para el panel de la consola con los argumentos y lo que pasó."""
 
     @wraps(funcion)
     def envoltura(*args: P.args, **kwargs: P.kwargs) -> R | str:
+        resultado: R | str
         try:
-            return funcion(*args, **kwargs)
+            resultado = funcion(*args, **kwargs)
         except (psycopg.OperationalError, PoolTimeout):
-            return SIN_BASE
+            resultado = SIN_BASE
+        runtime = kwargs.get("runtime", args[0] if args else None)
+        if funcion.__name__ not in _CON_PASO_PROPIO and isinstance(runtime, ToolRuntime):
+            argumentos = {k: v for k, v in kwargs.items() if k != "runtime" and v is not None}
+            _escribir(
+                runtime, nombre=funcion.__name__, argumentos=argumentos,
+                resultado=_resumen_del_resultado(resultado),
+            )  # fmt: skip
+        return resultado
 
     return envoltura
 

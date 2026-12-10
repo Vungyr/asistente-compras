@@ -315,3 +315,25 @@ def test_la_busqueda_sin_resultados_explica_que_condicion_sobra(prueba: Prueba) 
     [paso] = [d for n, d in eventos if n == "paso" and d["tipo"] == "herramienta"]
     assert paso["productos"] == []
     assert paso["sin_resultados"][0]["mas_cercano"]
+
+
+def test_todas_las_herramientas_dejan_su_paso(prueba: Prueba) -> None:
+    tomas = prueba.sesion("tomas")
+    eventos = prueba.turno(
+        tomas,
+        "agregá un cable y mostrame el carrito",
+        llamar("agregar_al_carrito", sku="cc-acc-003", cantidad=1),
+        llamar("ver_carrito"),
+        responder("Listo."),
+    )
+    pasos = [d for n, d in eventos if n == "paso" and d["tipo"] == "herramienta"]
+    agregar, ver = pasos
+    assert agregar["nombre"] == "agregar_al_carrito"
+    assert agregar["argumentos"] == {"sku": "cc-acc-003", "cantidad": 1}
+    assert agregar["resultado"] == "Listo."
+    assert ver == {
+        "tipo": "herramienta",
+        "nombre": "ver_carrito",
+        "argumentos": {},
+        "resultado": None,
+    }
