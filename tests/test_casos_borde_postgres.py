@@ -259,18 +259,12 @@ def test_si_la_base_cae_al_aprobar_se_puede_volver_a_resolver(recursos: Recursos
 # --- HTTP ---------------------------------------------------------------------------------
 
 
-def test_filtros_no_finitos_y_campos_largos_responden_422() -> None:
+def test_campos_largos_responden_422() -> None:
     app = crear_app(
         lambda: abrir_recursos(base_de_prueba_cargada(), EmbeddingsDePrueba(), None, HOY),
         lambda: None,
     )
     with TestClient(app) as cliente:
-        for parametro in ({"ancho_max": "nan"}, {"pulgadas_min": "inf"}):
-            respuesta = cliente.get("/api/productos", params=parametro)
-            assert respuesta.status_code == 422
-            assert "número finito" in respuesta.json()["detail"]
-        vacia = cliente.get("/api/documentos", params={"texto": "¿?"}).json()
-        assert vacia["fragmentos"] == []
         larga = cliente.post("/sesion", json={"usuario": "x" * 101, "clave": "y"})
         assert larga.status_code == 422 and "100" in larga.json()["detail"]
         motivo = cliente.post(
@@ -285,3 +279,39 @@ def test_mensaje_del_modelo_sin_texto_no_rompe_el_recorte() -> None:
     mensajes: list[Any] = [AIMessage("hola")]
     assert marcar_para_la_cache(mensajes) == mensajes
     assert marcar_para_la_cache([]) == []
+
+
+def test_los_pasos_traen_lo_que_encontro_la_busqueda(prueba: Prueba) -> None:  # (39)
+    tomas = prueba.sesion("tomas")
+    eventos = prueba.turno(
+        tomas,
+        "heladera silenciosa y la garantía",
+        llamar_juntas(
+            ("buscar_productos", {"texto": "silenciosa", "categoria": "heladeras"}),
+            ("consultar_documentos", {"pregunta": "garantía", "solo_politicas": True}),
+        ),
+        responder("Estas son."),
+    )
+    pasos = {d["nombre"]: d for n, d in eventos if n == "paso" and d["tipo"] == "herramienta"}
+    busqueda = pasos["buscar_productos"]
+    assert busqueda["texto"] == "silenciosa" and busqueda["orden"] == "por relevancia para el texto"
+    primero = busqueda["productos"][0]
+    assert set(primero) == {"sku", "nombre", "precio", "posiciones", "puntaje"}
+    assert primero["precio"].startswith("$ ") and primero["posiciones"]
+    documentos = pasos["consultar_documentos"]
+    assert documentos["pregunta"] == "garantía" and documentos["solo_politicas"] is True
+    fragmento = documentos["fragmentos"][0]
+    assert fragmento["texto"] and fragmento["posiciones"] and fragmento["puntaje"] > 0
+
+
+def test_la_busqueda_sin_resultados_explica_que_condicion_sobra(prueba: Prueba) -> None:
+    tomas = prueba.sesion("tomas")
+    eventos = prueba.turno(
+        tomas,
+        "heladera de 10 de ancho",
+        llamar("buscar_productos", categoria="heladeras", ancho_max=10),
+        responder("No hay."),
+    )
+    [paso] = [d for n, d in eventos if n == "paso" and d["tipo"] == "herramienta"]
+    assert paso["productos"] == []
+    assert paso["sin_resultados"][0]["mas_cercano"]

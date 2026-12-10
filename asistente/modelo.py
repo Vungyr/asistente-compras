@@ -48,7 +48,7 @@ class ModeloDelChat:
 
 def modelo_desde_entorno() -> ModeloDelChat | None:
     """El modelo del chat, o None si falta la credencial: el chat queda deshabilitado y el
-    buscador sigue funcionando."""
+    resto de la aplicación sigue funcionando."""
     config = cargar_configuracion_modelo({**leer_archivo_env(), **os.environ})
     if not config.tiene_credencial:
         return None

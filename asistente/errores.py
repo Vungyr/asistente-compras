@@ -80,8 +80,6 @@ _CAMPOS = {
     "clave": "la clave",
     "motivo": "el motivo",
     "limite": "el límite",
-    "orden": "el orden",
-    "configuracion": "la configuración",
 }
 
 

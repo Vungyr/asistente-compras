@@ -115,13 +115,13 @@ def test_mensaje_vacio_y_sesion_vencida_se_explican(cliente: TestClient) -> None
     assert vacio.status_code == 422 and vacio.json()["detail"] == "El mensaje está vacío."
 
 
-def test_sin_credencial_el_chat_queda_deshabilitado_y_el_buscador_no() -> None:
+def test_sin_credencial_el_chat_queda_deshabilitado_y_el_carrito_no() -> None:
     with _app(None) as cliente:
         respuesta = cliente.post("/sesion", json={"usuario": "tomas", "clave": "casa-corriente"})
         assert respuesta.json()["chat_habilitado"] is False
         deshabilitado = cliente.post("/mensajes", json={"texto": "hola"})
         assert deshabilitado.status_code == 503 and ".env" in deshabilitado.json()["detail"]
-        assert cliente.get("/api/productos", params={"categoria": "heladeras"}).status_code == 200
+        assert cliente.get("/carrito").status_code == 200
 
 
 def test_panel_del_operador_y_aviso_en_el_chat(cliente: TestClient, modelo: ModeloGuionado) -> None:
@@ -201,7 +201,6 @@ def test_la_espera_de_aprobacion_sobrevive_a_un_reinicio(modelo: ModeloGuionado)
 def test_paginas_y_archivos_estaticos(cliente: TestClient) -> None:
     for ruta, titulo in (
         ("/", "Chat del cliente de Casa Corriente"),
-        ("/buscar", "Inspector RAG de Casa Corriente"),
         ("/operador", "Panel del operador de Casa Corriente"),
     ):
         respuesta = cliente.get(ruta)

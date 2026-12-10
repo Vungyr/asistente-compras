@@ -199,3 +199,7 @@ def test_solo_texto_con_orden_por_precio_deja_al_final_lo_que_no_coincide(
     marcas = [bool(p.posiciones) for p in resultado.productos]
     assert True in marcas and False in marcas
     assert marcas == sorted(marcas, reverse=True)
+
+
+def test_documentos_con_texto_sin_palabras(base: psycopg.Connection) -> None:
+    assert consultar_documentos(base, "¿?", MODELO).fragmentos == []

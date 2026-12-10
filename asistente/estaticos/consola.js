@@ -1,6 +1,6 @@
 // Consola del asistente: ingreso con un cliente de prueba, chat por eventos, carrito,
 // registro de pasos y avisos de la tienda.
-import { SIN_CONEXION, dolares, el, esqueleto, markdown, nombreDeDocumento, numero, pedir, detalle } from "/estaticos/comun.js";
+import { SIN_CONEXION, dolares, el, esqueleto, markdown, nombreDeDocumento, numero, pedir, detalle, puntaje } from "/estaticos/comun.js";
 
 const principal = document.getElementById("principal");
 const barraSesion = document.getElementById("sesion");
@@ -48,11 +48,10 @@ async function mostrarIngreso(aviso = "") {
       el("section", { class: "ingreso__contexto", "aria-labelledby": "titulo-ingreso" },
         el("h1", { id: "titulo-ingreso" }, "Un asistente de compras con RAG"),
         el("p", { class: "lead" }, "Casa Corriente es una tienda ficticia de electrodomésticos. El asistente responde con el catálogo, las fichas técnicas y las políticas que recupera en cada mensaje, y deja cada devolución a la aprobación de una persona."),
-        el("h2", {}, "Las tres pantallas"),
+        el("h2", {}, "Las dos pantallas"),
         el("dl", { class: "pantallas" },
-          el("div", {}, el("dt", {}, "Chat del cliente"), el("dd", {}, "Lo que ve el cliente: el chat, su carrito y, aparte, lo que pasó detrás de cada respuesta.")),
-          el("div", {}, el("dt", {}, el("a", { href: "/operador" }, "Panel del operador")), el("dd", {}, "Lo que ve la tienda: aprueba o rechaza las devoluciones que el cliente confirmó.")),
-          el("div", {}, el("dt", {}, el("a", { href: "/buscar" }, "Inspector RAG")), el("dd", {}, "La recuperación sin el modelo, con posiciones y puntajes. Funciona sin credencial."))),
+          el("div", {}, el("dt", {}, "Chat del cliente"), el("dd", {}, "Lo que ve el cliente: el chat y su carrito. Al costado, solo para la demostración, lo que hizo el asistente en cada respuesta: qué productos y qué fragmentos de las fichas y las políticas encontró la búsqueda, en qué posición de cada lista y con qué puntaje, qué herramientas usó, cuánto tardó y cuánto costó.")),
+          el("div", {}, el("dt", {}, el("a", { href: "/operador" }, "Panel del operador")), el("dd", {}, "Lo que ve la tienda: aprueba o rechaza las devoluciones que el cliente confirmó."))),
         el("h2", {}, "Recorrido sugerido"),
         el("ol", { class: "recorrido" },
           el("li", {}, "Entra como Lucía y escribe que quieres devolver la cafetera; confirma cuando te muestre el monto."),
@@ -108,7 +107,7 @@ function mostrarConsola(sesion) {
   const carrito = el("section", { class: "pozo carrito", "aria-labelledby": "titulo-carrito" },
     el("h2", { id: "titulo-carrito" }, "Carrito"), esqueleto());
   const registro = el("div", { class: "registro", id: "registro" },
-    el("p", { class: "nota" }, "Cada respuesta deja aquí qué recuperó el RAG, qué herramientas usó el asistente, cuánto tardó y cuánto costó."));
+    el("p", { class: "nota" }, "Cada respuesta deja aquí qué productos y qué fragmentos encontró la búsqueda, en qué posición de cada lista y con qué puntaje, qué herramientas usó el asistente, cuánto tardó y cuánto costó."));
   const lateral = el("aside", { class: "lateral", "aria-label": "Carrito y detrás de la respuesta" },
     carrito,
     el("section", { class: "registro-seccion", "aria-labelledby": "titulo-registro" },
@@ -159,8 +158,7 @@ function chatApagado() {
   return el("div", { class: "vacio" },
     el("h1", {}, "El chat está apagado"),
     el("p", {}, "Falta la credencial del modelo. Agrega ANTHROPIC_API_KEY en el archivo .env y vuelve a levantar la aplicación."),
-    el("p", {}, "El carrito, el buscador y el panel del operador funcionan sin ella."),
-    el("p", {}, el("a", { class: "btn btn--quieto", href: "/buscar" }, "Abrir el buscador")));
+    el("p", {}, "El carrito y el panel del operador funcionan sin ella. La evaluación de la búsqueda también: los pasos están en el README."));
 }
 
 function bajarAlFinal(conversacion) {
@@ -275,22 +273,60 @@ async function recuperarConversacion(conversacion) {
 
 // --- Registro de pasos -------------------------------------------------------------------
 
+const LISTAS = { modelo: "código exacto", texto: "texto", vectores: "vectores", trigramas: "trigramas" };
+
+// "texto 2, vectores 1": en qué posición quedó en cada lista antes de combinarlas.
+function posiciones(p) {
+  const partes = Object.entries(p || {}).map(([lista, pos]) => `${LISTAS[lista] || lista} ${pos}`);
+  return partes.length ? `Posición: ${partes.join(", ")}.` : "Entró solo por los filtros, sin coincidir con el texto.";
+}
+
+function productosEncontrados(paso) {
+  const consulta = [];
+  if (paso.texto) consulta.push(`Texto: «${paso.texto}».`);
+  consulta.push(`Condiciones: ${paso.condiciones?.length ? paso.condiciones.join("; ") : "ninguna"}.`);
+  if (paso.orden) consulta.push(`Orden: ${paso.orden}.`);
+  const partes = [el("p", { class: "nota" }, consulta.join(" "))];
+  if (paso.productos.length) {
+    partes.push(el("ol", { class: "encontrados" }, paso.productos.map((p) =>
+      el("li", {}, el("div", {}, p.nombre),
+        el("div", { class: "nota cifra" }, `${p.precio}. ${posiciones(p.posiciones)}`,
+          Object.keys(p.posiciones || {}).length ? ` Puntaje ${puntaje.format(p.puntaje)}.` : "")))));
+  } else {
+    partes.push(el("p", {}, "Ningún producto cumple todas las condiciones."));
+    for (const d of (paso.sin_resultados || []).filter((d) => d.resultados_sin_ella).slice(0, 2)) {
+      partes.push(el("p", { class: "nota" }, `Sin «${d.condicion}» habría ${numero.format(d.resultados_sin_ella)}; el más cercano es ${d.mas_cercano}.`));
+    }
+  }
+  return partes;
+}
+
+function fragmentosEncontrados(paso) {
+  const alcance = paso.sku ? `En la ficha de ${paso.sku}.` : paso.solo_politicas ? "Solo en las políticas." : "En fichas y políticas.";
+  const partes = [el("p", { class: "nota" }, `Pregunta: «${paso.pregunta}». ${alcance}`)];
+  if (!paso.fragmentos.length) {
+    partes.push(el("p", {}, "Ningún fragmento responde: el asistente dice que el dato no figura."));
+    return partes;
+  }
+  partes.push(el("ol", { class: "encontrados" }, paso.fragmentos.map((f) =>
+    el("li", {}, el("div", {}, `${nombreDeDocumento(f.documento)}, ${f.seccion}`),
+      el("div", { class: "nota cifra" }, `${posiciones(f.posiciones)} Puntaje ${puntaje.format(f.puntaje)}`,
+        f.reordenador === null || f.reordenador === undefined ? "." : `; reordenador ${puntaje.format(f.reordenador)}.`),
+      el("details", {}, el("summary", {}, "Ver el texto"), el("p", {}, f.texto))))));
+  return partes;
+}
+
 function describirHerramienta(paso) {
   const nombre = HERRAMIENTAS[paso.nombre] || paso.nombre.replaceAll("_", " ");
-  const detalleHerramienta = [];
-  if (paso.condiciones?.length) detalleHerramienta.push(el("div", {}, paso.condiciones.join("; ")));
-  if (paso.productos) detalleHerramienta.push(el("div", { class: "nota" }, paso.productos.length ? paso.productos.join(", ") : "sin resultados"));
-  if (paso.fragmentos?.length) {
-    detalleHerramienta.push(el("ul", {}, paso.fragmentos.map((f) =>
-      el("li", {}, `${nombreDeDocumento(f.documento)}, ${f.seccion}`,
-        f.puntaje === null || f.puntaje === undefined ? "" : el("span", { class: "nota cifra" }, ` (${numero.format(Math.round(f.puntaje * 100) / 100)})`)))));
-  }
-  if (paso.motivo) detalleHerramienta.push(el("div", { class: "nota" }, paso.motivo));
+  const detalle = [];
+  if (Array.isArray(paso.productos)) detalle.push(...productosEncontrados(paso));
+  if (Array.isArray(paso.fragmentos)) detalle.push(...fragmentosEncontrados(paso));
+  if (paso.motivo) detalle.push(el("p", { class: "nota" }, paso.motivo));
   if (paso.solicitud) {
-    detalleHerramienta.push(el("div", {}, `Solicitud ${paso.solicitud}, esperando a la tienda. `,
+    detalle.push(el("p", {}, `Solicitud ${paso.solicitud}, esperando a la tienda. `,
       el("a", { href: "/operador", target: "_blank", rel: "noopener" }, "Abrir el panel del operador en otra pestaña")));
   }
-  return el("li", {}, el("span", {}, nombre), detalleHerramienta);
+  return el("li", { class: "herramienta" }, el("p", { class: "herramienta__nombre" }, nombre), detalle);
 }
 
 function pintarTurno(turno) {
@@ -300,15 +336,16 @@ function pintarTurno(turno) {
   const hora = turno.hora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
   const filas = [
     el("dt", {}, "Asistente"), el("dd", {}, asistentes.length ? asistentes.join(", luego ") : (uso?.asistente_activo || "sin datos")),
-    el("dt", {}, "Herramientas"), el("dd", {}, herramientas.length ? el("ul", {}, herramientas.map(describirHerramienta)) : "ninguna"),
   ];
+  if (!herramientas.length) filas.push(el("dt", {}, "Herramientas"), el("dd", {}, "ninguna"));
   if (turno.tarjeta) filas.push(el("dt", {}, "Tarjeta"), el("dd", {}, "Se ocultó un número de tarjeta antes de enviarlo."));
   const seccion = el("section", { class: "paso", "aria-label": `Mensaje ${turno.numero}` },
     el("div", { class: "paso__cabeza" }, el("h3", {}, `Mensaje ${turno.numero}`),
       el("time", { datetime: turno.hora.toISOString() }, hora)));
+  const filasDeUso = [];
   if (uso) {
     const t = uso.tokens;
-    filas.push(
+    filasDeUso.push(
       el("dt", {}, "Modelo"),
       el("dd", { class: "cifra" }, `${uso.llamadas_al_modelo} ${uso.llamadas_al_modelo === 1 ? "llamada" : "llamadas"}, ${numero.format(t.entrada)} tokens de entrada (${numero.format(t.lectura_de_cache)} de caché), ${numero.format(t.salida)} de salida`),
       el("dt", {}, "Costo"),
@@ -316,6 +353,10 @@ function pintarTurno(turno) {
     );
   }
   seccion.append(el("dl", {}, filas));
+  if (herramientas.length) {
+    seccion.append(el("ol", { class: "herramientas", "aria-label": "Herramientas que usó" }, herramientas.map(describirHerramienta)));
+  }
+  if (filasDeUso.length) seccion.append(el("dl", {}, filasDeUso));
   if (uso) seccion.append(...barraDeTiempos(uso.milisegundos));
   return seccion;
 }

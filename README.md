@@ -14,7 +14,7 @@ cd asistente-compras
 docker compose up
 ```
 
-La aplicación queda en http://localhost:8000. El buscador está en http://localhost:8000/buscar y funciona sin credenciales.
+La aplicación queda en http://localhost:8000. Sin credencial arrancan el carrito y el panel del operador, y la evaluación de la búsqueda corre igual.
 
 El chat necesita la credencial de un proveedor. Para usarlo, se crea un archivo `.env` a partir de `.env.example` con la variable `ANTHROPIC_API_KEY` (o `LLM_PROVIDER=openai` y `OPENAI_API_KEY`) y se vuelve a correr `docker compose up`.
 

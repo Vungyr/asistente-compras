@@ -2,7 +2,8 @@
 
 Las credenciales solo se leen del entorno (cargado desde `.env`) y nunca se muestran: ni en
 errores, ni en registros, ni al imprimir la configuración. Sin credencial, la configuración se
-carga igual, porque el buscador y la evaluación de la búsqueda funcionan sin el modelo.
+carga igual, porque el carrito, el panel del operador y la evaluación de la búsqueda
+funcionan sin el modelo.
 """
 
 from collections.abc import Mapping

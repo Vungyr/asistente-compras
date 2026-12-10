@@ -41,7 +41,7 @@ Un buscador con filtros y una página de preguntas frecuentes. Resuelve las bús
 - El asistente informa el estado de los pedidos del cliente y recomienda accesorios compatibles con lo que ya compró.
 - Una devolución dentro de la política queda registrada como solicitud y solo se aprueba cuando una persona del equipo la acepta desde el panel del operador.
 - La calidad de la búsqueda y de las respuestas se mide con un conjunto de evaluación definido antes de escribir el código.
-- Quien no tiene credencial de un proveedor de modelos puede igual usar el buscador y reproducir la evaluación de la búsqueda, que corren enteros en su máquina.
+- Quien no tiene credencial de un proveedor de modelos puede igual reproducir la evaluación de la búsqueda, que corre entera en su máquina.
 
 ## Fuera de alcance
 
@@ -83,7 +83,7 @@ El catálogo, las fichas técnicas, las políticas y los pedidos son datos propi
 - Leer la respuesta del asistente a medida que se genera.
 - Ver, junto al chat, el carrito, el registro de pasos del asistente (qué asistente atendió, qué herramientas usó, qué condiciones de búsqueda aplicó, qué fragmentos de fichas o políticas recuperó y con qué puntaje) y, por cada mensaje, las llamadas al modelo, los tokens, el costo estimado y el tiempo de respuesta separado en búsqueda, reordenamiento y modelo.
 - Como operador, ver las solicitudes de devolución pendientes con los datos que calculó el sistema (días desde la entrega, estado del pedido, si está dentro del plazo y el monto), y aprobarlas o rechazarlas. Rechazar exige escribir un motivo, que se le comunica al cliente.
-- Sin credencial de un proveedor de modelos, usar el buscador del catálogo, que muestra los productos y los fragmentos que recupera la búsqueda, sin el asistente.
+- Ver, junto a cada respuesta del chat y aparte de lo que ve el cliente, qué productos y qué fragmentos recuperó la búsqueda, en qué posición de cada lista y con qué puntaje.
 
 No puede ver pedidos ni carritos de otro cliente, aunque lo pida en el mensaje.
 
@@ -173,7 +173,7 @@ Respuestas en castellano con datos que coinciden con el catálogo, las fichas, l
 ## Criterios de aceptación
 
 1. Dado un `.env` con una credencial válida, cuando se ejecuta el comando de inicio, entonces el chat y el panel del operador quedan disponibles con los cuatro clientes de prueba, el catálogo y el índice de búsqueda cargados.
-2. Dado un `.env` sin la credencial del proveedor elegido, cuando se ejecuta el comando de inicio, entonces el buscador queda disponible y el chat muestra un mensaje que nombra la variable faltante.
+2. Dado un `.env` sin la credencial del proveedor elegido, cuando se ejecuta el comando de inicio, entonces la aplicación arranca, el carrito y el panel del operador quedan disponibles y el chat muestra un mensaje que nombra la variable faltante.
 3. Dado cualquier cliente, cuando busca con condiciones de precio, medidas y características, entonces todos los productos mostrados cumplen todas las condiciones, o la respuesta indica cuál no cumplen.
 4. Dada una búsqueda sin resultados que cumplan todas las condiciones, cuando el asistente responde, entonces informa que no hay resultados exactos y nombra la condición que no se cumple.
 5. Dado cualquier cliente, cuando pide un producto descripto sin su nombre, como "una cafetera para hacer espresso en casa", entonces los productos mostrados pertenecen a la categoría pedida.
@@ -210,7 +210,7 @@ Respuestas en castellano con datos que coinciden con el catálogo, las fichas, l
 36. Dada una solicitud pendiente, cuando el operador intenta rechazarla sin motivo, entonces el rechazo no se registra y el panel pide el motivo.
 37. Dada una solicitud pendiente, cuando el operador la abre, entonces ve los días desde la entrega, el estado del pedido, si está dentro del plazo y el monto, calculados por el sistema.
 38. Dado un producto en el carrito cuyo precio cambió, cuando el cliente ve el carrito, entonces se muestra el precio vigente, el total con ese precio y un aviso del cambio.
-39. Dado un `.env` sin credencial, cuando se busca en el buscador del catálogo, entonces muestra los productos y los fragmentos recuperados con su puntaje.
+39. Dado un mensaje que lleva a buscar productos o fragmentos, cuando llega la respuesta, entonces la consola muestra, aparte del chat, los productos y los fragmentos recuperados con su posición en cada lista y su puntaje.
 40. Dado un `.env` sin credencial, cuando se ejecuta la evaluación de la búsqueda, entonces se completa y genera su informe.
 41. Dado el informe de evaluación de la búsqueda, cuando se comparan dos configuraciones, entonces muestra el intervalo de confianza de la diferencia en recall@k y MRR.
 42. Dado cualquier mensaje del cliente, cuando el asistente responde, entonces el texto aparece en el chat a medida que se genera, antes de que la respuesta esté completa.
@@ -227,7 +227,7 @@ Respuestas en castellano con datos que coinciden con el catálogo, las fichas, l
 - **suposición tomada** — toda devolución que cumple la política requiere aprobación del operador, sin importar el monto. *Base:* es el caso más claro para mostrar la pausa del agente a la espera de una persona. *Riesgo:* si se quisiera aprobar sola por debajo de un monto, cambian los criterios 16 a 19.
 - **suposición tomada** — las recomendaciones salen de la compatibilidad registrada en el catálogo y de la categoría de lo comprado, sin un modelo de recomendación entrenado. *Base:* es explicable y se puede verificar con código. *Riesgo:* las recomendaciones son menos variadas.
 - **suposición tomada** — mientras una devolución está pendiente, el cliente puede seguir conversando, y la decisión llega como un aviso en el chat. *Base:* en una tienda real nadie espera con la conversación trabada. *Riesgo:* el aviso llega fuera del turno de la conversación, así que el chat tiene que consultar si hay avisos nuevos.
-- **suposición tomada** — sin credencial del proveedor, el sistema arranca igual con el buscador y la evaluación de la búsqueda, y el chat queda deshabilitado con un aviso. *Base:* la mayoría de quienes miren el proyecto no van a cargar una credencial, y la búsqueda no la necesita. *Riesgo:* ninguno relevante.
+- **suposición tomada** — sin credencial del proveedor, el sistema arranca igual con el carrito, el panel del operador y la evaluación de la búsqueda, y el chat queda deshabilitado con un aviso. *Base:* la evaluación de la búsqueda no necesita credencial. *Riesgo:* sin credencial no hay una pantalla que muestre la búsqueda; quien mire el proyecto ve sus números en el informe de la evaluación.
 - **suposición tomada** — el carrito de cada cliente se conserva al salir y volver a entrar, y la conversación no. *Base:* es lo esperable en una tienda. *Riesgo:* ninguno relevante.
 - **suposición tomada** — el límite es de 20 mensajes por minuto por cliente, como en el agente de atención al cliente. *Base:* alcanza para conversar y frena un uso abusivo de la credencial. *Riesgo:* ninguno relevante.
 - **decisión diferida** — confirmar la compra y generar un pedido desde el carrito. Queda para una fase posterior; en esta, el carrito termina en un resumen.
@@ -241,3 +241,4 @@ Respuestas en castellano con datos que coinciden con el catálogo, las fichas, l
 | 2026-12-09 | Aprobada por el responsable (respuesta: "esta bien") sobre la versión con 30 criterios. Las suposiciones tomadas quedan validadas con esa aprobación. |
 | 2026-12-09 | Mejoras de la revisión a fondo, aprobadas por el responsable: condiciones aplicadas a la vista, formas locales de escribir, sinónimos y errores de tipeo, evaluación de la interpretación, aprobación sin trabar el chat y con motivo de rechazo, datos calculados para el operador, buscador y evaluación de búsqueda sin credencial, respuestas a medida que se generan, desglose de tiempos y costo, consistencia del juez, costo con caché, reindexado por cambios e integración continua. Criterios 31 a 46. |
 | 2026-12-09 | Aprobada por el responsable (respuesta: "si") sobre la versión con 46 criterios. |
+| 2026-12-09 | Cambio pedido por el responsable: se quita la pantalla aparte del buscador (Inspector RAG) y lo que mostraba pasa al panel junto a cada respuesta del chat. Cambian la historia de usuario sin credencial y los criterios 2 y 39, y la suposición sobre el arranque sin credencial. |

@@ -39,7 +39,7 @@ status: approved
 - Los criterios 32 a 34 separan dos fuentes de error: que el modelo entienda mal el pedido y que la búsqueda falle con un pedido bien entendido. Se miden por separado.
 - Los criterios 6 a 8 piden respuestas basadas en fichas y políticas, con la fuente nombrada.
 - Los criterios 16 a 23 y 35 a 37 definen la devolución con aprobación humana sin trabar la conversación.
-- Los criterios 2, 39 y 40 piden que lo que no depende del modelo de lenguaje funcione sin credencial.
+- Los criterios 2 y 40 piden que lo que no depende del modelo de lenguaje funcione sin credencial.
 - Los criterios 23, 24, 26 y 27 exigen que la seguridad no dependa del modelo.
 - Fuera de alcance que el diseño no debe tocar: pagos, creación de pedidos desde el carrito, búsqueda web, voz, imágenes y hosting.
 
@@ -130,7 +130,7 @@ Al arrancar, la aplicación compara el modelo de la tabla `indice` con el config
 2. El reranker los reordena y quedan los 5 mejores.
 3. Cada fragmento llega al modelo con su documento, su sección y su puntaje, entre marcas que lo identifican como dato. El prompt pide nombrar la fuente y decir "no figura" si ningún fragmento tiene el dato.
 
-Las dos búsquedas se exponen también en `GET /buscar`, la página del buscador, que funciona sin credencial y muestra los productos, los fragmentos y los puntajes de cada lista antes y después de combinar.
+Lo que encuentra cada búsqueda llega a la consola en los pasos de cada respuesta: los productos y los fragmentos, su posición en cada lista y su puntaje después de combinar, y el del reordenador cuando lo hay. Se muestra en el panel "Detrás de la respuesta", aparte del chat.
 
 **Modelos locales.** Corren en CPU con ONNX Runtime, sin PyTorch, en sus variantes cuantizadas a int8. Se descargan de Hugging Face en el primer arranque y quedan en un volumen de Docker.
 
@@ -195,7 +195,6 @@ DELETE /sesion
 POST   /mensajes                     { texto } → text/event-stream: fragmentos de texto, pasos, uso, carrito
 GET    /avisos                       avisos nuevos del cliente de la sesión
 GET    /carrito
-GET    /buscar?q=...&filtros         buscador sin credencial: productos, fragmentos y puntajes
 GET    /operador/solicitudes         pendientes y resueltas, con días desde la entrega, estado, plazo y monto
 POST   /operador/solicitudes/{id}    { decision: aprobada | rechazada, motivo? } → 422 si rechaza sin motivo
 ```
@@ -286,3 +285,4 @@ Las consultas se escriben sin copiar frases de las fichas. Métricas por tipo: r
 | 2026-12-09 | Borrador inicial. |
 | 2026-12-09 | Mejoras de la revisión a fondo: aprobación en hilo propio sin trabar la conversación, trigramas y sinónimos, evaluación de la interpretación, intervalos de confianza, buscador sin credencial, caché de instrucciones, streaming, reindexado por hash, consistencia del juez, integración continua y tabla de licencias. |
 | 2026-12-09 | Aprobado por el responsable (respuesta: "si") junto con la spec revisada. |
+| 2026-12-09 | Sin la página aparte del buscador: lo que encuentra cada búsqueda se muestra en el panel de la consola, junto a cada respuesta. Pedido por el responsable. |

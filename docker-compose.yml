@@ -1,6 +1,6 @@
 # `docker compose up` levanta la base y la aplicación en http://localhost:8000.
-# No hace falta un `.env` para arrancar: sin credencial funciona el buscador (/buscar) y el
-# chat explica qué variable falta. Los valores de la base son locales: el puerto solo
+# No hace falta un `.env` para arrancar: sin credencial funcionan el carrito y el panel del
+# operador, y el chat explica qué variable falta. Los valores de la base son locales: el puerto solo
 # escucha en esta máquina.
 services:
   db:

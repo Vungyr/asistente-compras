@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: atmospheric · theme: Kiln (deal 3/3, seed consola-asistente-compras-con-646f·ca381cb4·2026-12-09·r0)
- * nav: top bar, wordmark and three tabs, the session on the right · signature: the step log of each message, with the time split into search, rerank and model · states: loading, empty, error, full, chat without credential · kiln: colours from Wada 151 by request, Geist alone
+ * nav: top bar, wordmark and two tabs, the session on the right · signature: the step log of each message, with what the search found (positions and scores per list) and the time split into search, rerank and model · states: loading, empty, error, full, chat without credential · kiln: colours from Wada 151 by request, Geist alone
  * axes: dark/grotesk-sans/cool · posture: full-palette (field paper, signal yellow orange, seal Vandar Poel blue, ink sulpher yellow) · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: H, the side panel competes with the chat; the log sits on the plain ground and only the cart takes a well */
 /* Hallmark · dismissed F25 · the first column names each row and stays in view, the tables carry no action column, the rest scrolls inside its own wrapper */
@@ -32,8 +32,6 @@
   .btn--quieto:disabled:hover { background: transparent; }
 }
 
-.campo { display: grid; gap: var(--space-2xs); min-width: 0; }
-.campo > span { font-size: var(--text-sm); color: var(--color-ink-2); }
 .entrada { width: 100%; min-height: var(--control); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-well); background: var(--color-paper); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -3px; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
 .entrada::placeholder { color: var(--color-muted); }
 .entrada:focus-visible { outline-color: var(--color-focus); border-color: var(--color-ink-2); }
@@ -98,6 +96,13 @@ td.num, th.num { text-align: right; font-variant-numeric: lining-nums tabular-nu
 .paso dt { color: var(--color-muted); }
 .paso dd { margin: 0; min-width: 0; overflow-wrap: break-word; }
 .paso ul { margin: 0; padding-left: var(--space-md); }
+.herramientas { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.herramienta { display: grid; gap: var(--space-2xs); min-width: 0; }
+.herramienta__nombre { font-weight: 500; }
+.encontrados { display: grid; gap: var(--space-xs); margin: 0; padding-left: var(--space-md); }
+.encontrados li { min-width: 0; overflow-wrap: break-word; }
+.encontrados li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.paso details p { font-size: var(--text-sm); color: var(--color-ink-2); }
 .tiempos { display: flex; gap: var(--space-3xs); height: 10px; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-paper-2); }
 .tiempos span { display: block; min-width: 2px; }
 span.tiempos__busqueda { background: var(--color-ink); }
@@ -128,18 +133,10 @@ span.tiempos__modelo { background: var(--color-muted); }
 .cliente strong { display: block; font-weight: 500; }
 .cliente span { display: block; font-size: var(--text-sm); color: var(--color-ink-2); }
 
-/* Buscador y operador */
+/* Operador */
 .pantalla { display: grid; gap: var(--space-lg); padding-block: var(--space-xl) var(--space-2xl); }
 .pantalla__cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md); }
 .pantalla__cabeza h1 { font-size: var(--text-2xl); }
-.buscador { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
-.filtros { display: grid; gap: var(--space-md); }
-.resultados { display: grid; gap: var(--space-lg); min-width: 0; }
-.resultados h2 { font-size: var(--text-lg); }
-.vistas { display: flex; gap: var(--space-2xs); }
-.vistas a { display: inline-flex; align-items: center; min-height: var(--control); padding: 0 var(--space-md); border-radius: var(--radius-pill); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule); transition: background-color var(--dur-short) var(--ease-out); }
-.vistas a[aria-current="true"] { background: var(--color-paper-3); color: var(--color-ink); }
-@media (hover: hover) { .vistas a:hover { background: var(--color-paper-2); color: var(--color-ink); } }
 details summary { cursor: pointer; color: var(--color-ink-2); }
 details summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 details p { margin-top: var(--space-xs); white-space: pre-wrap; max-width: 75ch; }
@@ -151,7 +148,6 @@ details p { margin-top: var(--space-xs); white-space: pre-wrap; max-width: 75ch;
   .conversacion { overflow-y: visible; min-height: 50dvh; }
   .lateral { grid-template-rows: auto auto; }
   .registro { overflow-y: visible; }
-  .buscador { grid-template-columns: minmax(0, 1fr); }
   .ingreso { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .sesion span { display: none; }
 }

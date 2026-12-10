@@ -18,7 +18,6 @@ from asistente.errores import registrar_manejadores
 from asistente.grafo import construir_grafo_de_conversacion
 from asistente.modelo import ModeloDelChat, modelo_desde_entorno
 from asistente.recursos import Recursos, recursos_desde_entorno
-from asistente.rutas_busqueda import rutas as rutas_busqueda
 from asistente.rutas_chat import rutas as rutas_chat
 
 
@@ -73,7 +72,6 @@ def crear_app(
         """Indica que la aplicación está en pie."""
         return {"estado": "ok"}
 
-    app.include_router(rutas_busqueda)
     app.include_router(rutas_chat)
     estaticos = resources.files("asistente").joinpath("estaticos")
     app.mount("/estaticos", StaticFiles(directory=str(estaticos)), name="estaticos")

@@ -181,10 +181,24 @@ def buscar_productos(
     with contexto.pool.connection() as con:
         resultado = buscar(con, texto, filtros, contexto.embeddings, HIBRIDA, limite=3, orden=orden)
     _escribir(
-        runtime, nombre="buscar_productos", condiciones=resultado.condiciones_aplicadas,
+        runtime, nombre="buscar_productos", texto=texto,
+        condiciones=resultado.condiciones_aplicadas, orden=descripcion_del_orden(texto, orden),
         milisegundos_busqueda=round(resultado.milisegundos, 1),
         milisegundos_reordenador=round(resultado.milisegundos_reordenador, 1),
-        productos=[p.sku for p in resultado.productos],
+        productos=[
+            {
+                "sku": p.sku, "nombre": p.datos["nombre"], "precio": pesos(p.datos["precio"]),
+                "posiciones": p.posiciones, "puntaje": round(p.puntaje, 5),
+            }
+            for p in resultado.productos
+        ],
+        sin_resultados=[
+            {
+                "condicion": d.condicion, "resultados_sin_ella": d.resultados_sin_ella,
+                "mas_cercano": None if d.mas_cercano is None else d.mas_cercano["nombre"],
+            }
+            for d in resultado.diagnostico
+        ],
     )  # fmt: skip
     respuesta = {
         "condiciones_aplicadas": resultado.condiciones_aplicadas,
@@ -261,8 +275,13 @@ def consultar_documentos(
             resultado.milisegundos - resultado.milisegundos_reordenador, 1
         ),
         milisegundos_reordenador=round(resultado.milisegundos_reordenador, 1),
+        pregunta=pregunta, sku=sku, solo_politicas=solo_politicas,
         fragmentos=[
-            {"documento": f.documento, "seccion": f.seccion, "puntaje": f.puntaje_reordenador}
+            {
+                "documento": f.documento, "seccion": f.seccion, "texto": f.texto,
+                "posiciones": f.posiciones, "puntaje": round(f.puntaje, 5),
+                "reordenador": f.puntaje_reordenador,
+            }
             for f in resultado.fragmentos
         ],
     )  # fmt: skip

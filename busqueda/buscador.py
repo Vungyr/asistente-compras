@@ -40,7 +40,6 @@ from busqueda.texto import clave_tipeo, sin_tildes
 # unos pocos miles de filas, la búsqueda exacta tarda pocos milisegundos.
 
 Orden = Literal["relevancia", "precio_menor", "precio_mayor"]
-ORDENES: tuple[Orden, ...] = ("relevancia", "precio_menor", "precio_mayor")
 
 K_RRF = 60
 LARGO_DE_LISTA = 50
