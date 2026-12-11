@@ -92,7 +92,10 @@ export function markdown(texto) {
       const ordenada = /\d/.test(item[2]);
       while (listas.length > nivel + 1) listas.pop();
       if (listas.length === nivel) {
-        const lista = el(ordenada ? "ol" : "ul");
+        // Una línea en blanco cierra la lista: si el modelo las separa, la siguiente sigue
+        // desde su número en lugar de volver a empezar en 1.
+        const inicio = ordenada ? parseInt(item[2], 10) : 1;
+        const lista = el(ordenada ? "ol" : "ul", inicio > 1 ? { start: String(inicio) } : {});
         if (nivel === 0) raiz.append(lista);
         else {
           const padre = listas[0].nodo.lastElementChild || listas[0].nodo;
