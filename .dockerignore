@@ -11,3 +11,4 @@ evals
 **/.mypy_cache
 **/.pytest_cache
 **/.ruff_cache
+logs/

@@ -15,9 +15,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg_pool import PoolTimeout
 
+from asistente.registros import registrar
 from busqueda.filtros import nombre_del_campo
-
-registro = logging.getLogger("asistente")
 
 BASE_CAIDA = (
     "La base de datos no responde. Revisa que el contenedor de Postgres esté en marcha "
@@ -31,6 +30,32 @@ FALLA_INTERNA = (
 def _nombres(error: BaseException) -> set[str]:
     """Nombres de la clase del error y de sus padres, para no depender del SDK instalado."""
     return {clase.__name__ for clase in type(error).__mro__}
+
+
+_ERRORES_DE_API = {"APIError", "APIStatusError", "APIConnectionError", "APITimeoutError"}
+_ESTADOS_PASAJEROS = {408, 409, 429, 500, 502, 503, 504, 529}
+
+
+def datos_del_error_del_modelo(error: BaseException) -> dict[str, Any] | None:
+    """Tipo, estado HTTP e id del pedido de un error del proveedor del modelo, o None si el
+    error no viene de su API. El id del pedido es lo que pide el soporte del proveedor."""
+    if not _nombres(error) & _ERRORES_DE_API:
+        return None
+    datos: dict[str, Any] = {"tipo": type(error).__name__}
+    if estado := getattr(error, "status_code", None):
+        datos["estado_http"] = estado
+    if pedido := getattr(error, "request_id", None):
+        datos["id_del_pedido"] = pedido
+    return datos
+
+
+def es_pasajero(datos: dict[str, Any]) -> bool:
+    """Saturación, límite de pedidos, caída momentánea o falta de conexión: reintentar
+    alcanza. El resto (credencial, modelo inexistente, saldo, pedido mal armado) no."""
+    estado = datos.get("estado_http")
+    return estado in _ESTADOS_PASAJEROS or (
+        estado is None and datos["tipo"] in ("APIConnectionError", "APITimeoutError")
+    )
 
 
 def mensaje_para_el_chat(error: BaseException) -> str:
@@ -123,10 +148,12 @@ def registrar_manejadores(app: FastAPI) -> None:
     @app.exception_handler(psycopg.OperationalError)
     @app.exception_handler(PoolTimeout)
     async def base_caida(_request: Request, error: Exception) -> JSONResponse:
-        registro.warning("Base de datos caída: %s", type(error).__name__)
+        registrar(
+            logging.WARNING, "bd.caida", "La base de datos no respondió", tipo=type(error).__name__
+        )
         return JSONResponse({"detail": BASE_CAIDA}, status_code=503)
 
     @app.exception_handler(Exception)
     async def inesperado(_request: Request, error: Exception) -> JSONResponse:
-        registro.error("Error sin manejar", exc_info=error)
+        registrar(logging.ERROR, "app.error_sin_manejar", "Error sin manejar", error=error)
         return JSONResponse({"detail": FALLA_INTERNA}, status_code=500)

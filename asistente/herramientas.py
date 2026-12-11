@@ -11,6 +11,7 @@ leen y los devuelven como texto para el modelo.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import uuid
 from collections.abc import Callable
@@ -25,6 +26,7 @@ from langgraph.types import Command
 from psycopg_pool import PoolTimeout
 
 from asistente.estado import Contexto, EstadoConversacion, Propuesta
+from asistente.registros import en_herramienta, registrar
 from busqueda.buscador import HIBRIDA, HIBRIDA_CON_REORDENADOR, Orden, descripcion_del_orden
 from busqueda.buscador import buscar_productos as buscar
 from busqueda.buscador import consultar_documentos as consultar
@@ -71,7 +73,16 @@ def sku_del_catalogo(con: psycopg.Connection, sku: str) -> str:
         "LIMIT 1",
         (normal, normal, normal),
     ).fetchone()
-    return str(fila[0]) if fila else normal
+    if fila is None:
+        registrar(
+            logging.WARNING,
+            "herramienta.rechazo",
+            "El modelo pidió un producto que no existe",
+            motivo="sku_inexistente",
+            sku=sku,
+        )
+        return normal
+    return str(fila[0])
 
 
 _NUMERO_DE_PEDIDO = re.compile(r"^P?[\s-]*(\d+)$")
@@ -117,8 +128,16 @@ def _base_caida[**P, R](funcion: Callable[P, R]) -> Callable[P, R | str]:
     def envoltura(*args: P.args, **kwargs: P.kwargs) -> R | str:
         resultado: R | str
         try:
-            resultado = funcion(*args, **kwargs)
-        except (psycopg.OperationalError, PoolTimeout):
+            with en_herramienta(funcion.__name__):
+                resultado = funcion(*args, **kwargs)
+        except (psycopg.OperationalError, PoolTimeout) as error:
+            registrar(
+                logging.WARNING,
+                "bd.caida",
+                "La base de datos no respondió durante una herramienta",
+                herramienta=funcion.__name__,
+                tipo=type(error).__name__,
+            )
             resultado = SIN_BASE
         runtime = kwargs.get("runtime", args[0] if args else None)
         if funcion.__name__ not in _CON_PASO_PROPIO and isinstance(runtime, ToolRuntime):
@@ -225,6 +244,14 @@ def buscar_productos(
     try:
         filtros = crear_filtros(datos, contexto.marcas)
     except FiltroInvalido as error:
+        registrar(
+            logging.WARNING,
+            "herramienta.rechazo",
+            "El modelo armó un filtro de búsqueda inválido",
+            motivo="filtro_invalido",
+            detalle=str(error),
+            filtros={k: v for k, v in datos.items() if v is not None},
+        )
         return f"No se pudo buscar: {error}"
     with contexto.pool.connection() as con:
         resultado = buscar(con, texto, filtros, contexto.embeddings, HIBRIDA, limite=3, orden=orden)

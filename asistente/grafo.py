@@ -13,6 +13,7 @@ herramientas, el grafo sigue con el asistente que quedó activo.
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Hashable
 from typing import Any
@@ -38,10 +39,10 @@ from psycopg_pool import PoolTimeout
 
 from asistente.controles import ocultar_tarjetas
 from asistente.costos import uso_de_la_respuesta
-from asistente.errores import registro
 from asistente.estado import Asistente, Contexto, EstadoConversacion
 from asistente.herramientas import HERRAMIENTAS_DE_POSTVENTA, HERRAMIENTAS_DE_VENTAS
 from asistente.instrucciones import POSTVENTA, VENTAS, bloque_dinamico
+from asistente.registros import registrar
 from tienda.devoluciones import solicitudes_del_cliente
 
 MAXIMO_DE_TOKENS_DEL_HISTORIAL = 8000
@@ -50,6 +51,8 @@ HERRAMIENTA_FALLIDA = (
     "hacer en este momento; no inventes el resultado."
 )
 CACHE = {"type": "ephemeral"}
+# Una llamada al modelo que tarda más que esto queda registrada como lenta.
+MILISEGUNDOS_DE_MODELO_LENTO = 20_000
 
 
 APERTURA_DE_DATOS = "<datos_de_la_sesion>"
@@ -158,9 +161,60 @@ def error_de_herramienta(error: Exception) -> str:
     """Una herramienta que falla no corta la respuesta: el modelo recibe un aviso y le dice
     al cliente que no se pudo. Los argumentos inválidos vuelven tal cual para que los corrija."""
     if isinstance(error, ToolInvocationError):
+        registrar(
+            logging.WARNING,
+            "herramienta.argumentos_invalidos",
+            "El modelo llamó a una herramienta con argumentos inválidos",
+            herramienta=error.tool_name,
+            argumentos=error.tool_kwargs,
+            problemas=[
+                {"campo": ".".join(str(p) for p in e["loc"]), "tipo": e["type"]}
+                for e in (error.filtered_errors or [])
+            ],
+        )
         return error.message
-    registro.error("Falló una herramienta", exc_info=error)
+    registrar(
+        logging.ERROR,
+        "herramienta.fallo",
+        "Falló una herramienta",
+        error=error,
+        herramienta=getattr(error, "herramienta", None),
+    )
     return HERRAMIENTA_FALLIDA
+
+
+def revisar_respuesta(respuesta: AIMessage, asistente: str, milisegundos: float) -> None:
+    """Registra las respuestas del modelo que salieron mal aunque la API no dio error:
+    cortadas por el límite de salida o de contexto, rechazadas, o demasiado lentas."""
+    final = respuesta.response_metadata.get("normalized_finish_reason")
+    salida = respuesta.usage_metadata["output_tokens"] if respuesta.usage_metadata else None
+    if final in ("length", "context_exceeded"):
+        registrar(
+            logging.WARNING,
+            "modelo.respuesta_cortada",
+            "La respuesta del modelo quedó cortada",
+            asistente=asistente,
+            motivo="limite_de_salida" if final == "length" else "ventana_de_contexto",
+            tokens_de_salida=salida,
+            herramientas_pedidas=len(respuesta.tool_calls),
+        )
+    elif final in ("refusal", "content_filter"):
+        registrar(
+            logging.WARNING,
+            "modelo.rechazo",
+            "El modelo se negó a responder",
+            asistente=asistente,
+            motivo=final,
+        )
+    if milisegundos > MILISEGUNDOS_DE_MODELO_LENTO:
+        registrar(
+            logging.WARNING,
+            "modelo.lento",
+            "La llamada al modelo tardó más de lo esperado",
+            asistente=asistente,
+            milisegundos=round(milisegundos),
+            tokens_de_salida=salida,
+        )
 
 
 def instrucciones_del_sistema(fijas: str, cachear: bool) -> SystemMessage:
@@ -214,6 +268,7 @@ def construir_grafo_de_conversacion(
             # El nombre marca qué asistente respondió; no viaja a la API.
             respuesta = respuesta.model_copy(update={"name": nombre})
             milisegundos = (time.perf_counter() - inicio) * 1000
+            revisar_respuesta(respuesta, nombre, milisegundos)
             if runtime.stream_writer is not None:
                 uso = uso_de_la_respuesta(getattr(respuesta, "usage_metadata", None))
                 runtime.stream_writer(

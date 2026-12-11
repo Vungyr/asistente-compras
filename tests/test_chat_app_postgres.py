@@ -5,13 +5,16 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from datetime import date
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.callbacks import BaseCallbackHandler
 
 from asistente.app import crear_app
 from asistente.modelo import ModeloDelChat
 from asistente.recursos import abrir_recursos
+from asistente.trazas import Trazas
 from tests.apoyo import EmbeddingsDePrueba, base_de_prueba_cargada, conninfo_de_prueba
 from tests.modelo_simulado import ModeloGuionado, llamar, responder, ultimo_json
 from tienda import carrito
@@ -289,3 +292,34 @@ def test_el_operador_despacha_y_entrega_desde_el_panel(cliente: TestClient) -> N
     assert numero not in {p["numero"] for p in cliente.get("/operador/pedidos").json()}
     entrar(cliente, "martin")
     assert [a["texto"] for a in cliente.get("/avisos").json()] == [hecho.json()["aviso"]]
+
+
+class _ClienteDeTrazas:
+    cerrado = False
+
+    def shutdown(self) -> None:
+        self.cerrado = True
+
+
+class _Manejador(BaseCallbackHandler):
+    turnos = 0
+
+    def on_chain_start(self, *args: Any, parent_run_id: Any = None, **kwargs: Any) -> None:
+        if parent_run_id is None:
+            self.turnos += 1
+
+
+def test_con_trazas_cada_turno_se_envia_y_se_cierran_al_apagar(modelo: ModeloGuionado) -> None:
+    conninfo = base_de_prueba_cargada()
+    manejador, cliente_de_trazas = _Manejador(), _ClienteDeTrazas()
+    app = crear_app(
+        lambda: abrir_recursos(conninfo, EmbeddingsDePrueba(), None, HOY),
+        lambda: ModeloDelChat(modelo, "claude-haiku-5-5", True),
+        lambda: Trazas(manejador, cliente_de_trazas),
+    )
+    with TestClient(app) as cliente:
+        entrar(cliente, "tomas")
+        modelo.guion.append(responder("Hola."))
+        assert cliente.post("/mensajes", json={"texto": "hola"}).status_code == 200
+        assert manejador.turnos == 1 and not cliente_de_trazas.cerrado
+    assert cliente_de_trazas.cerrado

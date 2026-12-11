@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable
+import os
+from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import asynccontextmanager
 from importlib import resources
 
@@ -13,24 +14,36 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from asistente.aprobacion import Aprobaciones, construir_grafo_de_aprobacion
+from asistente.configuracion import leer_archivo_env
 from asistente.conversacion import Chat, Sesiones
 from asistente.errores import registrar_manejadores
 from asistente.grafo import construir_grafo_de_conversacion
 from asistente.modelo import ModeloDelChat, modelo_desde_entorno
 from asistente.recursos import Recursos, recursos_desde_entorno
+from asistente.registros import configurar_registros
 from asistente.rutas_chat import rutas as rutas_chat
+from asistente.trazas import Trazas, trazas_desde_entorno
+
+
+def entorno() -> Mapping[str, str]:
+    """Variables del archivo .env, con las del sistema por encima."""
+    return {**leer_archivo_env(), **os.environ}
 
 
 def crear_app(
     abrir: Callable[[], Recursos] = recursos_desde_entorno,
     crear_modelo: Callable[[], ModeloDelChat | None] = modelo_desde_entorno,
+    crear_trazas: Callable[[], Trazas | None] = lambda: trazas_desde_entorno(entorno()),
 ) -> FastAPI:
     """Crea la aplicación. `abrir` prepara la base y los modelos locales al arrancar;
-    `crear_modelo` devuelve el modelo del chat, o None si falta la credencial."""
+    `crear_modelo` devuelve el modelo del chat, o None si falta la credencial;
+    `crear_trazas` devuelve las trazas de Langfuse, o None si no están configuradas."""
 
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
+        configurar_registros(entorno())
         recursos = abrir()
+        trazas = crear_trazas()
         # El guardado de los grafos pide conexiones en modo autocommit y filas como dict.
         pool_de_grafos = ConnectionPool(
             recursos.conninfo,
@@ -57,10 +70,13 @@ def crear_app(
                     recursos,
                     aprobaciones,
                     modelo.nombre,
+                    trazas=[trazas.manejador] if trazas else None,
                 )
             )
             yield
         finally:
+            if trazas is not None:
+                trazas.cerrar()
             pool_de_grafos.close()
             recursos.pool.close()
 

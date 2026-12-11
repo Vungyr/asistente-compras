@@ -4,6 +4,7 @@ devoluciones)."""
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Iterator
 from datetime import date
 from importlib import resources
@@ -15,10 +16,11 @@ from langchain_core.messages import AIMessage, HumanMessage
 from pydantic import BaseModel, Field
 
 from asistente.conversacion import Chat, Sesion, Sesiones, carrito_para_el_panel
-from asistente.errores import mensaje_para_el_chat, registro
+from asistente.errores import mensaje_para_el_chat
 from asistente.grafo import texto_del_cliente
 from asistente.herramientas import normalizar_sku
 from asistente.recursos import Recursos
+from asistente.registros import registrar
 from tienda import carrito, compras, devoluciones, pedidos
 from tienda.carrito import pesos
 from tienda.devoluciones import SolicitudInvalida
@@ -175,7 +177,7 @@ def _sse(eventos: Iterator[tuple[str, dict[str, Any]]]) -> Iterator[str]:
         for nombre, datos in eventos:
             yield _evento(nombre, datos)
     except Exception as error:
-        registro.error("Falló el envío de eventos", exc_info=error)
+        registrar(logging.ERROR, "sse.fallo", "Falló el envío de eventos", error=error)
         yield _evento("error", {"texto": mensaje_para_el_chat(error)})
     yield _evento("fin", {})
 

@@ -8,15 +8,18 @@ carrito actualizado.
 
 from __future__ import annotations
 
+import logging
 import secrets
 import threading
 import time
+import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
 import psycopg
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessageChunk, HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph.state import CompiledStateGraph
@@ -25,10 +28,11 @@ from psycopg_pool import PoolTimeout
 from asistente.aprobacion import Aprobaciones
 from asistente.controles import LimiteDeMensajes, ocultar_tarjetas
 from asistente.costos import Uso, costo
-from asistente.errores import mensaje_para_el_chat, registro
+from asistente.errores import datos_del_error_del_modelo, es_pasajero, mensaje_para_el_chat
 from asistente.estado import Contexto, estado_inicial
 from asistente.herramientas import resumen_de_carrito
 from asistente.recursos import Recursos
+from asistente.registros import registrar
 from tienda import carrito
 from tienda.carga import verificar_clave
 
@@ -36,15 +40,15 @@ Evento = tuple[str, dict[str, Any]]
 NODOS_DEL_MODELO = {"ventas", "postventa"}
 
 
-# Pasos del grafo por mensaje. Cada llamada al modelo con herramientas usa dos, así que 25 deja
-# unas doce llamadas. Sin este tope, LangGraph permite más de diez mil pasos y un modelo que
-# se queda en un bucle puede gastar sin límite en un solo mensaje.
 def carrito_para_el_panel(vista: carrito.Carrito) -> dict[str, Any]:
     """El carrito como lo muestra la consola: lo mismo que ve el asistente, más el importe en
     números, que la consola manda de vuelta al confirmar la compra."""
     return {**resumen_de_carrito(vista), "importe": vista.total}
 
 
+# Pasos del grafo por mensaje. Cada llamada al modelo con herramientas usa dos, así que 25 deja
+# unas doce llamadas. Sin este tope, LangGraph permite más de diez mil pasos y un modelo que
+# se queda en un bucle puede gastar sin límite en un solo mensaje.
 PASOS_POR_MENSAJE = 25
 HORAS_DE_SESION = 12
 EN_CURSO = (
@@ -112,6 +116,37 @@ class Sesiones:
             self._por_id.pop(sesion_id, None)
 
 
+def registrar_falla_del_turno(error: BaseException, datos_del_turno: dict[str, Any]) -> None:
+    """Registra por qué se cortó un turno, con el evento que corresponde a la causa."""
+    if "GraphRecursionError" in {c.__name__ for c in type(error).__mro__}:
+        registrar(
+            logging.ERROR,
+            "turno.demasiados_pasos",
+            "El turno llegó al límite de pasos sin terminar",
+            limite=PASOS_POR_MENSAJE,
+            **datos_del_turno,
+        )
+    elif (datos := datos_del_error_del_modelo(error)) is not None:
+        registrar(
+            logging.WARNING if es_pasajero(datos) else logging.ERROR,
+            "modelo.error_api",
+            "La API del modelo devolvió un error",
+            error=error,
+            **datos,
+            **datos_del_turno,
+        )
+    elif isinstance(error, (psycopg.OperationalError, PoolTimeout)):
+        registrar(
+            logging.WARNING,
+            "bd.caida",
+            "La base de datos no respondió durante el turno",
+            tipo=type(error).__name__,
+            **datos_del_turno,
+        )
+    else:
+        registrar(logging.ERROR, "turno.error", "Falló el turno", error=error, **datos_del_turno)
+
+
 @dataclass
 class Tiempos:
     busqueda: float = 0.0
@@ -134,12 +169,14 @@ class Chat:
         aprobaciones: Aprobaciones,
         nombre_del_modelo: str,
         limite: LimiteDeMensajes | None = None,
+        trazas: list[BaseCallbackHandler] | None = None,
     ) -> None:
         self.grafo = grafo
         self.recursos = recursos
         self.aprobaciones = aprobaciones
         self.nombre_del_modelo = nombre_del_modelo
         self.limite = limite or LimiteDeMensajes()
+        self.trazas = trazas or []
         self._candados: dict[str, threading.Lock] = {}
 
     def contexto(self, sesion: Sesion) -> Contexto:
@@ -174,13 +211,33 @@ class Chat:
         if sesion.primer_turno:
             entrada = {**estado_inicial(), **entrada}
             sesion.primer_turno = False
+        turno = uuid.uuid4().hex[:12]
+        datos_del_turno: dict[str, Any] = {
+            "turno": turno,
+            "hilo": sesion.hilo,
+            "cliente": sesion.cliente_id,
+            "modelo": self.nombre_del_modelo,
+        }
         config: RunnableConfig = {
             "configurable": {"thread_id": sesion.hilo},
             "recursion_limit": PASOS_POR_MENSAJE,
+            "run_name": "turno",
+            "callbacks": list(self.trazas),
+            # Los datos del turno los leen el registro y, con el prefijo langfuse_, las trazas.
+            "metadata": {
+                "turno": turno,
+                "cliente": sesion.cliente_id,
+                "modelo": self.nombre_del_modelo,
+                "langfuse_session_id": sesion.hilo,
+                "langfuse_user_id": str(sesion.cliente_id),
+            },
         }
         uso = Uso()
         tiempos = Tiempos()
         llamadas = 0
+        caracteres = 0
+        fallo = False
+        inicio = time.perf_counter()
         try:
             partes: Iterator[tuple[str, Any]] = self.grafo.stream(  # type: ignore[assignment]
                 entrada, config, context=self.contexto(sesion), stream_mode=["messages", "custom"]
@@ -193,6 +250,7 @@ class Chat:
                         and metadatos.get("langgraph_node") in NODOS_DEL_MODELO
                         and fragmento.text
                     ):
+                        caracteres += len(fragmento.text)
                         yield "texto", {"texto": fragmento.text}
                 else:
                     tiempos.sumar(dato)
@@ -201,12 +259,35 @@ class Chat:
                         uso = uso + Uso(**dato["uso"])
                     yield "paso", dato
         except Exception as error:  # el proveedor del modelo puede fallar de muchas formas
-            registro.error("Falló el turno del hilo %s", sesion.hilo, exc_info=error)
+            fallo = True
+            registrar_falla_del_turno(error, datos_del_turno)
             yield "error", {"texto": mensaje_para_el_chat(error)}
+        if not fallo and caracteres == 0:
+            registrar(
+                logging.WARNING,
+                "modelo.respuesta_vacia",
+                "El turno terminó sin texto para el cliente",
+                llamadas_al_modelo=llamadas,
+                **datos_del_turno,
+            )
         try:
             activo = self.grafo.get_state(config).values.get("asistente_activo", "ventas")
         except Exception:  # un estado dañado no tiene que cortar la respuesta a medias
             activo = "ventas"
+        registrar(
+            logging.INFO,
+            "turno.fin",
+            "Terminó un turno del chat",
+            resultado="error" if fallo else "ok",
+            asistente_activo=activo,
+            llamadas_al_modelo=llamadas,
+            tokens=uso.__dict__,
+            costo_usd=costo(self.nombre_del_modelo, uso),
+            milisegundos=round((time.perf_counter() - inicio) * 1000),
+            milisegundos_del_modelo=round(tiempos.modelo),
+            caracteres_de_respuesta=caracteres,
+            **datos_del_turno,
+        )
         yield (
             "uso",
             {

@@ -74,3 +74,6 @@ evals/resultados/*.json
 
 # Corridas de evaluación a medio hacer
 evals/*/resultados/*.parcial.jsonl
+
+# Registros de la aplicación
+logs/
