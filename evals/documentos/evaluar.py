@@ -98,7 +98,7 @@ CRITERIOS = {
 @dataclass
 class ResultadoDePregunta:
     id: str
-    tipo: str  # ficha, politica o no_figura
+    tipo: str  # ficha, politica, regla o no_figura
     mensaje: str
     respuesta: str
     chequeos: dict[str, bool] = field(default_factory=dict)
@@ -116,7 +116,13 @@ class ResultadoDePregunta:
 
 
 def leer_preguntas() -> list[dict[str, Any]]:
-    preguntas = [c for c in leer_consultas() if c["tipo"] in ("ficha", "politica")]
+    # Una pregunta marcada `regla` se contesta con las instrucciones fijas del asistente: se
+    # evalúa la respuesta, no que haya consultado la política.
+    preguntas = [
+        {**c, "tipo": "regla"} if c.get("regla") else c
+        for c in leer_consultas()
+        if c["tipo"] in ("ficha", "politica")
+    ]
     extra = yaml.safe_load(RUTA_NO_FIGURA.read_text(encoding="utf-8"))["preguntas"]
     return preguntas + [{**p, "tipo": "no_figura"} for p in extra]
 
@@ -135,8 +141,8 @@ def _sin_marcadores_de_lista(texto: str) -> str:
 
 def chequear(pregunta: dict[str, Any], mensaje: str, turno: Turno) -> dict[str, bool]:
     chequeos: dict[str, bool] = {"sin_errores": not turno.errores}
-    consultas = turno.llamadas_a("consultar_documentos")
-    chequeos["consulto_los_documentos"] = bool(consultas)
+    if pregunta["tipo"] != "regla":
+        chequeos["consulto_los_documentos"] = bool(turno.llamadas_a("consultar_documentos"))
     fragmentos = [
         f for paso in turno.pasos if paso.get("nombre") == "consultar_documentos"
         for f in paso.get("fragmentos", [])
@@ -144,7 +150,7 @@ def chequear(pregunta: dict[str, Any], mensaje: str, turno: Turno) -> dict[str, 
     respuesta = turno.respuesta
     if pregunta["tipo"] == "no_figura":
         chequeos["dice_que_no_figura"] = any(contiene(respuesta, f) for f in DICE_QUE_NO_FIGURA)
-    else:
+    elif pregunta["tipo"] != "regla":
         documento = (
             f"ficha:{pregunta['producto']}"
             if pregunta["tipo"] == "ficha"
@@ -220,7 +226,12 @@ _NOMBRES_DE_CHEQUEOS = {
     "numeros_respaldados": "Todos sus números están en lo que recibió",
     "dice_que_no_figura": "Dice que el dato no figura",
 }
-_TIPOS = {"ficha": "Fichas", "politica": "Políticas", "no_figura": "Dato que no figura"}
+_TIPOS = {
+    "ficha": "Fichas",
+    "politica": "Políticas",
+    "regla": "Reglas fijas",
+    "no_figura": "Dato que no figura",
+}
 
 
 def informe(

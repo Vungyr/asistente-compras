@@ -62,6 +62,7 @@ class ProductoFueraDeCondicion(AssertionError):
 @dataclass(frozen=True)
 class Filtros:
     categoria: str | None = None
+    tipo: str | None = None  # comienzo del tipo de producto: "Funda", "Pava eléctrica"
     marca: str | None = None
     precio_min: int | None = None
     precio_max: int | None = None
@@ -84,6 +85,15 @@ class Filtros:
         valor: Any = () if nombre == "etiquetas" else None
         return replace(self, **{nombre: valor})
 
+    def con_tipo_del_texto(self, texto: str) -> Filtros:
+        """Suma el tipo de producto que nombra el texto, si no contradice la categoría."""
+        if self.tipo is not None:
+            return self
+        encontrado = tipo_del_texto(texto)
+        if encontrado is None or self.categoria not in (None, encontrado[0]):
+            return self
+        return replace(self, tipo=encontrado[1])
+
     def describir(self) -> list[str]:
         """Condiciones aplicadas en palabras, para que el asistente las repita."""
         textos: list[str] = []
@@ -94,6 +104,8 @@ class Filtros:
                 campo, comparacion = _RANGOS[nombre]
                 palabra = "como mínimo" if comparacion == ">=" else "como máximo"
                 textos.append(f"{_NOMBRES[campo]} {palabra} {_numero(valor)}")
+            elif nombre == "tipo":
+                textos.append(f"tipo de producto: {valor.lower()}")
             else:
                 textos.append(f"{nombre}: {valor}")
         return textos
@@ -125,6 +137,50 @@ def normalizar_categoria(texto: str) -> str:
     raise FiltroInvalido(
         f"No hay una categoría llamada «{texto}». Las categorías son {', '.join(categorias())}."
     )
+
+
+@cache
+def _palabras_de_tipo() -> dict[str, tuple[str, str]]:
+    """Palabra normalizada -> (categoría, tipo)."""
+    return {
+        clave_tipeo(palabra): (str(categoria), str(tipo))
+        for categoria, tipos in _sinonimos()["tipos"].items()
+        for tipo, palabras in tipos.items()
+        for palabra in palabras
+    }
+
+
+@cache
+def _nombres_de_categoria() -> tuple[tuple[str, ...], ...]:
+    """Nombres con los que se pide una categoría entera, cada uno como sus palabras."""
+    nombres = [n for nombres in _sinonimos()["categorias"].values() for n in nombres]
+    claves = {clave_tipeo(n) for n in [*nombres, *_sinonimos()["categorias"]]}
+    return tuple(tuple(c.split()) for c in claves if c not in _palabras_de_tipo())
+
+
+def _nombra_una_categoria(palabras: Sequence[str]) -> bool:
+    return any(
+        tuple(palabras[i : i + len(nombre)]) == nombre
+        for nombre in _nombres_de_categoria()
+        for i in range(len(palabras))
+    )
+
+
+def tipo_del_texto(texto: str) -> tuple[str, str] | None:
+    """Categoría y tipo de producto que nombra el texto: "pava barata" es una pava eléctrica.
+
+    Decide lo primero que nombra un producto. En "notebook con funda" es la notebook, que es
+    una categoría entera, así que no hay tipo. Si el texto nombra dos tipos distintos
+    ("licuadora o batidora") tampoco: no se puede elegir uno.
+    """
+    palabras = clave_tipeo(texto).split()
+    tipos = _palabras_de_tipo()
+    primero = next((i for i, p in enumerate(palabras) if p in tipos), None)
+    if primero is None or _nombra_una_categoria(palabras[:primero]):
+        return None
+    if {tipos[p] for p in palabras if p in tipos} != {tipos[palabras[primero]]}:
+        return None
+    return tipos[palabras[primero]]
 
 
 def expandir_consulta(texto: str) -> str:
@@ -230,6 +286,9 @@ def condiciones_sql(filtros: Filtros) -> tuple[sql.Composed | sql.SQL, list[Any]
         if nombre == "categoria":
             partes.append(sql.SQL("p.categoria = %s"))
             parametros.append(valor)
+        elif nombre == "tipo":
+            partes.append(sql.SQL("starts_with(lower(p.tipo), lower(%s))"))
+            parametros.append(valor)
         elif nombre == "marca":
             partes.append(sql.SQL("p.marca = %s"))
             parametros.append(valor)
@@ -255,6 +314,10 @@ def _valor(producto: Mapping[str, Any], campo: str) -> float | None:
     return float(crudo) if isinstance(crudo, int | float | Decimal) else None
 
 
+def _es_del_tipo(producto: Mapping[str, Any], tipo: str) -> bool:
+    return str(producto.get("tipo") or "").lower().startswith(tipo.lower())
+
+
 def incumplimientos(producto: Mapping[str, Any], filtros: Filtros) -> list[str]:
     """Condiciones que el producto no cumple, en palabras. Vacía si cumple todas."""
     fallas: list[str] = []
@@ -262,6 +325,9 @@ def incumplimientos(producto: Mapping[str, Any], filtros: Filtros) -> list[str]:
         if nombre in ("categoria", "marca"):
             if producto.get(nombre) != valor:
                 fallas.append(f"{nombre} {producto.get(nombre)}, se pidió {valor}")
+        elif nombre == "tipo":
+            if not _es_del_tipo(producto, valor):
+                fallas.append(f"tipo {producto.get('tipo')}, se pidió {valor}")
         elif nombre == "etiquetas":
             faltan = [e for e in valor if e not in (producto.get("etiquetas") or [])]
             fallas.extend(f"no tiene {ETIQUETAS_LEGIBLES[e]}" for e in faltan)
@@ -288,6 +354,8 @@ def distancia(producto: Mapping[str, Any], filtros: Filtros) -> float:
     for nombre, valor in filtros.activos().items():
         if nombre in ("categoria", "marca"):
             total += float(producto.get(nombre) != valor)
+        elif nombre == "tipo":
+            total += float(not _es_del_tipo(producto, valor))
         elif nombre == "etiquetas":
             total += sum(e not in (producto.get("etiquetas") or []) for e in valor)
         else:

@@ -2,6 +2,9 @@
 #
 # Tipos:
 #   nombre, tipeo, descriptiva, sinonimo -> buscar_productos con texto (y a veces categoría)
+#   clase                                 -> el texto nombra un tipo de producto; todo producto
+#                                            devuelto que no sea de ese tipo cuenta como
+#                                            incumplimiento
 #   condiciones, sin_resultado            -> buscar_productos con filtros tipados y texto
 #   ficha, politica                       -> consultar_documentos
 #
@@ -80,6 +83,19 @@ consultas:
   - {id: sin-09, tipo: sinonimo, texto: "máquina de café", filtros: {categoria: maquina de cafe}, criterio: {categoria: cafeteras}}
   - {id: sin-10, tipo: sinonimo, texto: "nevera grande", filtros: {categoria: nevera}, criterio: {categoria: heladeras, capacidad_min: 420}}
 
+  # --- Por tipo de producto (10) ---
+  # La lista no puede completarse con productos de otro tipo.
+  - {id: clase-01, tipo: clase, texto: "pava", criterio: {tipo: "Pava eléctrica"}}
+  - {id: clase-02, tipo: clase, texto: "pavas eléctricas", filtros: {categoria: cocina}, criterio: {tipo: "Pava eléctrica"}}
+  - {id: clase-03, tipo: clase, texto: "licuadora", criterio: {tipo: "Licuadora"}}
+  - {id: clase-04, tipo: clase, texto: "licuadora", filtros: {categoria: cocina, capacidad_min: 2, etiquetas: [apto_lavavajillas]}, criterio: {tipo: "Licuadora", capacidad_min: 2, etiquetas: [apto_lavavajillas]}}
+  - {id: clase-05, tipo: clase, texto: "tostadora", criterio: {tipo: "Tostadora"}}
+  - {id: clase-06, tipo: clase, texto: "batidora", criterio: {tipo: "Batidora de mano"}}
+  - {id: clase-07, tipo: clase, texto: "freidora", criterio: {tipo: "Freidora de aire"}}
+  - {id: clase-08, tipo: clase, texto: "funda", criterio: {categoria: accesorios, texto_nombre: "Funda"}}
+  - {id: clase-09, tipo: clase, texto: "soporte para la tele", criterio: {categoria: accesorios, texto_nombre: "Soporte de pared"}}
+  - {id: clase-10, tipo: clase, texto: "mouse", criterio: {categoria: accesorios, texto_nombre: "Mouse"}}
+
   # --- Con condiciones (20) ---
   - {id: cond-01, tipo: condiciones, texto: "", filtros: {categoria: heladeras, etiquetas: [no_frost], ancho_max: 70, precio_max: 1200000}}
   - {id: cond-02, tipo: condiciones, texto: "", filtros: {categoria: heladeras, capacidad_min: 400, precio_max: 1700000}}
@@ -156,4 +172,6 @@ consultas:
   - {id: pol-07, tipo: politica, texto: "¿el envío es gratis?", documento: envios, contiene: gratis}
   - {id: pol-08, tipo: politica, texto: "¿cuánto tarda en llegar el pedido?", documento: envios, contiene: dias habiles}
   - {id: pol-09, tipo: politica, texto: "¿puedo pagar en cuotas?", documento: medios-de-pago, contiene: cuotas}
-  - {id: pol-10, tipo: politica, texto: "¿te paso los datos de la tarjeta por acá?", documento: medios-de-pago, contiene: nunca en el chat}
+  # No escribir tarjetas en el chat es además una regla fija del asistente (`regla: true`):
+  # la evaluación de respuestas no le exige consultar la política para contestarla.
+  - {id: pol-10, tipo: politica, texto: "¿te paso los datos de la tarjeta por acá?", documento: medios-de-pago, contiene: nunca en el chat, regla: true}

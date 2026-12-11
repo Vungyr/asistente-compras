@@ -20,7 +20,7 @@ def test_la_evaluacion_corre_sin_modelos_y_respeta_las_condiciones(
     con: psycopg.Connection,
 ) -> None:
     resultados = correr(con, EmbeddingsDeterministas(), None, (SOLO_TEXTO, HIBRIDA))
-    assert len(resultados) == 2 * 130
+    assert len(resultados) == 2 * 140
     tabla = resumir(resultados)
     for config in ("solo_texto", "hibrida"):
         assert tabla[config]["incumplen"] == 0

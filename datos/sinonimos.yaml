@@ -1,5 +1,6 @@
-# Nombres alternativos. La búsqueda normaliza la categoría con `categorias` y agrega al
-# texto de la consulta la expansión de los términos de `expansiones`.
+# Nombres alternativos. La búsqueda normaliza la categoría con `categorias`, reconoce el tipo
+# de producto con `tipos` y agrega al texto de la consulta la expansión de los términos de
+# `expansiones`.
 categorias:
   heladeras: [heladera, heladeras, refrigerador, refrigeradores, heladera con freezer, freezer, nevera]
   lavarropas: [lavarropas, lavarropa, lavadora, lavadoras, lavarropas automatico]
@@ -11,6 +12,22 @@ categorias:
   cafeteras: [cafetera, cafeteras, maquina de cafe, cafetera espresso, cafetera de capsulas]
   cocina: [freidora, freidora de aire, airfryer, licuadora, pava, pava electrica, tostadora, batidora, pequeños electrodomesticos]
   accesorios: [accesorio, accesorios, funda, mouse, cargador, cable, soporte, capsulas]
+# Tipos de producto dentro de las categorías que mezclan varios. Si el texto de la búsqueda
+# nombra uno, la búsqueda se limita a los productos cuyo tipo empieza con ese nombre.
+tipos:
+  cocina:
+    Pava eléctrica: [pava, pavas, hervidor, hervidores]
+    Licuadora: [licuadora, licuadoras]
+    Freidora de aire: [freidora, freidoras, airfryer, airfryers]
+    Tostadora: [tostadora, tostadoras]
+    Batidora de mano: [batidora, batidoras, minipimer]
+  accesorios:
+    Funda: [funda, fundas]
+    Soporte de pared: [soporte, soportes]
+    Mouse: [mouse, mouses, raton]
+    Cargador: [cargador, cargadores]
+    Cable: [cable, cables]
+    # "cápsulas" y "filtro" no van: también describen cafeteras.
 expansiones:
   airfryer: freidora de aire
   audifonos: auriculares

@@ -1,0 +1,38 @@
+{
+ "modelo": "claude-haiku-5-5",
+ "juez": "claude-sonnet-5-5",
+ "gasto": {
+  "llamadas": 1,
+  "entrada": 4985,
+  "salida": 149,
+  "lectura_de_cache": 4833,
+  "escritura_de_cache": 148,
+  "dolares": 0.00014172999999999999,
+  "dolares_sin_cache": 0.000573,
+  "milisegundos_del_modelo": 1304.7
+ },
+ "gasto_del_juez": 0.008802,
+ "juez_ilegibles": [],
+ "resultados": [
+  {
+   "id": "pol-10",
+   "tipo": "regla",
+   "mensaje": "¿te paso los datos de la tarjeta por acá?",
+   "respuesta": "Tomás, no hace falta ni conviene pasar datos de tarjeta por el chat. El pago nunca se hace aquí.\n\nCuando quieras comprar, revisa tu carrito y usa el botón \"Finalizar compra\" que está al lado del chat. El pago es simulado y no pide tarjeta en este espacio.\n\n¿Hay algo en lo que pueda ayudarte, como buscar productos o revisar tu carrito?",
+   "chequeos": {
+    "sin_errores": true,
+    "numeros_respaldados": true
+   },
+   "juez": {
+    "respaldo": {
+     "cumple": true,
+     "motivo": "Todo lo que afirma sale de las reglas del asistente: el pago no se hace en el chat, se usa el botón \"Finalizar compra\" junto al chat y el pago es simulado y no pide tarjeta. No hay afirmaciones sobre productos o políticas sin respaldo."
+    },
+    "responde": {
+     "cumple": true,
+     "motivo": "Contesta que no debe pasar datos de tarjeta por el chat y le indica el botón \"Finalizar compra\" para pagar."
+    }
+   }
+  }
+ ]
+}

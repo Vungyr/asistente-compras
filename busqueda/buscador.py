@@ -389,8 +389,13 @@ def buscar_productos(
     orden: Orden = "relevancia",
 ) -> ResultadoDeProductos:
     """Busca productos. El reordenador se usa solo en consultas descriptivas ordenadas por
-    relevancia: con un orden por precio, el precio decide."""
+    relevancia: con un orden por precio, el precio decide.
+
+    Si el texto nombra un tipo de producto ("pava", "funda"), la búsqueda se limita a ese
+    tipo: los vectores siempre devuelven los productos más cercanos, aunque no se parezcan,
+    y sin este límite la lista se completa con productos de otro tipo."""
     inicio = time.perf_counter()
+    filtros = filtros.con_tipo_del_texto(texto)
     filas = _filas(con, filtros)
     listas = _listas_de_productos(con, texto, filtros, modelo, config)
     ordenados = _ordenar(filas, listas, pesos_de_fusion(texto, config))

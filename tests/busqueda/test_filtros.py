@@ -10,6 +10,7 @@ from busqueda.filtros import (
     expandir_consulta,
     incumplimientos,
     normalizar_categoria,
+    tipo_del_texto,
     verificar,
 )
 
@@ -119,3 +120,52 @@ def test_distancia_es_cero_si_cumple_y_crece_con_el_desvio() -> None:
     assert 0 < poco < mucho
     assert distancia(HELADERA, Filtros(marca="Ondara", etiquetas=("inverter", "wifi"))) == 3
     assert distancia(HELADERA, Filtros(capacidad_min=600, ram_min=8)) == pytest.approx(1.5)
+
+
+@pytest.mark.parametrize(
+    ("texto", "esperado"),
+    [
+        ("pava", ("cocina", "Pava eléctrica")),
+        ("PAVAS baratas", ("cocina", "Pava eléctrica")),
+        ("licuadora de 2 litros", ("cocina", "Licuadora")),
+        ("pava kelvr KV-PV669", ("cocina", "Pava eléctrica")),
+        ("funda para notebook", ("accesorios", "Funda")),
+        ("soporte para la tele", ("accesorios", "Soporte de pared")),
+        # "cápsulas" y "filtro" también describen cafeteras: no definen un tipo.
+        ("cápsulas para la cafetera", None),
+        ("máquina de café que use cápsulas", None),
+        # La notebook es lo que se busca, también si se la nombra con dos palabras.
+        ("notebook con funda", None),
+        ("computadora portátil con funda", None),
+        ("algo para calentar agua para el mate", None),
+        # Dos tipos distintos: no se puede elegir uno.
+        ("licuadora o batidora", None),
+        ("", None),
+    ],
+)
+def test_tipo_del_texto(texto: str, esperado: tuple[str, str] | None) -> None:
+    assert tipo_del_texto(texto) == esperado
+
+
+def test_el_tipo_del_texto_se_suma_si_no_contradice_la_categoria() -> None:
+    assert Filtros().con_tipo_del_texto("pava").tipo == "Pava eléctrica"
+    assert Filtros(categoria="cocina").con_tipo_del_texto("pava").tipo == "Pava eléctrica"
+    # Un soporte no es un televisor: el tipo del texto no pisa la categoría pedida.
+    assert Filtros(categoria="televisores").con_tipo_del_texto("soporte").tipo is None
+    assert Filtros(tipo="Licuadora").con_tipo_del_texto("pava").tipo == "Licuadora"
+
+
+def test_el_tipo_se_filtra_se_verifica_y_se_describe() -> None:
+    filtros = Filtros(categoria="cocina", tipo="Pava eléctrica")
+    where, parametros = condiciones_sql(filtros)
+    assert "starts_with" in where.as_string(None)
+    assert parametros == ["cocina", "Pava eléctrica"]
+    pava = {"sku": "CC-COC-006", "categoria": "cocina", "tipo": "Pava eléctrica"}
+    licuadora = {"sku": "CC-COC-004", "categoria": "cocina", "tipo": "Licuadora"}
+    assert incumplimientos(pava, filtros) == []
+    assert incumplimientos(licuadora, filtros) == ["tipo Licuadora, se pidió Pava eléctrica"]
+    assert distancia(licuadora, filtros) == 1.0
+    assert filtros.describir() == ["categoria: cocina", "tipo de producto: pava eléctrica"]
+    # El tipo de las fundas es el comienzo: "Funda de silicona para…", "Funda para notebook…".
+    funda = {"sku": "CC-ACC-017", "tipo": "Funda de silicona para VR-M121P"}
+    assert incumplimientos(funda, Filtros(tipo="Funda")) == []

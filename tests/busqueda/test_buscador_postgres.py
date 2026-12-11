@@ -203,3 +203,28 @@ def test_solo_texto_con_orden_por_precio_deja_al_final_lo_que_no_coincide(
 
 def test_documentos_con_texto_sin_palabras(base: psycopg.Connection) -> None:
     assert consultar_documentos(base, "¿?", MODELO).fragmentos == []
+
+
+def test_si_el_texto_nombra_un_tipo_de_producto_no_rellena_con_otros(
+    base: psycopg.Connection,
+) -> None:
+    pavas = buscar_productos(base, "pava", Filtros(), MODELO)
+    assert {p.datos["tipo"] for p in pavas.productos} == {"Pava eléctrica"}
+    assert len(pavas.productos) == 3
+    assert pavas.condiciones_aplicadas == ["tipo de producto: pava eléctrica"]
+
+    filtros = Filtros(categoria="cocina", capacidad_min=2, etiquetas=("apto_lavavajillas",))
+    licuadoras = buscar_productos(base, "licuadora", filtros, MODELO)
+    assert [p.sku for p in licuadoras.productos] == ["CC-COC-013"]
+
+
+def test_una_descripcion_sin_tipo_busca_como_antes(base: psycopg.Connection) -> None:
+    resultado = buscar_productos(base, "algo para calentar agua para el mate", Filtros(), MODELO)
+    assert len(resultado.productos) == 10
+    assert resultado.condiciones_aplicadas == []
+
+
+def test_un_tipo_sin_resultados_explica_que_condicion_lo_vacia(base: psycopg.Connection) -> None:
+    resultado = buscar_productos(base, "pava", Filtros(precio_max=1000), MODELO)
+    assert resultado.productos == []
+    assert {d.condicion for d in resultado.diagnostico} == {"precio_max", "tipo"}

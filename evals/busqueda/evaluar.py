@@ -1,6 +1,6 @@
 """Evaluación 7.1 de la búsqueda: funciona sin credencial del proveedor.
 
-Corre las 130 consultas de `consultas.yaml` con cada configuración (solo texto, solo
+Corre las 140 consultas de `consultas.yaml` con cada configuración (solo texto, solo
 vectores, híbrida e híbrida con reordenador) y calcula por tipo recall@5, recall@10, MRR,
 productos que incumplen condiciones y latencia. Las diferencias entre configuraciones se
 informan con intervalos de confianza al 95 % por bootstrap sobre las consultas.
@@ -52,7 +52,7 @@ from evals.conjuntos import (
 from generacion.catalogo import Producto, leer_catalogo
 
 RUTA_RESULTADOS = Path("evals/busqueda/resultados")
-TIPOS_DE_PRODUCTO = ("nombre", "tipeo", "descriptiva", "sinonimo", "condiciones")
+TIPOS_DE_PRODUCTO = ("nombre", "tipeo", "descriptiva", "sinonimo", "clase", "condiciones")
 
 
 @dataclass(frozen=True)
@@ -144,7 +144,8 @@ def evaluar_consulta(
         recall(devueltos, esperados, 5),
         recall(devueltos, esperados, 10),
         rango_reciproco(devueltos, lambda s: s in esperados),
-        0,
+        # Si el texto nombra un tipo de producto, lo que se devuelve de otro tipo es relleno.
+        sum(s not in esperados for s in devueltos) if tipo == "clase" else 0,
         resultado_p.milisegundos,
         devueltos,
     )

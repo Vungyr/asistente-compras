@@ -132,10 +132,20 @@ def test_documentos_chequeos_con_codigo() -> None:
     turno.respuesta = "El color no figura en la ficha."
     assert chequear_documento(no_figura, "¿color?", turno)["dice_que_no_figura"]
 
+    # Una regla fija se contesta sin consultar: solo se mira la respuesta.
+    regla = {"id": "pol-10", "tipo": "regla", "documento": "medios-de-pago",
+             "contiene": "nunca en el chat", "texto": "¿te paso la tarjeta?"}  # fmt: skip
+    directo = Turno("¿te paso la tarjeta?", respuesta="No escribas datos de tarjetas en el chat.")
+    assert chequear_documento(regla, "¿te paso la tarjeta?", directo) == {
+        "sin_errores": True,
+        "numeros_respaldados": True,
+    }
+
 
 def test_conjuntos_bien_formados() -> None:
     preguntas = leer_preguntas()
-    assert {p["tipo"] for p in preguntas} == {"ficha", "politica", "no_figura"}
+    assert {p["tipo"] for p in preguntas} == {"ficha", "politica", "regla", "no_figura"}
+    assert [p["id"] for p in preguntas if p["tipo"] == "regla"] == ["pol-10"]
     conversaciones = leer_conversaciones()
     assert len({c["id"] for c in conversaciones}) == len(conversaciones) >= 30
     for conversacion in conversaciones:

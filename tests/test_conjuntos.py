@@ -22,7 +22,7 @@ DE_PRODUCTOS = [c for c in CONSULTAS if c["tipo"] not in ("ficha", "politica", "
 
 
 def test_tamanos_y_ids_unicos() -> None:
-    assert len(CONSULTAS) == 130
+    assert len(CONSULTAS) == 140
     assert len(PEDIDOS) == 60
     assert len({c["id"] for c in CONSULTAS}) == len(CONSULTAS)
     assert len({p["id"] for p in PEDIDOS}) == len(PEDIDOS)
