@@ -249,8 +249,11 @@ def test_dialogo_5_recomendacion_por_historial(prueba: Prueba) -> None:  # (14)
         llamar("recomendar_para", sku="CC-NOT-001"),
         responder("Estos accesorios son compatibles."),
     )
-    recomendados = ultimo_json(prueba.mensajes(lucia), "recomendar_para")
+    resultado = ultimo_json(prueba.mensajes(lucia), "recomendar_para")
+    recomendados = resultado["productos"]
     assert recomendados
+    # La indicación evita que postventa ofrezca un traspaso al cerrar la recomendación.
+    assert "sin decírselo" in resultado["indicacion"]
     assert all(r["compatible_con"] == "CC-NOT-001" and r["stock"] > 0 for r in recomendados)
 
 

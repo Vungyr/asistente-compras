@@ -151,6 +151,7 @@ conversaciones:
     chequeos:
       - {llamo: recomendar_para}
       - {mencionados_compatibles_con: CC-NOT-001}
+      - {sin_internos: true}
 
   - id: c15-sin-compras
     criterio: 15
