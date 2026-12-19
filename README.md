@@ -25,7 +25,7 @@ La [especificación](02-DOCS/wiki/sdd/specs/busqueda-compra-y-devolucion.md) des
 Requisito: Docker con Docker Compose.
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/Vungyr/asistente-compras.git
 cd asistente-compras
 docker compose up
 ```
